@@ -183,14 +183,21 @@ test("search URLs retain a deployment prefix across navigation", async ({ page, 
     const response = await route.fetch({ url: route.request().url().replace("/preview/", "/"), maxRetries: 2 });
     await route.fulfill({ response });
   });
-  await page.goto("/preview/documentation/?q=Common+first-run+problems");
-  const first = page.locator(".md-search-result__link").first();
-  await expect(first).toHaveAttribute("href", /\/preview\/getting-started\/first-simulation\/.+#common-first-run-problems$/);
-  await first.click();
-  await expect(page).toHaveURL(/\/preview\/getting-started\/first-simulation\/.+#common-first-run-problems$/);
-  await openSearch(page);
-  // A prefixed host can use full navigation when its sitemap is not cached.
-  await page.locator('.md-search__input').fill('');
-  await page.getByRole("link", { name: /^Input data Find/ }).click();
-  await expect(page).toHaveURL(/\/preview\/getting-started\/data\/$/);
+  try {
+    await page.goto("/preview/documentation/?q=Common+first-run+problems");
+    const first = page.locator(".md-search-result__link").first();
+    await expect(first).toHaveAttribute("href", /\/preview\/getting-started\/first-simulation\/.+#common-first-run-problems$/);
+    await first.click();
+    await expect(page).toHaveURL(/\/preview\/getting-started\/first-simulation\/.+#common-first-run-problems$/);
+    await openSearch(page);
+    // A prefixed host can use full navigation when its sitemap is not cached.
+    await page.locator('.md-search__input').fill('');
+    await page.getByRole("link", { name: /^Input data Find/ }).click();
+    await expect(page).toHaveURL(/\/preview\/getting-started\/data\/$/);
+    await expect(page.getByRole("heading", { name: "Input Data", exact: true })).toBeVisible();
+  } finally {
+    // Final navigation can still have routed assets in flight. Drain them before
+    // fixture teardown closes the request context used by route.fetch().
+    await context.unrouteAll({ behavior: "wait" });
+  }
 });
