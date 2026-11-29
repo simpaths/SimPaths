@@ -6,6 +6,7 @@
 }
 
 .md-content .md-typeset {
+  color: var(--sp-reading-ink);
   line-height: var(--sp-reading-line-height);
   text-align: left; hyphens: none;
 }
@@ -189,15 +190,15 @@
 ═══════════════════════════════════════════════ */
 
 :root {
-  --sp-code-bg: #ffffff;
-  --sp-code-border: rgba(52,49,52,0.16);
+  --sp-code-bg: #EEF1EF;
+  --sp-code-border: #D0D8D2;
   --sp-code-text: #242a31;
-  --sp-code-muted: #6f7780;
+  --sp-code-muted: #606B65;
   --sp-code-keyword: #9d3169;
   --sp-code-function: #79552c;
   --sp-code-type: #70428c;
   --sp-code-string: #2b704b;
-  --sp-code-number: #b64d3b;
+  --sp-code-number: #AD4636;
   --sp-code-operator: #495661;
   --sp-code-annotation: #b23c7a;
   --sp-code-error: #b42332;

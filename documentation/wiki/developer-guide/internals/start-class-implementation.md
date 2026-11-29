@@ -10,7 +10,7 @@
 4. The experiment builder registers the model, collector and, where enabled, observer.
 5. The engine builds the experiment. The GUI controls interactive execution; headless execution starts the simulation and waits for completion.
 
-In the [checked revision](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsStart.java), run startup explicitly selects the UK and reads its saved start year from `DatabaseCountryYear.xlsx`. Supplying `-s` to a run-only invocation does not rebuild or replace that saved metadata. Use setup to prepare the intended start year.
+In the [checked revision](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsStart.java), run startup explicitly selects the UK and reads its saved start year from `DatabaseCountryYear.xlsx`. Supplying `-s` to a run-only invocation does not rebuild or replace that saved metadata. Use setup to prepare the intended start year.
 
 ## Responsibilities
 

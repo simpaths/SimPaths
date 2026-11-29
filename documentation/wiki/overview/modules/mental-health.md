@@ -24,7 +24,7 @@ Effects of economic transitions are estimated on pre-pandemic data so that they 
 
 ## Process diagrams
 
-The first diagram separates the baseline level process from the secondary adjustment implemented by `Person.healthMentalHM2level()`. The second shows how the baseline and secondary caseness processes are combined.
+The first diagram separates the baseline level process from the secondary adjustment implemented by `Person.healthMentalHM2Level()`. The second shows how the baseline and secondary caseness processes are combined.
 
 <details class="module-process-diagram">
   <summary>View the psychological-distress level diagram</summary>

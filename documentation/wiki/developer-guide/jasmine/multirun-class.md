@@ -14,7 +14,7 @@ JAS-mine's `MultiRun` contract supports a sequence of experiments. SimPaths impl
 
 </div>
 
-In the [checked SimPaths implementation](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsMultiRun.java), the sequence advances a run counter, applies the enabled innovations and stops at `maxNumberOfRuns`. Labels combine the seed and run counter. This is sequential execution, not a parallel worker scheduler.
+In the [checked SimPaths implementation](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsMultiRun.java), the sequence advances a run counter, applies the enabled innovations and stops at `maxNumberOfRuns`. Labels combine the seed and run counter. This is sequential execution, not a parallel worker scheduler.
 
 A generic library example that changes population size between runs is not the same experiment design as the SimPaths defaults. Verify which quantities change in `iterateParameters()` before interpreting a set of results.
 

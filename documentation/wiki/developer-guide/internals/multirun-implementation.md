@@ -6,13 +6,13 @@
 
 The entry point reads the YAML configuration and then command-line arguments. Named files supplied through `-config` are resolved under `config/`.
 
-Top-level settings configure the run wrapper. `model_args`, `collector_args`, `parameter_args` and `innovation_args` are handled separately. The implementation maps many keys to Java fields by reflection, so spelling and types matter; unknown or inaccessible fields can produce errors rather than valid settings.
+Top-level settings configure the run wrapper. `model_args`, `wealth_args`, `collector_args`, `parameter_args` and `innovation_args` are handled separately. The implementation maps many keys to Java fields by reflection, so spelling and types matter; unknown or inaccessible fields can produce errors rather than valid settings.
 
 Avoid defining the same setting at both the wrapper level and in `model_args`: model arguments are applied after the wrapper copies its settings into the model. Do not assume that command-line precedence resolves every duplicated field across configuration sections.
 
 ## Building each experiment
 
-`buildExperiment()` creates a `SimPathsModel`, applies run settings and model arguments, and registers a `SimPathsCollector` with its collector arguments. It does not register the interactive `SimPathsObserver`.
+`buildExperiment()` creates a `SimPathsModel`, applies run settings and model arguments, applies `wealth_args` to its `WealthModule`, and registers a `SimPathsCollector` with its collector arguments. It does not register the interactive `SimPathsObserver`.
 
 The multi-run progress window is therefore not the single-run chart interface.
 
@@ -28,8 +28,8 @@ When adding an experiment design, define what changes at each iteration, its sto
 
 The population-persistence switches and collector export switches are separate. The former concern reuse/storage of the processed population; the latter control reported outputs. Follow both code paths when changing storage behaviour.
 
-Parameter loading occurs as the model is built. In the checked revision, coefficient resampling is enabled in `Parameters` and is not a supported runtime toggle. Seed changes can therefore affect more than simulation draws. See [Uncertainty Analysis](../../user-guide/uncertainty-analysis.md).
+Parameter loading occurs as the model is built. The multi-run launcher enables `Parameters.bootstrapAll` before loading configuration. Users can override it through `parameter_args.bootstrapAll` or `--bootstrap true|false`, with the command-line option taking precedence. With resampling enabled, seed changes affect both coefficients and simulation draws. See [Uncertainty Analysis](../../user-guide/uncertainty-analysis.md).
 
 ## Source and tests
 
-This description follows [SimPathsMultiRun](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsMultiRun.java). Verify changes with unit and integration tests (`mvn verify`), then a short sequence using training data, including the relevant persistence modes. Check that the expected number of distinct run outputs is produced.
+This description follows [SimPathsMultiRun](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsMultiRun.java). Verify changes with unit and integration tests (`mvn verify`), then a short sequence using training data, including the relevant persistence modes. Check that the expected number of distinct run outputs is produced.

@@ -63,7 +63,7 @@ If `input/UKMOD/UKMODpolicySchedule.xlsx` already exists and matches your donor 
 
 This setup phase does not run the simulation itself. It prepares the model by:
 
-- writing or refreshing the policy schedule
+- checking the existing policy schedule, or regenerating it when `--rewrite-policy-schedule` is supplied
 - saving the selected country and start year
 - loading uprating and alignment inputs
 - rebuilding `input/input.mv.db`
@@ -105,8 +105,8 @@ The most useful `singlerun.jar` options are:
 
 | Option | Purpose |
 | --- | --- |
-| `-c <CC>` | country code such as `UK` or `IT` |
-| `-s <year>` | simulation start year |
+| `-c <CC>` | country for setup; use `UK` for this guide and the current single-run startup |
+| `-s <year>` | start year for setup; run-only startup reads the saved year from `input/DatabaseCountryYear.xlsx` |
 | `-Setup` | perform setup only, then exit |
 | `-Run` | skip setup and run the simulation directly |
 | `-g true\|false` | enable or disable the GUI |
@@ -115,6 +115,8 @@ The most useful `singlerun.jar` options are:
 </div>
 
 `-Setup` and `-Run` are mutually exclusive. If neither is provided, `SimPathsStart` does both.
+
+The current run startup selects the UK and reads its saved start year. Passing `-s` to `-Run` alone does not change that saved year; prepare the intended year during setup.
 
 </section>
 

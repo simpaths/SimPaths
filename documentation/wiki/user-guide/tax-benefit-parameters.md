@@ -52,7 +52,7 @@ Some settings in `config/default.yml` change how donor-based tax-benefit outcome
 The most relevant ones are:
 
 - `donorPoolAveraging` in `model_args`
-  - if `true`, SimPaths averages over nearest-neighbour donors rather than using a single closest donor
+  - if `true`, SimPaths takes a weighted average over the selected donor pool; if `false`, it samples a donor from that pool using the donor weights
 - `projectFormalChildcare`
   - whether formal childcare costs are simulated
 - `projectSocialCare`
@@ -72,17 +72,19 @@ If you want to introduce a new policy system or adjust an existing one, the usua
 4. rebuild the donor database
 5. rerun the simulation
 
-For a headless rebuild, the clearest commands are:
+To rebuild using the policy schedule you have just edited, use either command:
 
 ```bash
-java -jar singlerun.jar -Setup -c UK -s 2019 -g false --rewrite-policy-schedule
+java -jar singlerun.jar -Setup -c UK -s 2019 -g false
 ```
 
 or:
 
 ```bash
-java -jar multirun.jar -DBSetup -config config/default.yml
+java -jar multirun.jar -DBSetup -config default.yml
 ```
+
+Only add `--rewrite-policy-schedule` to the single-run command if you intend to replace the schedule with one generated from detected policy filenames. It overwrites manual schedule changes.
 
 ## When you must rebuild the database
 
@@ -92,7 +94,7 @@ You should rebuild `input/input.mv.db` whenever you change:
 - `input/UKMOD/UKMODpolicySchedule.xlsx`
 - donor-data paths in `parameter_args`
 
-Changing only higher-level run controls such as `startYear`, `endYear`, or output settings does not by itself require a rebuild.
+Changing `endYear` or output settings does not by itself require a rebuild. A different `startYear` can reuse the database only if the required starting-population table is already present; otherwise run setup for that year.
 
 ## What this page does not cover
 

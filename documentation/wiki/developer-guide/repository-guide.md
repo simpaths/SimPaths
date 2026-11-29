@@ -44,7 +44,7 @@ SimPaths/
 │   │   ├── jasmine-reference/      # JAS-mine library reference
 │   │   ├── research/               # Published papers
 │   │   └── validation/             # Validation procedures
-│   ├── repository-guide.md         # Repository structure and navigation guide
+│   ├── repository-guide.md         # Link to the maintained website guide
 │   ├── SimPaths_Variable_Codebook.xlsx    # Codebook of all variables in SimPaths
 │   ├── SimPaths_Stata_Parameters.xlsx     # Comparison of parameters: Stata do-files vs Java code
 │   └── SimPathsUK_Schedule.xlsx           # Detailed schedule of events and corresponding classes
@@ -417,7 +417,11 @@ The [Model Parameterisation page](../overview/parameterisation.md) links the can
 
 </div>
 
-The previous versions of `01`, `02`, `03` and `05`, weighted by `wgthhcross` only, are kept as `*_NotPopProjAgeNormalised.do`; their output workbooks are not loaded by default. Scripts `01`, `02`, `03` and `05` read and write within the project root set in `global dir_w`. Script `04` uses paths relative to the repository root, while `90` has its own configured paths. Check the resulting workbook names and worksheets against the Java loader before use. Demographic projection workbooks are separate inputs; these scripts do not regenerate the entire set of population, fertility and mortality projections.
+The previous versions of `01`, `02`, `03` and `05`, weighted by `wgthhcross` only, are kept as `*_NotPopProjAgeNormalised.do`; their output workbooks are not loaded by default.
+
+Scripts `01`, `02`, `03` and `05` read and write within the project root set in `global dir_w`. Script `04` uses paths relative to the repository root, while `90` has its own configured paths.
+
+Check the resulting workbook names and worksheets against the Java loader before use. Demographic projection workbooks are separate inputs; these scripts do not regenerate the entire set of population, fertility and mortality projections.
 
 ### When to rebuild inputs
 

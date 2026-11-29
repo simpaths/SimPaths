@@ -26,6 +26,7 @@
 
 {% block content %}
   <span data-sp-page-classes="{{ page_classes(page) }}" hidden></span>
+  {% include "partials/breadcrumbs.html" %}
   {{ super() }}
   {% if page and page.url == 'developer-guide/internals/api/' %}<p><a href="{{ 'api/index.html' | url }}">Open the API documentation</a></p>{% endif %}
   {% include "partials/page-navigation.html" %}

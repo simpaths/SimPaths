@@ -23,7 +23,7 @@ BenefitUnit benefitUnit = person.getBenefitUnit();
 Household household = benefitUnit.getHousehold();
 ```
 
-See [Person](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/Person.java), [BenefitUnit](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/BenefitUnit.java) and [Household](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/Household.java) for the mappings.
+See [Person](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/Person.java), [BenefitUnit](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/BenefitUnit.java) and [Household](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/Household.java) for the mappings.
 
 Do not assume that traversing an object graph always loads every related record. Fetch behaviour depends on the relationship annotation and persistence-session state. In-memory simulation state can also differ from the last persisted snapshot.
 
@@ -35,7 +35,7 @@ Most regression parameters are read from Excel rather than queried from a popula
 
 ```java
 ExcelAssistant.loadCoefficientMap(
-    Parameters.getInputDirectory() + "reg_health.xlsx",
+    Parameters.REGRESSION_DIRECTORY + "reg_health.xlsx",
     "H1",
     1
 );

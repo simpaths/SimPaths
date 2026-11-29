@@ -158,7 +158,7 @@ class SitePaletteTest(unittest.TestCase):
                 self.assertRegex(surface, r"^#[0-9A-Fa-f]{6}$")
         self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["background"],
                          "var(--docs-panel-background)")
-        self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["border-radius"], "6px")
+        self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["border-radius"], "var(--sp-card-radius)")
         link = self.rule(filename, ".md-typeset .docs-hub--index .docs-index__section a.docs-index__link")
         self.assertEqual(link["background"], "transparent")
         self.assertEqual(link["border"], "0 !important")
@@ -215,7 +215,7 @@ class SitePaletteTest(unittest.TestCase):
         self.assertEqual(self.rule("02-shell-navigation.css", ".md-tabs")["background"],
                          "var(--sp-header-bg) !important")
         self.assertIn("--sp-search-surface: #fff;", self.styles["05-site-chrome.css"])
-        self.assertIn("--sp-code-bg: #ffffff;", self.styles["03-content.css"])
+        self.assertIn("--sp-code-bg: #EEF1EF;", self.styles["03-content.css"])
 
     def test_dark_palette_uses_semantic_ink_and_preserves_light_panel_ink(self):
         dark = self.rule("01-foundation.css", '[data-md-color-scheme="slate"]')

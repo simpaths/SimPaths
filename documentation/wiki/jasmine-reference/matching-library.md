@@ -1,6 +1,6 @@
 # The JAS-mine Matching Library
 
-Matching pairs agents from candidate collections using a score and an action to perform when a pair is accepted. In SimPaths, partnership matching is coordinated by `SimPathsModel` and implemented by [UnionMatching](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/UnionMatching.java). See [Family composition](../overview/modules/family-composition.md) for the model assumptions.
+Matching pairs agents from candidate collections using a score and an action to perform when a pair is accepted. In SimPaths, partnership matching is coordinated by `SimPathsModel` and implemented by [UnionMatching](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/UnionMatching.java). See [Family composition](../overview/modules/family-composition.md) for the model assumptions.
 
 This is distinct from tax-benefit donor matching, which is implemented in `simpaths.model.taxes`.
 

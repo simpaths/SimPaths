@@ -81,7 +81,7 @@
 /* Show link name as text */
 .md-social__link::after {
   content: attr(title);
-  font-family: "Inter", var(--md-text-font) !important;
+  font-family: var(--sp-heading-font) !important;
   font-size: 0.6rem;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -234,7 +234,7 @@
     --sp-search-ink: 37, 54, 47;
     --sp-search-fg: rgb(var(--sp-search-ink));
     --sp-search-muted: rgba(var(--sp-search-ink), 0.7);
-    position: absolute; z-index: 5; top: calc((var(--sp-header-height) - var(--sp-search-height)) / 2 + var(--sp-header-row-offset)); right: 0.2rem;
+    position: absolute; z-index: 5; top: calc((var(--sp-header-height) - var(--sp-search-height)) / 2 + var(--sp-header-search-offset)); right: 0.2rem;
     width: 10rem; height: var(--sp-search-height); flex: 0 0 auto; transform: none;
     transition: width 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }

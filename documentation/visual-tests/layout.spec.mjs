@@ -2,6 +2,47 @@ import { expect, test } from "@playwright/test";
 import "./annual-cycle.checks.mjs";
 
 
+test("TOC label keeps the navigation font when Inter cannot load", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The secondary TOC is hidden on mobile.");
+  await page.route("**/assets/fonts/Inter.woff2", route => route.abort());
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+
+  // Inspect the font actually painting the generated label, not only its CSS.
+  async function renderedFonts(selector, pseudoType) {
+    const { root } = await client.send("DOM.getDocument");
+    const result = await client.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    let nodeId = result.nodeId;
+    if (pseudoType) {
+      const { node } = await client.send("DOM.describeNode", { nodeId, depth: 1 });
+      nodeId = node.pseudoElements.find(element => element.pseudoType === pseudoType).nodeId;
+    }
+    const { fonts } = await client.send("CSS.getPlatformFontsForNode", { nodeId });
+    return [...new Set(fonts.filter(font => font.glyphCount > 0).map(font => font.familyName))].sort();
+  }
+
+  async function expectConsistentFallback() {
+    await expect(page.locator(".md-sidebar--secondary .md-nav__title")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check("13.4px Inter"))).toBe(false);
+    const linkSelector = ".md-sidebar--secondary .md-nav__list > .md-nav__item > .md-nav__link";
+    await expect(page.locator(linkSelector).first()).toHaveCSS("font-family", /sans-serif/);
+    const linkFonts = await renderedFonts(linkSelector);
+    expect(linkFonts.length).toBeGreaterThan(0);
+    expect(await renderedFonts(".md-sidebar--secondary .md-nav__title", "after")).toEqual(linkFonts);
+  }
+
+  await page.goto("/user-guide/uncertainty-analysis/");
+  await expectConsistentFallback();
+  await page.locator(".md-sidebar--primary").getByRole("link", { name: "Multiple Runs", exact: true }).click();
+  await page.waitForURL("**/user-guide/multiple-runs/");
+  await expectConsistentFallback();
+  await page.reload();
+  await expectConsistentFallback();
+});
+
+
 test("validation uses consistent body typography and correctly nested instructions", async ({ page }) => {
   await page.goto("/validation/");
   const article = page.locator(".md-content__inner");
@@ -212,8 +253,10 @@ test("audited guides expose the checked specifications and usable examples", asy
   await expect(page.locator("article pre")).not.toHaveCount(0);
 
   await page.goto("/user-guide/uncertainty-analysis/");
-  await expect(page.locator("article")).toContainText("source-level constant currently set to false");
-  await expect(page.locator("article")).toContainText("not exposed through YAML or the command line");
+  await expect(page.locator("article")).toContainText("SimPathsMultiRun sets it to true before reading configuration");
+  await expect(page.locator("article pre").filter({ hasText: "--bootstrap false" })).toBeVisible();
+  await expect(page.locator("article pre").filter({ hasText: "bootstrapAll: false" })).toBeVisible();
+  await expect(page.locator("article")).toContainText("The command-line option overrides the YAML value");
 
   await page.goto("/jasmine-reference/querying-database/");
   await expect(page.locator("article table tbody tr")).toHaveCount(3);
@@ -1134,7 +1177,7 @@ test("research keeps readable citations beside year and type, stacking on mobile
   await expect(page.locator(".sp-page-nav")).toHaveCount(0);
   await expect(catalogue.locator("details")).toHaveCount(0);
   await expect(catalogue.locator(".research-publication__summary")).toHaveCount(0);
-  await expect(catalogue.locator("article a")).toHaveCount(8);
+  await expect(catalogue.locator("article h3 a")).toHaveCount(8);
   await expect(catalogue.locator('a[href$=".pdf"]')).toHaveCount(2);
   await expect(catalogue.locator('a[href$=".pdf"]').first()).toContainText("(PDF)");
   await expect(catalogue.locator(".research-primary h3 a")).toHaveText("SimPaths: an open-source microsimulation model for life course analysis");
@@ -1169,7 +1212,7 @@ test("research keeps readable citations beside year and type, stacking on mobile
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
   const modelLink = catalogue.locator(".research-primary h3 a");
-  const referenceCard = catalogue.locator(".research-primary");
+  const referenceCard = catalogue.locator(".research-primary__paper");
   await referenceCard.hover();
   await expect(modelLink).toHaveCSS("text-decoration-line", "none");
   expect(await referenceCard.evaluate(card => {
@@ -1179,6 +1222,10 @@ test("research keeps readable citations beside year and type, stacking on mobile
   await modelLink.focus();
   expect(await modelLink.evaluate(link => getComputedStyle(link, "::before").outlineStyle)).toBe("solid");
   await modelLink.press("Tab");
+  await expect(page.getByRole("button", { name: "Copy citation", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "BibTeX", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   const nextPaper = catalogue.locator(".research-list .research-publication h3 a").first();
   await expect(nextPaper).toBeFocused();
   expect(await nextPaper.evaluate(element => getComputedStyle(element).outlineStyle)).toBe("solid");
@@ -1626,4 +1673,95 @@ test("long documentation navigation remains clear of the footer", async ({ page 
   });
 
   expect(overlapPixels).toBeLessThanOrEqual(1);
+});
+
+test("reference citation controls copy both formats and survive instant navigation", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Static previews retain the production sitemap origin. Material rewrites the
+  // hostname but not the port, so match the test host to exercise real page swaps.
+  await page.route("**/sitemap.xml", async route => {
+    const response = await route.fetch();
+    const origin = new URL(route.request().url()).origin;
+    const body = (await response.text()).replace(/(<loc>)https?:\/\/[^/]+/g, `$1${origin}`);
+    await route.fulfill({ response, body });
+  });
+  const sitemapLoaded = page.waitForResponse(/\/sitemap\.xml$/);
+  await page.goto("/research/", { waitUntil: "domcontentloaded" });
+  await sitemapLoaded;
+  await page.evaluate(() => { window.citationNavigationMarker = true; });
+  const copy = page.getByRole("button", { name: "Copy citation", exact: true });
+  const toggle = page.getByRole("button", { name: "BibTeX", exact: true });
+  await expect(page.locator("#reference-bibtex")).toBeHidden();
+  await copy.click();
+  await expect(page.getByRole("status")).toHaveText("Citation copied.");
+  const citation = await page.evaluate(() => navigator.clipboard.readText());
+  expect(citation).toContain("Bronka, P., van de Ven, J., Kopasker, D., Katikireddi, S. V. and Richiardi, M.");
+  expect(citation).toContain("International Journal of Microsimulation, 18(1), 95–133.");
+  expect(citation).toContain("https://doi.org/10.34196/ijm.00318");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#reference-bibtex")).toBeVisible();
+  await page.getByRole("button", { name: "Copy BibTeX", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("BibTeX copied.");
+  const bibtex = await page.evaluate(() => navigator.clipboard.readText());
+  expect(bibtex).toMatch(/^@article\{Bronka2025SimPaths,/);
+  expect(bibtex).toContain("van de Ven, Justin");
+  expect(bibtex).toContain("Katikireddi, Srinivasa Vittal");
+  expect(bibtex).toContain("pages = {95--133}");
+  expect(bibtex).toContain("doi = {10.34196/ijm.00318}");
+  expect(bibtex).not.toContain("Copy");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#reference-bibtex")).toBeHidden();
+  // Header and in-content links use the site's instant navigation lifecycle.
+  await page.locator('.md-header__title').click();
+  await page.locator('.archive-link').click();
+  expect(await page.evaluate(() => window.citationNavigationMarker)).toBe(true);
+  await expect(copy).toBeVisible();
+  await copy.click();
+  await expect(page.getByRole("status")).toHaveText("Citation copied.");
+});
+
+test("a denied clipboard leaves a selectable reference instead of a false success", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: () => Promise.reject(new Error("Clipboard blocked for test"))
+    }});
+  });
+  await page.goto("/research/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Copy citation", exact: true }).click();
+  const fallback = page.getByRole("textbox", { name: "Citation to copy" });
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toBeFocused();
+  await expect(page.getByRole("status")).toContainText("Automatic copying is unavailable");
+  expect(await fallback.evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length)).toBe(true);
+  await page.getByRole("button", { name: "BibTeX", exact: true }).click();
+  await page.getByRole("button", { name: "Copy BibTeX", exact: true }).click();
+  expect(await page.evaluate(() => window.getSelection().toString())).toContain("@article{Bronka2025SimPaths,");
+});
+
+test("breadcrumbs navigate parent sections and stay clear of the page heading", async ({ page }) => {
+  await page.goto("/developer-guide/jasmine/model-and-schedule/", { waitUntil: "domcontentloaded" });
+  const trail = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
+  await expect(trail.getByRole("link")).toHaveText(["Documentation", "Developer Guide", "JAS-mine Architecture"]);
+  const layout = await page.evaluate(() => {
+    const trail = document.querySelector('.sp-breadcrumbs').getBoundingClientRect();
+    const title = document.querySelector('h1').getBoundingClientRect();
+    const firstLink = document.querySelector('.sp-breadcrumbs a').getBoundingClientRect();
+    return { gap: title.top - trail.bottom, alignment: Math.abs(title.left - firstLink.left), overflow: document.documentElement.scrollWidth - innerWidth };
+  });
+  expect(layout.gap).toBeGreaterThan(0);
+  expect(layout.alignment).toBeLessThanOrEqual(1);
+  expect(layout.overflow).toBe(0);
+  await trail.getByRole("link", { name: "JAS-mine Architecture", exact: true }).click();
+  await expect(page).toHaveURL(/\/developer-guide\/jasmine\/$/);
+  await expect(trail.getByRole("link")).toHaveText(["Documentation", "Developer Guide"]);
+  await trail.getByRole("link", { name: "Documentation", exact: true }).click();
+  await expect(page).toHaveURL(/\/documentation\/$/);
+  await expect(trail).toHaveCount(0);
+  await page.goto("/overview/modules/education/", { waitUntil: "domcontentloaded" });
+  await trail.getByRole("link", { name: "Simulated Modules", exact: true }).click();
+  await expect(page).toHaveURL(/\/overview\/#simulated-modules$/);
+  await expect(page.locator("#simulated-modules")).toBeInViewport();
 });
