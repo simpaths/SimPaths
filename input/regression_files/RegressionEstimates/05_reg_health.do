@@ -4,7 +4,7 @@
 * OBJECT: 			Health status and Disability
 * AUTHORS:			Daria Popova, Justin van de Ven, Aleksandra Kolndrekaj, 
 * 					Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP) 
 * COUNTRY: 			UK 
 *
 * NOTES:	  Combined former a and b processes.
@@ -29,7 +29,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "Model parameters governing projection self-reported health status"
 putexcel A2 = "Authors:" 
 putexcel B2 = "Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 
-putexcel A3 = "Last edit: 15 April 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP)"
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -98,17 +98,18 @@ process_gologit, domain("health") process("H1") sheet("H1_orig") ///
     outcomes(5) ///
     ifcond("${h1_if_condition}")
 */
-
+/*eduHighestC4Na is identical to eduSampleFlag therefore omitted*/
 gologit2 dhe ///
          eduSampleFlag demMaleFlag demAge demAgeSq ///  
 		 healthPhysicalPcsL1 healthMentalMcsL1 ///
 		 eduHighestC4Medium eduHighestC4Low /*eduHighestC4Na*/ ///
-		 /*labStatusC4StudentL1*/ labStatusC4NotEmployedL1 labStatusC4RetiredL1 /// 
-		 yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+		 labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 /// 
+		 yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 		 demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///
 		 healthDsblLongtermFlagL1 ///
 		 $regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 
-	 if ${h1_if_condition} [pw=${weight}], autofit
+	 if ${h1_if_condition} [pw=${weight}] , autofit
+	 
   
 /* 
 Note: In gologit2, the coefficients show how covariates affect the log-odds of
@@ -144,7 +145,7 @@ process_regression, domain("health") process("H2") sheet("H2_orig") ///
 probit dlltsd01 ///
        demMaleFlag demAge demAgeSq ///
        eduHighestC4Medium eduHighestC4Low eduHighestC4Na ///
-	   yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+	   yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 	   healthPhysicalPcsL1 healthMentalMcsL1 ///
 	   healthDsblLongtermFlagL1 ///
 	   demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///

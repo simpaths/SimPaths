@@ -3,7 +3,7 @@
 *	FILE TO OBTAIN TRAINING DATA FOR SIMPATHS
 *
 *	AUTH: Justin van de Ven (JV)
-*	LAST EDIT: 20/02/2026 (JV)
+*	LAST EDIT: 30/11/2026 (DP)
 *
 *******************************************************************************/
 
@@ -13,7 +13,7 @@ set more off
 /********************************************************************************
 	program parameters - from 00_master.do
 *******************************************************************************/
-
+/*
 * Working directory
 global dir_work "C:\MyFiles\99 DEV ENV\JAS-MINE\data work\initial_populations"
 
@@ -25,7 +25,7 @@ global dir_data "${dir_work}/data"
 
 global wealthStartYear = 2015
 global wealthEndYear = 2021
-
+*/
 
 /********************************************************************************/
 * pool data from all years
@@ -212,7 +212,7 @@ save "$dir_data/temp11", replace
 
 // set benefit unit level variables
 use "$dir_data/temp11", clear
-foreach vv of varlist demRgn yHhQuintilesMonthC5 wealthPrptyFlag wgtHhCross wealthTotValue wealthPensValue wealthPrptyValue wealthMortgageDebtValue wealthUnsecuredDebtLowValue wealthUnsecuredDebtHighValue yDispMonth {
+foreach vv of varlist demRgn yBuQuintilesMonthC5 wealthPrptyFlag wgtHhCross wealthTotValue wealthPensValue wealthPrptyValue wealthMortgageDebtValue wealthUnsecuredDebtLowValue wealthUnsecuredDebtHighValue yDispMonth {
 	
 	rename `vv' `vv'i
 	bys idBu: egen `vv' = mean(`vv'i)

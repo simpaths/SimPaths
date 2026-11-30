@@ -6,7 +6,7 @@
 * COUNTRY:              UK
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          15 Jan 2026 DP 
+* LAST UPDATE:          18 Nov 2026 DP
 * NOTE:					Called from 00_master.do - see master file for further details
 ***************************************************************************************
 
@@ -46,13 +46,13 @@ Note: same sex couples are recoded and treated as singles.
 * recode same sex couples as singles
 replace idpartner = -9 if (ssscp==1)
 replace dcpst = 2 if (ssscp==1)
-foreach vv in dgnsp dagsp dehsp_c3 dhesp lessp_c3 lessp_c4 {
+foreach vv in dgnsp dagsp dehsp_c3 dehsp_c4 dhesp lessp_c3 lessp_c4 lessp_c5 {
 	replace `vv' = -9 if (ssscp==1)
 }
 replace ssscp = 0 if idpartner==-9   
 //fre ssscp
 
-* adult is defined as 18 or over, or if partnered
+* adult is defined as 18 or over, or if married  
 cap gen adult = (dag>=${age_becomes_responsible}) 
 replace adult = 1 if (adult==0 & dcpst==1)
 cap gen child = 1 - adult
@@ -352,9 +352,9 @@ assert idbenefitunit !=.
 
 
 //check for duplicates in terms of stm and idperson
-duplicates report swv idperson //no such cases//
-duplicates report stm idperson //16869 cases have duplicates//
-duplicates report stm idhh idperson //16869 cases have duplicates, they also have the same hh ids //
+duplicates report swv idperson 
+duplicates report stm idperson 
+duplicates report stm idhh idperson 
 	
 cap drop duplicate 
 duplicates tag stm idperson , generate(duplicate)
@@ -375,13 +375,74 @@ duplicates report stm idperson
 duplicates report stm idhh idperson 
 
 
+************************************************************************************************
+*Create number of children in BU and hh type variables (this overwrites the existing variables *
+************************************************************************************************
+cap drop dnc dnc02 dhhtp_c4 dhhtp_c8
+
+/*****************************Number of children in BU*******************************/
+/* Number of children aged 0-2 and 0-17 in BU */
+
+gen byte bu_child   = (dag <= ${age_max_dep_child})
+gen byte bu_child02 = (dag <= 2)
+bys swv idbenefitunit: egen dnc   = total(bu_child)
+bys swv idbenefitunit: egen dnc02 = total(bu_child02)
+replace dnc   = 0 if dag <= ${age_max_dep_child}
+replace dnc02 = 0 if dag <= ${age_max_dep_child}
+
+la var dnc "Number of children aged 0-${age_max_dep_child} in BU"
+la var dnc02 "Number of children aged 0-2 in BU"
+
+
+/******************************Household composition*********************************/
+/*(Note: adult children and children below age to become responsible should be assigned "no children" category, even if there are some children in the household)*/
+cap gen dhhtp_c4 = -9
+replace dhhtp_c4 = 1 if dcpst == 1 & dnc == 0 //Couple, no children
+replace dhhtp_c4 = 2 if dcpst == 1 & dnc > 0 & !missing(dnc) //Couple, children
+replace dhhtp_c4 = 3 if dcpst == 2 & dnc == 0 | dag <= ${age_max_dep_child} | adultchildflag== 1 //Single, no children 
+replace dhhtp_c4 = 4 if dcpst == 2 & dnc > 0 & !missing(dnc) & dhhtp_c4 != 3 //Single, children
+
+cap la def dhhtp_c4_lb ///
+                    1 "Couple with no children" ///
+                    2 "Couple with children" ///
+                    3 "Single with no children" ///
+                    4 "Single with children"
+la values dhhtp_c4 dhhtp_c4_lb
+la var dhhtp_c4 "BU composition"
+
+* With economic activity 
+gen dhhtp_c8 = -9 
+replace dhhtp_c8 = 1 if dhhtp_c4 == 1 & lessp_c3 == 1
+replace dhhtp_c8 = 2 if dhhtp_c4 == 1 & lessp_c3 == 2
+replace dhhtp_c8 = 3 if dhhtp_c4 == 1 & lessp_c3 == 3	
+replace dhhtp_c8 = 4 if dhhtp_c4 == 2 & lessp_c3 == 1
+replace dhhtp_c8 = 5 if dhhtp_c4 == 2 & lessp_c3 == 2
+replace dhhtp_c8 = 6 if dhhtp_c4 == 2 & lessp_c3 == 3	
+replace dhhtp_c8 = 7 if dhhtp_c4 == 3
+replace dhhtp_c8 = 8 if dhhtp_c4 == 4
+
+cap lab def dhhtp_c8 	///
+                    1 "Couple with no children, spouse employed" ///
+					2 "Couple with no children, spouse student" ///
+					3 "Couple with no children, spouse not employed" ///
+					4 "Couple with children, spouse employed" ///
+					5 "Couple with children, spouse student" ///
+					6 "Couple with children, spouse not employed" ///
+					7 "Single with no children" ///
+					8 "Single with children" 
+lab val dhhtp_c8 dhhtp_c8	
+lab var dhhtp_c8 "BU composition with economic activity info"
+
+tab dhhtp_c4 dhhtp_c8,m
+tab dehsp_c3 dehsp_c4, m
+
 **************************************
 *Identify hholds with missing values *
 **************************************
 cap gen dropObs = . //Generate variable indicating whether household should be dropped
 
 *Identify remaining orphans   
-gen orphan_check = 1 if (idfather<0 & idmother<0) & (dag>0 & dag<${age_becomes_responsible} ) //57 obs 
+gen orphan_check = 1 if (idfather<0 & idmother<0) & (dag>0 & dag<${age_becomes_responsible} )  
 fre dag if orphan_check == 1 
 fre n_child if orphan_check == 1
 replace dropObs = 1 if orphan_check ==1 //these are kids who have partners or their own kids 
@@ -401,7 +462,7 @@ replace dropObs = 1 if chk2 == 1
 //two adults in benunit but not partnered 
 gen chk3 = (na==2 & dcpst!=1 & adult==1) 
 bys stm idbenefitunit : egen chk4 = max(chk3)
-fre chk4 //0 obs 
+fre chk4 
 replace dropObs = 1 if chk4 == 1
 drop na chk chk2 chk3 chk4 
 
@@ -419,15 +480,15 @@ count if dagsp == -9 & idpartner != -9
 replace dropObs = 1 if dagsp == -9 & idpartner != -9
 
 *Health status - remove household if missing for adults ==> no missing values due to imputations
-count if (dhe_pcs == -9 & dhe_mcs == -9) & dag > ${age_becomes_responsible} 
-count if (dhe_pcs == -9 & dhe_mcs == -9) & dag>0 & dag<= ${age_becomes_responsible} 
-replace dropObs = 1 if (dhe_pcs == -9 & dhe_mcs == -9) & dag > ${age_becomes_responsible}
+count if (dhe_pcs == -9 & dhe_mcs == -9) & dag >= ${age_becomes_responsible} 
+count if (dhe_pcs == -9 & dhe_mcs == -9) & dag>0 & dag< ${age_becomes_responsible} 
+replace dropObs = 1 if (dhe_pcs == -9 & dhe_mcs == -9) & dag >= ${age_becomes_responsible}
 
 *Mental health status - 0 cases due to imputation ==> no missing values due to imputations
-count if dhm == -9 & dag > ${age_becomes_responsible}
-count if dhm_ghq == -9 & dag > ${age_becomes_responsible}
-replace dropObs = 1 if dhm == -9 & dag > ${age_becomes_responsible}
-replace dropObs = 1 if dhm_ghq == -9 & dag > ${age_becomes_responsible} 
+count if dhm == -9 & dag >= ${age_becomes_responsible}
+count if dhm_ghq == -9 & dag >= ${age_becomes_responsible}
+replace dropObs = 1 if dhm == -9 & dag >= ${age_becomes_responsible}
+replace dropObs = 1 if dhm_ghq == -9 & dag >= ${age_becomes_responsible} 
 
 *Health status of spouse - remove household if missing but individual has a spouse ==> no missing values due to imputations
 count if dhesp == -9 & idpartner != -9 
@@ -449,13 +510,9 @@ replace dropObs = 1 if dehmf_c3 == -9
 count if dcpst == -9 
 replace dropObs = 1 if dcpst == -9 
 
-*Activity status 
+*Activity status  
 count if les_c3 == -9 & dag >= ${age_becomes_responsible}
 replace dropObs = 1 if les_c3 == -9 & dag >= ${age_becomes_responsible}
-
-*Activity status with retirement as a separate category 
-count if les_c4 == -9 & dag >= ${age_becomes_responsible}
-replace dropObs = 1 if les_c4 == -9 & dag >= ${age_becomes_responsible}
 
 *Partner's activity status 
 count if lessp_c3 == -9 & idpartner != -9
@@ -484,13 +541,17 @@ replace dropObs = 1 if ypncp == -9 & dag >= ${age_becomes_responsible}
 cap drop dropHH
 bys stm idhh: egen dropHH = max(dropObs)
 tab dropHH, mis 
-/*	tab dropHH,	mis 
+
+/*	
+.	tab dropHH,	mis 
+
 	dropHH	Freq.	Percent	Cum.
 				
-	1	73,821	10.50	10.50
-	.	629,012	89.50	100.00
+	1	73,505	10.46	10.46
+	.	629,328	89.54	100.00
 				
 	Total	702,833	100.00
+
 */
 drop if stm<0 
 

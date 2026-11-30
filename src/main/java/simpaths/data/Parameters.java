@@ -134,7 +134,8 @@ public class Parameters {
 		"idBu",	                        //id of a benefit unit
 		"demRgn", 			            //demRgn (NUTS1)
         "yDispMonth",                   //disposable income
-		"yHhQuintilesMonthC5",	        //household income quantile
+		"yBuQuintilesMonthC5",	        //benefit-unit income quantile
+		"yNonBenBuGrossMonth",          //gross benefit-unit non-benefit income
 		"wealthPrptyFlag",		        //flag indicating if benefit unit owns a house
 		"wealthTotValue",	            //benefit unit total net wealth (includes pensions assets and housing)
         "wealthPensValue",              //benefit unit total private (personal and occupational) pensions
@@ -155,6 +156,8 @@ public class Parameters {
 		"eduHighestC4", 				//highest education incl. initial education spell
 		"eduHighestMotherC3",			//highest education level of mother
 		"eduHighestFatherC3",			//highest education level of father
+		"eduHighestParentC3",			//imputed highest education level of either parent
+		"demParentsKnownFlag",			//flag indicating that at least one parent is known/in the household
 		"eduSpellFlag",					//in education dummy
 		"eduReturnFlag",				//return to education dummy
 		"demEthnC4",					//ethnicity
@@ -169,14 +172,19 @@ public class Parameters {
         "demLifeSatScore0to10",         //life satisfaction
         "yFinDstrssFlag",	            //financial distress
 		"demPartnerNYear",				//years in partnership
+		"demEnterPartnerFlag",				//entered partnership in the initial population year
 		"demAgePartnerDiff",			//partners age difference
 		"demNChild0to2",				//number children aged 0-2
 		"demNChild",					//number children
 		"yNonBenPersGrossMonth",		//gross personal non-benefit income
+		"yNonBenParentsGrossMonth",		//gross parents' non-benefit income
 		"yMiscPersGrossMonth",			//gross personal non-employment non-benefit income
 		"yCapitalPersMonth",  			//gross personal capital income
 		"yPensPersGrossMonth",			//gross personal pension (public / occupational) income
 		"yEmpPersGrossMonth",			//gross personal employment income
+		"yEmpPersGrossMonthL1",			//previous-year gross personal employment income
+		"yCapitalPersMonthL1",			//previous-year gross personal capital income
+		"yPensPersGrossMonthL1",			//previous-year gross personal pension income
 		"yPersAndPartnerGrossDiffMonth",//difference partner income
 		"healthDsblLongtermFlag",		//long-term sick or disabled (we use this -and not healthDsblLongtermFlag- in the DataParser)
 		"eduExitSampleFlag",			//year left education
@@ -184,6 +192,8 @@ public class Parameters {
 		"statCollectionWave",			//system variable - wave
 		"demMaleFlag", 					//demSex
 		"labC4", 				        //labour employment status
+		"labC5",                            //labour employment status with unemployment distinguished from inactivity
+		"labUnempFlagILO",                 //ILO unemployment flag from the initial population
 		"labHrsWorkWeek", 				//hours worked per week
 		"demAdultChildFlag",		    //flag indicating adult child living at home in the data
 		"labWageHrly",                  //initial value of hourly earnings from the data

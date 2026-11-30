@@ -106,9 +106,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     @NullInitialised private Long idtaxDbDonor;
     @NullInitialised @Transient private Match demDbMatchTax;
     @Enumerated(EnumType.STRING) private Region region;        //Region of household.  Also used in findDonorHouseholdsByLabour method
-    @Enumerated(EnumType.STRING) private Ydses_c5 yHhQuintilesMonthC5;
-    @Lag(getter = "getYHhQuintilesMonthC5") @Transient private Ydses_c5 yHhQuintilesMonthC5L1;
-    @NullInitialised @Transient private Double i_yNonBenHhGrossAsinh;
+    @Column(name="yNonBenBuGrossMonth") private Double yNonBenBuGrossMonth; //initial benefit-unit non-benefit income in levels
+    @Enumerated(EnumType.STRING) private Ydses_c5 yBuQuintilesMonthC5;
+    @Lag(getter = "getYBuQuintilesMonthC5") @Transient private Ydses_c5 yBuQuintilesMonthC5L1;
+    @NullInitialised @Transient private Double i_yNonBenBuGrossAsinh;
     @NullInitialised private Dhhtp_c4 demCompHhC4;
     @Lag(getter = "getDemCompHhC4") @Transient private Dhhtp_c4 demCompHhC4L1;
     @Transient ArrayList<Triple<Les_c7_covid, Double, Integer>> covid19MonthlyStateAndGrossIncomeAndWorkHoursTripleMale = new ArrayList<>();
@@ -327,12 +328,13 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         this.xCareWeek = originalBenefitUnit.xCareWeek;
         this.careProvidedFlag = originalBenefitUnit.careProvidedFlag;
         this.region = originalBenefitUnit.region;
-        this.yHhQuintilesMonthC5 = originalBenefitUnit.getYHhQuintilesMonthC5();
-        this.yHhQuintilesMonthC5L1 = originalBenefitUnit.yHhQuintilesMonthC5L1;
+        this.yNonBenBuGrossMonth = originalBenefitUnit.yNonBenBuGrossMonth;
+        this.yBuQuintilesMonthC5 = originalBenefitUnit.getYBuQuintilesMonthC5();
+        this.yBuQuintilesMonthC5L1 = originalBenefitUnit.yBuQuintilesMonthC5L1;
         this.demCompHhC4L1 = originalBenefitUnit.demCompHhC4L1;
         this.wealthPrptyFlag = originalBenefitUnit.wealthPrptyFlag;
         this.wealthPrptyFlagL1 = originalBenefitUnit.wealthPrptyFlagL1;
-        i_yNonBenHhGrossAsinh = Objects.requireNonNullElse(originalBenefitUnit.i_yNonBenHhGrossAsinh, 0.0);
+        i_yNonBenBuGrossAsinh = Objects.requireNonNullElse(originalBenefitUnit.i_yNonBenBuGrossAsinh, 0.0);
         demDbMatchTax = originalBenefitUnit.getTaxDbMatch();
 
         demCreatedByConstructor = Objects.requireNonNullElse(originalBenefitUnit.demCreatedByConstructor,"CopyConstructor");
@@ -445,8 +447,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         demCompHhC4L1 = getDemCompHhC4();
 
         // clean-up odd ends
-        if (getYHhQuintilesMonthC5() == null) {
-            yHhQuintilesMonthC5 = Ydses_c5.Q3;
+        if (getYBuQuintilesMonthC5() == null) {
+            yBuQuintilesMonthC5 = Ydses_c5.Q3;
         }
         if (region == null)
             throw new RuntimeException("problem identifying region of new benefit unit");
@@ -2134,7 +2136,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
             // benefit unit income is the sum of male and female non-benefit income
             double tmpHHYpnbihs_dv = (ypnbihsMaleMonthly + ypnbihsFemaleMonthly) / equivalisedWeight; //Equivalised
-            setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+            setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
         } else if(getOccupancy().equals(Occupancy.Single_Male)) {
 
@@ -2148,7 +2150,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 //BenefitUnit income is the male non-benefit income
                 double tmpHHYpnbihs_dv = ypnbihsMaleMonthly / equivalisedWeight; //Equivalised
-                setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+                setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
             } else
                 throw new RuntimeException("single male unit does not include a single male");
@@ -2165,7 +2167,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 //BenefitUnit income is the female non-benefit income
                 double tmpHHYpnbihs_dv = ypnbihsFemaleMonthly / equivalisedWeight; //Equivalised
-                setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+                setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
             } else
                 throw new RuntimeException("single female unit does not include a single male");
@@ -2174,16 +2176,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     public void updateIncomeQuintile() {
         if (collector.getWealthIncomeStats() != null) {
-            if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P20()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q1;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P40()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q2;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P60()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q3;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P80()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q4;
+            if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P20()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q1;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P40()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q2;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P60()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q3;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P80()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q4;
             } else {
-                yHhQuintilesMonthC5 = Ydses_c5.Q5;
+                yBuQuintilesMonthC5 = Ydses_c5.Q5;
             }
         }
     }
@@ -4234,16 +4236,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return (getYear() >= 2020) ? 1. : 0.;
             }
             case YdsesC52 -> {
-                return (Ydses_c5.Q2.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q2.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC53 -> {
-                return (Ydses_c5.Q3.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q3.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC54 -> {
-                return (Ydses_c5.Q4.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q4.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC55 -> {
-                return (Ydses_c5.Q5.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q5.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case Year -> {
                 return (Parameters.isFixTimeTrend && getYear() >= Parameters.timeTrendStopsIn) ? Parameters.timeTrendStopsIn : getYear();
@@ -5036,26 +5038,30 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         return key.getId();
     }
 
-    public Ydses_c5 getYHhQuintilesMonthC5() {
-        return yHhQuintilesMonthC5;
+    public Ydses_c5 getYBuQuintilesMonthC5() {
+        return yBuQuintilesMonthC5;
     }
 
-    public Ydses_c5 getYHhQuintilesMonthC5L1() {
-        return yHhQuintilesMonthC5L1;
+    public Double getYNonBenBuGrossMonth() {
+        return yNonBenBuGrossMonth;
     }
 
-    public double getI_yNonBenHhGrossAsinhNoNull() {
-        return Objects.requireNonNullElse(i_yNonBenHhGrossAsinh, 0.0);
+    public Ydses_c5 getYBuQuintilesMonthC5L1() {
+        return yBuQuintilesMonthC5L1;
     }
 
-    public double getI_yNonBenHhGrossAsinh() {
-        if (i_yNonBenHhGrossAsinh ==null)
+    public double getI_yNonBenBuGrossAsinhNoNull() {
+        return Objects.requireNonNullElse(i_yNonBenBuGrossAsinh, 0.0);
+    }
+
+    public double getI_yNonBenBuGrossAsinh() {
+        if (i_yNonBenBuGrossAsinh ==null)
             throw new RuntimeException("tmpHHYpnbihs_dv_asinh accessed before initialised");
-        return i_yNonBenHhGrossAsinh;
+        return i_yNonBenBuGrossAsinh;
     }
 
-    public void setI_yNonBenHhGrossAsinh(double val) {
-        i_yNonBenHhGrossAsinh = val;
+    public void setI_yNonBenBuGrossAsinh(double val) {
+        i_yNonBenBuGrossAsinh = val;
     }
 
     public Dhhtp_c4 getDemCompHhC4() {

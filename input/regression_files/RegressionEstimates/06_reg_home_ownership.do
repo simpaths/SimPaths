@@ -3,7 +3,7 @@
 * SECTION:			Home ownership 
 * OBJECT: 			Final Regresion Models - Weighted
 * AUTHORS:			Daria Popova, Justin van de Ven, Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP) 
 * COUNTRY: 			UK
 *
 * NOTES: 			Re-estimated process at benefit unit level to be consistent with SimPaths 
@@ -29,7 +29,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "Model parameters governing projection of home ownership"
 putexcel A2 = "Authors:	"
 putexcel B2 = "Patryk Bronka, Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 
-putexcel A3 = "Last edit: 15 April 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP)  "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -135,10 +135,10 @@ process_regression, domain("home_ownership") process("HO1") sheet("HO1_orig") //
 probit dhh_owned ///
        demMaleFlag demAge demAgeSq ///  
        demCompHhC82L1 demCompHhC83L1 demCompHhC84L1 demCompHhC85L1 demCompHhC86L1 demCompHhC87L1 demCompHhC88L1 ///
-       labStatusC4StudentL1 labStatusC4NotEmployedL1 labStatusC4RetiredL1 /// 
+       labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 /// 
        eduHighestC4Medium eduHighestC4Low eduHighestC4Na ///
        healthPhysicalPcsL1 healthMentalMcsL1 ///
-	   yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+	   yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 	   yMiscPersGrossMonthL1 ///
        wealthPrptyFlagL1 ///
 	   $regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 

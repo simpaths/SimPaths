@@ -119,6 +119,7 @@ set seed `seed'
 gen ee = rnormal()
 gen ee2 = runiform()
 
+cap drop pensioner
 gen pensioner = (ypnoab > 0.01)
 
 gen was = 0
@@ -194,6 +195,7 @@ use "ukhls_wealthtemp.dta", clear
 gen treat = (single_woman + single_man + couple_ref)
 gsort bu -treat
 by bu: egen chk = sum(treat)
+cap drop pensioners
 by bu: egen pensioners = sum(pensioner)
 tab chk
 drop chk

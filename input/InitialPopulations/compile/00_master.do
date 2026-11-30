@@ -8,7 +8,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *						WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          21 Jan 2026 DP 
+* LAST UPDATE:          26 Nov 2026 DP 
 ***************************************************************************************
 *   -----------------------------------------------------------------------------
 *    Assumptions imposed to align the initial populations with simulation rules 
@@ -86,6 +86,7 @@ ssc install outreg2
 ssc install filelist
 ssc install gologit2
 ssc install estout
+ssc install rangestat
 */
 
 clear all
@@ -99,9 +100,12 @@ set matsize 1000
 * DEFINE DIRECTORIES
 *************************************************************************************/
 
+* Path to input processing folder 
+global path "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing"
+
 * Working directory
-global dir_work "C:\MyFiles\99 DEV ENV\JAS-MINE\data work\initial_populations"
-*global dir_work "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\initial_populations"
+*global dir_work "C:\MyFiles\99 DEV ENV\JAS-MINE\data work\initial_populations"
+global dir_work "${path}/initial_populations"
 
 * Directory containing do files
 global dir_do "${dir_work}/do"
@@ -116,16 +120,16 @@ global dir_log "${dir_work}/log"
 global dir_graphs "${dir_work}/graphs"
 
 * Directory containing UKHLS data
-global dir_ukhls_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\ukhls"
-*global dir_ukhls_data "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
+*global dir_ukhls_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\ukhls"
+global dir_ukhls_data "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
 
 * Directory containing BHPS data
-global dir_bhps_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\bhps"
-*global dir_bhps_data  "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
+*global dir_bhps_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\bhps"
+global dir_bhps_data  "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
 
 * Directory containing WAS data
-global dir_was_data "J:\01 DATA\UK\was\wave8\stata\stata13_se"
-*global dir_was_data "D:\Dasha\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
+*global dir_was_data "J:\01 DATA\UK\was\wave8\stata\stata13_se"
+global dir_was_data "D:\Dasha\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
 
 * Directory containing processed employment history data
 global dir_data_emphist "${dir_data}/emphist"
@@ -161,6 +165,8 @@ wave 15 o 2023-2025
 */
 global UKHLSwaves "a b c d e f g h i j k l m n o" /*all waves*/
 global UKHLSwaves_numbers "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15" //ukhls_all_waves_numbers
+local nwaves : word count $UKHLSwaves_numbers
+global UKHLSmax_lag `=`nwaves' - 1'
 
 global UKHLS_panel_waves "b c d e f g h i j k l m n o"
 global UKHLS_panel_waves_numbers "2 3 4 5 6 7 8 9 10 11 12 13 14 15" //ukhls_waves_numbers
@@ -179,41 +185,11 @@ global wealthStartYear = 2015
 global wealthEndYear = 2021
 
 
-* Define threshold ages
-/*
-The thresholds defined below ensure consistency between the assumptions 
-applied in the simulation and the structure of the initial population data. 
-They specify the ages at which certain life-course transitions are permitted 
-or enforced within the model. These limits reflect both modelling conventions 
-and empirical considerations drawn from observed data.
-*/
- 	
-* Age become an adult in various dimensions	
-global age_becomes_responsible 18 
-
-global age_seek_employment 16 
-	
-global age_leave_school 16 
-
-global age_form_partnership 18 
-
-global age_have_child_min 18 	
-
-global age_leave_parental_home 18
-
-	
-* Age can/must/cannot make various transitions 	
-global age_max_dep_child 17     
-
-global age_adult 18 
-
-global age_can_retire 50
-
-global age_force_retire 75             
-
-global age_force_leave_spell1_edu 30   
-
-global age_have_child_max 49  	// allow this to be led by the data  	
+/*******************************************************************************
+* DEFINE PARAMETERS & PROCESS IF CONDITIONS 
+*******************************************************************************/
+/*The do-file contains assumptions imposed to align the initial populations with simulation rules */
+do "${path}\00_master_conditions.do"
 
        
 /**************************************************************************************
@@ -278,7 +254,10 @@ matrix careHourlyWageRates = ( ///
 /**************************************************************************************
 * ROUTE TO WORKER FILES 
 **************************************************************************************/
-/* prepare simulated and observed data */
+local run_start_date "`c(current_date)'"
+local run_start_time "`c(current_time)'"
+/* */
+* prepare simulated and observed data 
 do "${dir_do}/01_prepare_UKHLS_pooled_data.do"
 * process UKHLS data
 do "${dir_do}/02_create_UKHLS_variables.do"
@@ -294,11 +273,21 @@ do "${dir_do}/07_was_wealth_data.do"
 forvalues year = $wealthStartYear / $wealthEndYear {
 	global yearWealth = `year'
 	do "${dir_do}/08_wealth_to_ukhls.do"
-}
+}  
 * check data and slice into initial populations
 do "${dir_do}/09_finalise_input_data.do"
-* descriptives for initial populations and full sample
+* descriptives for initial populations and full sample (optional) 
 *do "${dir_do}/10_check_yearly_data.do"
+do "${dir_do}/99_training_data.do"
+
+local run_end_date "`c(current_date)'"
+local run_end_time "`c(current_time)'"
+
+display " "
+display "=========================================="
+display "RUN STARTED:  `run_start_date' `run_start_time'"
+display "RUN FINISHED: `run_end_date' `run_end_time'"
+display "=========================================="
 
 
 /**************************************************************************************

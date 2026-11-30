@@ -3,7 +3,7 @@
 * SECTION:			Fertility
 * OBJECT: 			Final Probit Models
 * AUTHORS:			Daria Popova, Justin van de Ven, Aleksandra Kolndrekaj
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP)
 * COUNTRY: 			UK 
 *
 * NOTES:			     
@@ -29,7 +29,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "Model parameters governing projection of fertility"
 putexcel A2 = "Authors:"
 putexcel B2 = "Patryk Bronka, Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 
-putexcel A3 = "Last edit: 15 April 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP) "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -95,11 +95,11 @@ probit dchpd ///
 	healthPhysicalPcsL1 healthMentalMcsL1 ///
 	demPartnerStatusSingle demPartnerStatusSingleL1 ///
 	eduSampleFlag_Single ///
-	yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+	yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 	demNChildL1 demNChild0to2L1 ///
 	eduHighestC4Low eduHighestC4High ///
 	fertilityRate ///
-	/*labStatusC3StudentL1*/ labStatusC3NotEmployedL1 ///
+	labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 /// 
 	$regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 
 if ${f1_if_condition} [pw=${weight}], vce(robust)
 

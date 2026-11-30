@@ -3,7 +3,7 @@
 * SECTION:			Retirement  
 * OBJECT: 			Probit Regresion Models 
 * AUTHORS:			Daria Popova, Justin van de Ven, Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP)
+* LAST UPDATE:		16 Nov 2026 (DP) 
 * COUNTRY: 			UK  
 *
 * NOTES: 			
@@ -30,7 +30,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "Model parameters governing projection of retirement"
 putexcel A2 = "Authors:	"
 putexcel B2 = "Patryk Bronka, Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 
-putexcel A3 = "Last edit: 15 April 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP)  "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -70,6 +70,7 @@ do "${dir_do}/programs.do"
 
 /****************** R1a: PROBABILITY OF RETIREMENT, SINLGE ********************/
 display "${r1a_if_condition}"
+
 /*
 probit drtren i.Dgn Dag Dag_sq ///
      li.Deh_c4_Medium li.Deh_c4_Low li.Deh_c4_Na ///
@@ -88,11 +89,11 @@ process_regression, domain("retirement") process("R1a") sheet("R1a_orig") ///
 
 probit drtren ///
        demMaleFlag demAge demAgeSq ///  
-       eduHighestC4MediumL1 eduHighestC4LowL1 eduHighestC4NaL1 ///
+       eduHighestC4MediumL1 eduHighestC4LowL1 /*eduHighestC4NaL1*/ ///
        healthPhysicalPcsL1 healthMentalMcsL1 ///
        demPensAgeFlag ///
-	   labStatusC3NotEmployedL1 ///
-	   yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+	   labStatusC5InactiveL1 labStatusC5UnemployedL1 ///
+	   yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 	   healthDsblLongtermFlagL1 ///
 	   $regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 
 	if ${r1a_if_condition} [pw=${weight}], vce(robust)
@@ -101,7 +102,6 @@ process_regression, domain("retirement") process("R1a") sheet("R1a") ///
 	title("Process R1a: Prob. retire, singles") ///
 	gofrow(3) goflabel("R1a - Retire, singles") ///
 	ifcond("${r1a_if_condition}") probit	
-	
 	
 	
 /***************** R1b: PROBABILITY OF RETIREMENT, PARTNERED ******************/
@@ -125,12 +125,12 @@ process_regression, domain("retirement") process("R1b") sheet("R1b_orig") ///
 	*/
 probit drtren ///
        demMaleFlag demAge demAgeSq ///  
-       eduHighestC4MediumL1 eduHighestC4LowL1 eduHighestC4NaL1 ///
+       eduHighestC4MediumL1 eduHighestC4LowL1 /*eduHighestC4NaL1*/ ///
        healthPhysicalPcsL1 healthMentalMcsL1 ///
-       demPensAgeFlag demPensAgeFlag_NotEmployed ///
-       labStatusC3NotEmployedL1 labStatusPartnerC3NotEmployedL1 ///
+       demPensAgeFlag demPensAgeFlag_Inactive demPensAgeFlag_Unemployed ///
+       labStatusC5InactiveL1 labStatusC5UnemployedL1  labStatusPartnerC5InactiveL1 labStatusPartnerC5UnemployedL1 ///
 	   demPensPartnerAgeFlag ///
-	   yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+	   yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 	   healthDsblLongtermFlagL1 ///
 	   $regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 
 	if ${r1b_if_condition} [pw=${weight}], vce(robust)	

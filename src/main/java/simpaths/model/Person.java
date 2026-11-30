@@ -80,11 +80,19 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @Lag(field="eduHighestC4") @Transient private Education eduHighestC4L1;  //Lag(1) of education level
     @Enumerated(EnumType.STRING) private Education eduHighestMotherC4;      //Mother's education level
     @Enumerated(EnumType.STRING) private Education eduHighestFatherC4;      //Father's education level
+    @Enumerated(EnumType.STRING) private Education eduHighestParentC3;      //Stata-imputed combined parental education
     @Enumerated(EnumType.STRING) private Ethnicity demEthnC6;          //Ethnicity
     @Enumerated(EnumType.STRING) private Indicator eduSpellFlag;          // in continuous education
     @Lag(field="eduSpellFlag") @Enumerated(EnumType.STRING) private Indicator eduSpellFlagL1;          // in continuous education
     @Enumerated(EnumType.STRING) private Indicator eduReturnFlag;          // return to education
+    @Enumerated(EnumType.STRING) @Column(name="demParentsKnownFlag") private Indicator demParentsKnownFlag;
+    @Transient private Indicator demParentsKnownFlagL1;
+    @Enumerated(EnumType.STRING) @Column(name="demEnterPartnerFlag") private Indicator demEnterPartnerFlag;
+    @Transient private Indicator demEnterPartnerFlagL1;
     @NullInitialised  @Enumerated(EnumType.STRING) private Les_c4 labC4;      //Activity (employment) status
+    @NullInitialised @Enumerated(EnumType.STRING) private Les_c5 labC5;        //Activity status with unemployment distinguished from inactivity
+    @Lag(field="labC5") @Transient private Les_c5 labC5L1;                   //Lag(1) of five-category activity status
+    @Enumerated(EnumType.STRING) @Column(name="labUnempFlagILO") private Indicator labUnempFlagILO; // ILO unemployment flag from initial population
     @Enumerated(EnumType.STRING) private Les_c7_covid labC7Covid; //Activity (employment) status used in the Covid-19 models
     @Lag(field="labC4") @Transient private Les_c4 labC4L1;		//Lag(1) of activity_status
     @Lag(field="labC7Covid") @Transient private Les_c7_covid labC7CovidL1;     //Lag(1) of 7-category activity status
@@ -180,10 +188,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     // capital and pension income
     private Double yNonBenPersGrossMonth; // asinh of personal non-benefit income per month
     @Lag(getter="getYNonBenPersGrossMonth") @Transient private Double yNonBenPersGrossMonthL1; //Lag(1) of gross personal non-benefit income
+    @Column(name="yNonBenParentsGrossMonth") private Double yNonBenParentsGrossMonth;
+    @Transient private Double yNonBenParentsGrossMonthL1;
     private Double yMiscPersGrossMonth; // asinh of non-employment non-benefit income per month (capital and pension)
     private Double yCapitalPersMonth; // asinh of capital income per month
     @Lag(field="yCapitalPersMonthL1") @Transient private Double yCapitalPersMonthL2; //Lag(2) of capital income
     @Lag(getter="getYCapitalPersMonth") @Transient private Double yCapitalPersMonthL1; //Lag(1) of ypncp
+    @Column(name="yCapitalPersMonthL1") private Double yCapitalPersMonthInitialL1;
     @Lag(field="yMiscPersGrossMonthL2") @Transient private Double yMiscPersGrossMonthL3; //Lag(3) of gross personal non-benefit non-employment income
     @Lag(field="yMiscPersGrossMonthL1") @Transient private Double yMiscPersGrossMonthL2; //Lag(2) of gross personal non-benefit non-employment income
     @Lag(getter="getYMiscPersGrossMonth") @Transient private Double yMiscPersGrossMonthL1; //Lag(1) of gross personal non-benefit non-employment income
@@ -191,6 +202,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @Lag(field="yEmpPersGrossMonthL2") @Transient private Double yEmpPersGrossMonthL3; //Lag(3) of gross personal employment income
     @Lag(field="yEmpPersGrossMonthL1") @Transient private Double yEmpPersGrossMonthL2; //Lag(2) of gross personal employment income
     @Lag(getter="getYEmpPersGrossMonth") @Transient private Double yEmpPersGrossMonthL1; //Lag(1) of gross personal employment income
+    @Column(name="yEmpPersGrossMonthL1") private Double yEmpPersGrossMonthInitialL1;
 
     // pension wealth
     @NullInitialised @Transient private PrivatePension privatePension;
@@ -198,6 +210,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     private Double yPensPersGrossMonth; // asinh of pension income per month
     @Lag(getter="getYPensPersGrossMonth") @Transient private Double yPensPersGrossMonthL1; //Lag(1) of pension income
     @Lag(field="yPensPersGrossMonthL1") @Transient private Double yPensPersGrossMonthL2; //Lag(2) of pension income
+    @Column(name="yPensPersGrossMonthL1") private Double yPensPersGrossMonthInitialL1;
     @NullInitialised private Double wealthPensValue;
     // Keep legacy database columns so existing input and processed populations remain readable.
     @NullInitialised @Column(name="contRateOPEe") private Double wealthPensOpEeContRate;           //employee contribution rate to occupation pension
@@ -231,9 +244,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @NullInitialised @Transient private Integer i_demYear;
     @NullInitialised @Transient private Region i_demRgn;
     @NullInitialised @Transient private Dhhtp_c4 i_demCompHhC4L1;
-    @NullInitialised @Transient private Ydses_c5 i_yHhQuintilesC5;
+    @NullInitialised @Transient private Ydses_c5 i_yBuQuintilesC5;
     // Previous-period quintile of the benefit unit the person belonged to; captured before membership changes
-    @Lag(getter="getYHhQuintilesMonthC5ForLag") @Transient private Ydses_c5 yHhQuintilesMonthC5L1;
+    @Lag(getter="getYBuQuintilesMonthC5ForLag") @Transient private Ydses_c5 yBuQuintilesMonthC5L1;
     @NullInitialised @Transient private Integer i_demNchildL1;
     @NullInitialised @Transient private Integer i_demNchild;
     @NullInitialised @Transient private Integer i_demNchild0to2L1;
@@ -323,6 +336,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         demEthnC6 = mother.getDemEthnC6();
         labC4 = Les_c4.Student;				//Set lag activity status as Student, i.e. in education from birth
         labC4L1 = Les_c4.Student;
+        labC5 = Les_c5.Student;
+        labC5L1 = Les_c5.Student;
         eduLeftEduFlag = false;
         labC7Covid = Les_c7_covid.Student;
         labHrsWorkEnumWeek = Labour.ZERO;			//Will be updated in Labour Market Module when the person stops being a student
@@ -399,6 +414,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
         eduHighestFatherC4 = originalPerson.eduHighestFatherC4;
         eduHighestMotherC4 = originalPerson.eduHighestMotherC4;
+        eduHighestParentC3 = originalPerson.eduHighestParentC3;
         eduHighestPartnerC4L1 = originalPerson.eduHighestPartnerC4L1;
 
         // set eduSpellFlag
@@ -417,6 +433,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         eduReturnFlag = originalPerson.eduReturnFlag;
         demPartnerNYear = Objects.requireNonNullElse(originalPerson.demPartnerNYear,0);
         demPartnerNYearL1 = Objects.requireNonNullElseGet(originalPerson.demPartnerNYearL1, () -> Math.max(0, this.demPartnerNYear - 1));
+        demParentsKnownFlag = originalPerson.demParentsKnownFlag;
+        demParentsKnownFlagL1 = originalPerson.demParentsKnownFlagL1;
+        demEnterPartnerFlag = originalPerson.demEnterPartnerFlag;
+        demEnterPartnerFlagL1 = originalPerson.demEnterPartnerFlagL1;
         demAgePartnerDiffL1 = originalPerson.demAgePartnerDiffL1;
         demStatusHhL1 = originalPerson.demStatusHhL1;
         if (demAge > MAX_AGE_FLEXIBLE_LABOUR_SUPPLY)
@@ -434,6 +454,14 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         else
             labC4 = Les_c4.NotEmployed;
         labC4L1 = labC4;
+        labC5 = originalPerson.labC5;
+        if (labC5 == null)
+            labC5 = (Les_c4.EmployedOrSelfEmployed.equals(labC4)) ? Les_c5.EmployedOrSelfEmployed
+                    : (Les_c4.Student.equals(labC4)) ? Les_c5.Student
+                    : (Les_c4.Retired.equals(labC4)) ? Les_c5.Retired
+                    : Les_c5.Inactive;
+        labC5L1 = labC5;
+        labUnempFlagILO = originalPerson.labUnempFlagILO;
         if (demAge < Parameters.MIN_AGE_TO_LEAVE_EDUCATION)
             eduLeftEduFlag = false;
         else if (demAge > Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION)
@@ -456,18 +484,23 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         demPartnerStatusL2 = originalPerson.demPartnerStatusL2;
         yNonBenPersGrossMonth = originalPerson.getYNonBenPersGrossMonth();
         yNonBenPersGrossMonthL1 = originalPerson.yNonBenPersGrossMonthL1;
+        yNonBenParentsGrossMonth = originalPerson.yNonBenParentsGrossMonth;
+        yNonBenParentsGrossMonthL1 = originalPerson.yNonBenParentsGrossMonthL1;
         yMiscPersGrossMonth = Objects.requireNonNullElse(originalPerson.yMiscPersGrossMonth, 0.0);
         yEmpPersGrossMonth = originalPerson.getYEmpPersGrossMonth();
         yEmpPersGrossMonthL1 = originalPerson.yEmpPersGrossMonthL1;
         yEmpPersGrossMonthL2 = originalPerson.yEmpPersGrossMonthL2;
+        yEmpPersGrossMonthInitialL1 = originalPerson.yEmpPersGrossMonthInitialL1;
         yEmpPersGrossMonthL3 = originalPerson.yEmpPersGrossMonthL3;
         yPersAndPartnerGrossDiffMonthL1 = originalPerson.yPersAndPartnerGrossDiffMonthL1;
         yCapitalPersMonth = Objects.requireNonNullElse(originalPerson.yCapitalPersMonth,0.0);
         yCapitalPersMonthL1 = originalPerson.yCapitalPersMonthL1;
         yCapitalPersMonthL2 = originalPerson.yCapitalPersMonthL2;
+        yCapitalPersMonthInitialL1 = originalPerson.yCapitalPersMonthInitialL1;
         yPensPersGrossMonth = Objects.requireNonNullElse(originalPerson.yPensPersGrossMonth, 0.0);
         yPensPersGrossMonthL1 = originalPerson.yPensPersGrossMonthL1;
         yPensPersGrossMonthL2 = originalPerson.yPensPersGrossMonthL2;
+        yPensPersGrossMonthInitialL1 = originalPerson.yPensPersGrossMonthInitialL1;
 
         wealthNonPensValue = originalPerson.wealthNonPensValue;
         wealthPensValue = originalPerson.wealthPensValue;
@@ -593,7 +626,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         demCompHhC4L1 = originalPerson.demCompHhC4L1;
         yPvrtyFlagL1 = originalPerson.yPvrtyFlagL1;
         yDispEquivYearL1 = originalPerson.yDispEquivYearL1;
-        yHhQuintilesMonthC5L1 = originalPerson.yHhQuintilesMonthC5L1;
+        yBuQuintilesMonthC5L1 = originalPerson.yBuQuintilesMonthC5L1;
 
         if (originalPerson.labWageFullTimeHrly >= Parameters.MIN_HOURLY_WAGE_RATE) {
             labWageFullTimeHrly = Math.min(Parameters.MAX_HOURLY_WAGE_RATE, Math.max(Parameters.MIN_HOURLY_WAGE_RATE, originalPerson.labWageFullTimeHrly));
@@ -730,11 +763,17 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
         //Lagged variables
         yEmpPersGrossMonthL1 = getYEmpPersGrossMonth();
-        yEmpPersGrossMonthL2 = getYEmpPersGrossMonth();
+        yEmpPersGrossMonthL2 = yEmpPersGrossMonthInitialL1 != null ? yEmpPersGrossMonthInitialL1 : getYEmpPersGrossMonth();
         yMiscPersGrossMonthL1 = getYMiscPersGrossMonth();
         yMiscPersGrossMonthL2 = getYMiscPersGrossMonth();
         yCapitalPersMonthL1 = getYCapitalPersMonth();
+        yCapitalPersMonthL2 = yCapitalPersMonthInitialL1 != null ? yCapitalPersMonthInitialL1 : getYCapitalPersMonth();
         yPensPersGrossMonthL1 = getYPensPersGrossMonth();
+        yPensPersGrossMonthL2 = yPensPersGrossMonthInitialL1 != null ? yPensPersGrossMonthInitialL1 : getYPensPersGrossMonth();
+        yNonBenParentsGrossMonthL1 = yNonBenParentsGrossMonth;
+        demParentsKnownFlagL1 = demParentsKnownFlag;
+        if (demEnterPartnerFlag != null)
+            demEnterPartnerFlagL1 = demEnterPartnerFlag;
         demPartnerStatusL1 = demPartnerNYear != null && demPartnerNYear >= 2 ? Dcpst.Partnered : Dcpst.Single;
 
         // instantiate privatePension
@@ -3020,6 +3059,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         demAge85plus,
         demAgePartnerDiffL1,
         demAgeSq,
+        demParentsKnownFlagL1,
         demCompHhC4CoupleChL1,
         demCompHhC4SingleNoChL1,
         demCompHhC82L1,
@@ -3262,38 +3302,38 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         labStatusC4RetiredL1_Poor,
         labStatusC4RetiredL1_VeryGood,
         // Income quintile new naming (current and lag, with interaction suffixes)
-        yHhQuintilesMonthC5Q2,
-        yHhQuintilesMonthC5Q2L1,
-        yHhQuintilesMonthC5Q2L1_Fair,
-        yHhQuintilesMonthC5Q2L1_Good,
-        yHhQuintilesMonthC5Q2L1_Poor,
-        yHhQuintilesMonthC5Q2L1_VeryGood,
-        yHhQuintilesMonthC5Q2_Formal,
-        yHhQuintilesMonthC5Q2_Mixed,
-        yHhQuintilesMonthC5Q3,
-        yHhQuintilesMonthC5Q3L1,
-        yHhQuintilesMonthC5Q3L1_Fair,
-        yHhQuintilesMonthC5Q3L1_Good,
-        yHhQuintilesMonthC5Q3L1_Poor,
-        yHhQuintilesMonthC5Q3L1_VeryGood,
-        yHhQuintilesMonthC5Q3_Formal,
-        yHhQuintilesMonthC5Q3_Mixed,
-        yHhQuintilesMonthC5Q4,
-        yHhQuintilesMonthC5Q4L1,
-        yHhQuintilesMonthC5Q4L1_Fair,
-        yHhQuintilesMonthC5Q4L1_Good,
-        yHhQuintilesMonthC5Q4L1_Poor,
-        yHhQuintilesMonthC5Q4L1_VeryGood,
-        yHhQuintilesMonthC5Q4_Formal,
-        yHhQuintilesMonthC5Q4_Mixed,
-        yHhQuintilesMonthC5Q5,
-        yHhQuintilesMonthC5Q5L1,
-        yHhQuintilesMonthC5Q5L1_Fair,
-        yHhQuintilesMonthC5Q5L1_Good,
-        yHhQuintilesMonthC5Q5L1_Poor,
-        yHhQuintilesMonthC5Q5L1_VeryGood,
-        yHhQuintilesMonthC5Q5_Formal,
-        yHhQuintilesMonthC5Q5_Mixed,
+        yBuQuintilesMonthC5Q2,
+        yBuQuintilesMonthC5Q2L1,
+        yBuQuintilesMonthC5Q2L1_Fair,
+        yBuQuintilesMonthC5Q2L1_Good,
+        yBuQuintilesMonthC5Q2L1_Poor,
+        yBuQuintilesMonthC5Q2L1_VeryGood,
+        yBuQuintilesMonthC5Q2_Formal,
+        yBuQuintilesMonthC5Q2_Mixed,
+        yBuQuintilesMonthC5Q3,
+        yBuQuintilesMonthC5Q3L1,
+        yBuQuintilesMonthC5Q3L1_Fair,
+        yBuQuintilesMonthC5Q3L1_Good,
+        yBuQuintilesMonthC5Q3L1_Poor,
+        yBuQuintilesMonthC5Q3L1_VeryGood,
+        yBuQuintilesMonthC5Q3_Formal,
+        yBuQuintilesMonthC5Q3_Mixed,
+        yBuQuintilesMonthC5Q4,
+        yBuQuintilesMonthC5Q4L1,
+        yBuQuintilesMonthC5Q4L1_Fair,
+        yBuQuintilesMonthC5Q4L1_Good,
+        yBuQuintilesMonthC5Q4L1_Poor,
+        yBuQuintilesMonthC5Q4L1_VeryGood,
+        yBuQuintilesMonthC5Q4_Formal,
+        yBuQuintilesMonthC5Q4_Mixed,
+        yBuQuintilesMonthC5Q5,
+        yBuQuintilesMonthC5Q5L1,
+        yBuQuintilesMonthC5Q5L1_Fair,
+        yBuQuintilesMonthC5Q5L1_Good,
+        yBuQuintilesMonthC5Q5L1_Poor,
+        yBuQuintilesMonthC5Q5L1_VeryGood,
+        yBuQuintilesMonthC5Q5_Formal,
+        yBuQuintilesMonthC5Q5_Mixed,
         // Lowercase / legacy-naming aliases
         labWageHrlyL1,
         labWageHrlyLogL1,
@@ -3305,6 +3345,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yEmpPersGrossMonthL2,
         yMiscPersGrossMonthL1,
         yNonBenPersGrossMonthL1,
+        yNonBenParentsGrossMonthL1,
         yPensPersGrossMonthL1,
         yPensPersGrossMonthL2,
         yPersAndPartnerGrossDiffMonthL1,
@@ -3884,16 +3925,16 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
  //Note: this returns base price year - 2000 (e.g. 17 for 2017 as base price year) and monetary variables are then uprated from 2017 level to the simulated year
             case Ydses_c5_Q2_L1, L_Ydses_c5_Q2 -> {
-                return (Ydses_c5.Q2.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+                return (Ydses_c5.Q2.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
             case Ydses_c5_Q3_L1, L_Ydses_c5_Q3 -> {
-                return (Ydses_c5.Q3.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+                return (Ydses_c5.Q3.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
             case Ydses_c5_Q4_L1, L_Ydses_c5_Q4 -> {
-                return (Ydses_c5.Q4.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+                return (Ydses_c5.Q4.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
             case Ydses_c5_Q5_L1, L_Ydses_c5_Q5 -> {
-                return (Ydses_c5.Q5.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+                return (Ydses_c5.Q5.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
             case Ypncp_L1, L_Ypncp -> {
                 return Objects.requireNonNullElse(yCapitalPersMonthL1, 0.0);
@@ -4432,29 +4473,29 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             // -----------------------------------------------------------------------
             // income quintile new naming
             // -----------------------------------------------------------------------
-            case yHhQuintilesMonthC5Q2, yHhQuintilesMonthC5Q2_Formal, yHhQuintilesMonthC5Q2_Mixed -> {
-                return (Ydses_c5.Q2.equals(getYHhQuintilesMonthC5Current())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q2, yBuQuintilesMonthC5Q2_Formal, yBuQuintilesMonthC5Q2_Mixed -> {
+                return (Ydses_c5.Q2.equals(getYBuQuintilesMonthC5Current())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q2L1, yHhQuintilesMonthC5Q2L1_Fair, yHhQuintilesMonthC5Q2L1_Good, yHhQuintilesMonthC5Q2L1_Poor, yHhQuintilesMonthC5Q2L1_VeryGood -> {
-                return (Ydses_c5.Q2.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q2L1, yBuQuintilesMonthC5Q2L1_Fair, yBuQuintilesMonthC5Q2L1_Good, yBuQuintilesMonthC5Q2L1_Poor, yBuQuintilesMonthC5Q2L1_VeryGood -> {
+                return (Ydses_c5.Q2.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q3, yHhQuintilesMonthC5Q3_Formal, yHhQuintilesMonthC5Q3_Mixed -> {
-                return (Ydses_c5.Q3.equals(getYHhQuintilesMonthC5Current())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q3, yBuQuintilesMonthC5Q3_Formal, yBuQuintilesMonthC5Q3_Mixed -> {
+                return (Ydses_c5.Q3.equals(getYBuQuintilesMonthC5Current())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q3L1, yHhQuintilesMonthC5Q3L1_Fair, yHhQuintilesMonthC5Q3L1_Good, yHhQuintilesMonthC5Q3L1_Poor, yHhQuintilesMonthC5Q3L1_VeryGood -> {
-                return (Ydses_c5.Q3.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q3L1, yBuQuintilesMonthC5Q3L1_Fair, yBuQuintilesMonthC5Q3L1_Good, yBuQuintilesMonthC5Q3L1_Poor, yBuQuintilesMonthC5Q3L1_VeryGood -> {
+                return (Ydses_c5.Q3.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q4, yHhQuintilesMonthC5Q4_Formal, yHhQuintilesMonthC5Q4_Mixed -> {
-                return (Ydses_c5.Q4.equals(getYHhQuintilesMonthC5Current())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q4, yBuQuintilesMonthC5Q4_Formal, yBuQuintilesMonthC5Q4_Mixed -> {
+                return (Ydses_c5.Q4.equals(getYBuQuintilesMonthC5Current())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q4L1, yHhQuintilesMonthC5Q4L1_Fair, yHhQuintilesMonthC5Q4L1_Good, yHhQuintilesMonthC5Q4L1_Poor, yHhQuintilesMonthC5Q4L1_VeryGood -> {
-                return (Ydses_c5.Q4.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q4L1, yBuQuintilesMonthC5Q4L1_Fair, yBuQuintilesMonthC5Q4L1_Good, yBuQuintilesMonthC5Q4L1_Poor, yBuQuintilesMonthC5Q4L1_VeryGood -> {
+                return (Ydses_c5.Q4.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q5, yHhQuintilesMonthC5Q5_Formal, yHhQuintilesMonthC5Q5_Mixed -> {
-                return (Ydses_c5.Q5.equals(getYHhQuintilesMonthC5Current())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q5, yBuQuintilesMonthC5Q5_Formal, yBuQuintilesMonthC5Q5_Mixed -> {
+                return (Ydses_c5.Q5.equals(getYBuQuintilesMonthC5Current())) ? 1.0 : 0.0;
             }
-            case yHhQuintilesMonthC5Q5L1, yHhQuintilesMonthC5Q5L1_Fair, yHhQuintilesMonthC5Q5L1_Good, yHhQuintilesMonthC5Q5L1_Poor, yHhQuintilesMonthC5Q5L1_VeryGood -> {
-                return (Ydses_c5.Q5.equals(getYHhQuintilesMonthC5L1())) ? 1.0 : 0.0;
+            case yBuQuintilesMonthC5Q5L1, yBuQuintilesMonthC5Q5L1_Fair, yBuQuintilesMonthC5Q5L1_Good, yBuQuintilesMonthC5Q5L1_Poor, yBuQuintilesMonthC5Q5L1_VeryGood -> {
+                return (Ydses_c5.Q5.equals(getYBuQuintilesMonthC5L1())) ? 1.0 : 0.0;
             }
 
             // -----------------------------------------------------------------------
@@ -4486,6 +4527,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case yNonBenPersGrossMonthL1 -> {
                 return yNonBenPersGrossMonthL1 != null ? yNonBenPersGrossMonthL1 : 0.;
+            }
+            case yNonBenParentsGrossMonthL1 -> {
+                return yNonBenParentsGrossMonthL1 != null ? yNonBenParentsGrossMonthL1 : 0.;
             }
             case yPensPersGrossMonthL1 -> {
                 return yPensPersGrossMonthL1 != null ? yPensPersGrossMonthL1 : 0.;
@@ -4560,7 +4604,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             case demCompHhC88L1 -> {
                 return getDoubleValue(Variables.Dhhtp_c8_8_L1);
             }
+            case demParentsKnownFlagL1 -> {
+                return Indicator.True.equals(demParentsKnownFlagL1) ? 1. : 0.;
+            }
             case demEnterPartnerFlagL1 -> {
+                if (demEnterPartnerFlagL1 != null)
+                    return Indicator.True.equals(demEnterPartnerFlagL1) ? 1. : 0.;
                 if (demPartnerStatusL1 != null && demPartnerStatusL2 != null)
                     return (Dcpst.Partnered.equals(demPartnerStatusL1) && !Dcpst.Partnered.equals(demPartnerStatusL2)) ? 1. : 0.;
                 else
@@ -4892,6 +4941,26 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         this.labC4 = labC4;
     }
 
+    public Les_c5 getLabC5() {
+        return labC5;
+    }
+
+    public void setLabC5(Les_c5 labC5) {
+        this.labC5 = labC5;
+    }
+
+    public Les_c5 getLabC5L1() {
+        return labC5L1;
+    }
+
+    public Indicator getLabUnempFlagILO() {
+        return labUnempFlagILO;
+    }
+
+    public void setLabUnempFlagILO(Indicator labUnempFlagILO) {
+        this.labUnempFlagILO = labUnempFlagILO;
+    }
+
     public void setLabC7Covid(Les_c7_covid labC7Covid) { this.labC7Covid = labC7Covid; }
 
     public Les_c7_covid getLabC7Covid() { return labC7Covid; }
@@ -4956,6 +5025,18 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setEduHighestFatherC4(Education eduHighestFatherC4) {
         this.eduHighestFatherC4 = eduHighestFatherC4;
+    }
+
+    public Education getEduHighestParentC3() {
+        return eduHighestParentC3;
+    }
+
+    public Indicator getDemParentsKnownFlag() {
+        return demParentsKnownFlag;
+    }
+
+    public Double getYNonBenParentsGrossMonth() {
+        return yNonBenParentsGrossMonth;
     }
 
     public Indicator getEduSpellFlag() {
@@ -5964,24 +6045,24 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         i_demNChild0to2 = idctr;
     }
 
-    private Ydses_c5 getYHhQuintilesMonthC5L1() {
+    private Ydses_c5 getYBuQuintilesMonthC5L1() {
         if (model!=null) {
             if (benefitUnit==null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
-            if (yHhQuintilesMonthC5L1 != null)
-                return yHhQuintilesMonthC5L1;
+            if (yBuQuintilesMonthC5L1 != null)
+                return yBuQuintilesMonthC5L1;
             // No personal history (e.g. newborn or immigrant): use the unit's lag, then the Q3 default used for new units
-            Ydses_c5 unitLag = benefitUnit.getYHhQuintilesMonthC5L1();
+            Ydses_c5 unitLag = benefitUnit.getYBuQuintilesMonthC5L1();
             return (unitLag != null) ? unitLag : Ydses_c5.Q3;
         } else {
-            if (i_yHhQuintilesC5 ==null)
+            if (i_yBuQuintilesC5 ==null)
                 throw new RuntimeException("attempt to access unassigned ydses_c5_lag1Local");
-            return i_yHhQuintilesC5;
+            return i_yBuQuintilesC5;
         }
     }
 
-    private Ydses_c5 getYHhQuintilesMonthC5ForLag() {
-        return (benefitUnit != null) ? benefitUnit.getYHhQuintilesMonthC5() : null;
+    private Ydses_c5 getYBuQuintilesMonthC5ForLag() {
+        return (benefitUnit != null) ? benefitUnit.getYBuQuintilesMonthC5() : null;
     }
 
     // Below AGE_TO_BECOME_RESPONSIBLE the person is still counted within the parents' benefit unit, but the
@@ -6024,20 +6105,20 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return (benefitUnit != null) ? benefitUnit.getWealthPrptyFlagL1() : null;
     }
 
-    private Ydses_c5 getYHhQuintilesMonthC5Current() {
+    private Ydses_c5 getYBuQuintilesMonthC5Current() {
         if (model != null) {
             if (benefitUnit == null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
-            return benefitUnit.getYHhQuintilesMonthC5();
+            return benefitUnit.getYBuQuintilesMonthC5();
         } else {
-            if (i_yHhQuintilesC5 == null)
+            if (i_yBuQuintilesC5 == null)
                 throw new RuntimeException("attempt to access unassigned ydses_c5Local");
-            return i_yHhQuintilesC5;
+            return i_yBuQuintilesC5;
         }
     }
 
     public void setI_yHhQuintilesC5(Ydses_c5 yHhQuintilesC5L1) {
-        i_yHhQuintilesC5 = yHhQuintilesC5L1;
+        i_yBuQuintilesC5 = yHhQuintilesC5L1;
     }
 
     private Dhhtp_c4 getDemCompHhC4L1() {
@@ -6391,8 +6472,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 return ee.equals(eduHighestMotherC4);
         } else if (eduHighestFatherC4 !=null) {
             return ee.equals(eduHighestFatherC4);
-        } else {
+        } else if (eduHighestMotherC4 != null) {
             return ee.equals(eduHighestMotherC4);
+        } else {
+            // When neither parent is observed, use Stata's imputed combined
+            // parental education (1=High, 2=Medium, 3=Low, already mapped to
+            // the Education enum by DataParser).
+            return ee.equals(eduHighestParentC3);
         }
     }
 
