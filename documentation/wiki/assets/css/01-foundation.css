@@ -208,5 +208,5 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --sp-transition: none; }
-  .md-button, .simpaths-first-run__arrow, .simpaths-home-research-band :is(a.research-entry, .research-title), .simpaths-home-research-band a.research-entry::after { transition: none !important; transform: none !important; }
+  .md-button, .simpaths-first-run__arrow, .simpaths-home-research-band :is(a.research-entry, .research-title) { transition: none !important; transform: none !important; }
 }

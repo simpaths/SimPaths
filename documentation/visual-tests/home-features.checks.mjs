@@ -1,0 +1,110 @@
+import { expect, test } from "@playwright/test";
+
+test("model features keep one explanation open and support keyboard navigation", async ({ page }) => {
+  await page.goto("/");
+  const exhibit = page.locator(".sp-feature-exhibit");
+  const buttons = exhibit.getByRole("button");
+  await expect(exhibit).toHaveClass(/is-ready/);
+  await expect(buttons).toHaveText([
+    "Connected life domains", "Behavioural responses", "Tax–benefit detail", "Alternative assumptions"
+  ]);
+  await expect(exhibit.locator('[aria-expanded="true"]')).toHaveCount(1);
+  await expect(exhibit.locator(".sp-feature-exhibit__body:visible")).toHaveCount(1);
+  await expect(exhibit.locator(".sp-feature-exhibit__visual:visible")).toHaveCount(1);
+  await expect(page.locator("#feature-domains-body")).toContainText("health, income and wealth");
+
+  await buttons.first().focus();
+  await buttons.first().press("Enter");
+  await expect(buttons.first()).toHaveAttribute("aria-expanded", "true");
+  await buttons.first().press("ArrowDown");
+  await expect(buttons.nth(1)).toBeFocused();
+  await buttons.nth(1).press("Enter");
+  await expect(page.locator("#feature-behaviour-body")).toBeVisible();
+  await expect(page.locator("#feature-domains-body")).toBeHidden();
+  await buttons.nth(1).press("End");
+  await expect(buttons.last()).toBeFocused();
+  await buttons.last().press("Space");
+  await expect(page.locator("#feature-assumptions-visual")).toBeVisible();
+  await expect(exhibit.locator('[aria-expanded="true"]')).toHaveCount(1);
+  await expect(page.locator("#feature-assumptions-visual")).toHaveAttribute("data-trajectory-progress", "1.000");
+
+  // Return through Material's instant navigation: a new page must get fresh bindings.
+  await page.getByRole("link", { name: "Explore model assumptions", exact: true }).click();
+  await expect(page).toHaveURL(/\/overview\/parameterisation\//);
+  await page.getByRole("link", { name: "SimPaths home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(exhibit).toHaveClass(/is-ready/);
+  await buttons.nth(2).click();
+  await expect(page.locator("#feature-tax-body")).toBeVisible();
+  await expect(exhibit.locator('[aria-expanded="true"]')).toHaveCount(1);
+});
+
+test("feature diagrams fit the reading layout and keep their labels visible", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const exhibit = page.locator(".sp-feature-exhibit");
+  await expect(exhibit).toHaveClass(/is-ready/);
+  const buttons = exhibit.getByRole("button");
+  for (let index = 0; index < 4; index++) {
+    if (index) await buttons.nth(index).click();
+    const figure = exhibit.locator(".sp-feature-exhibit__visual:visible");
+    const diagram = figure.locator("svg:visible");
+    await expect(diagram).toHaveCount(1);
+    await expect(diagram).toHaveClass(new RegExp(`sp-feature-diagram--${testInfo.project.name}`));
+    const layout = await diagram.evaluate(svg => {
+      const box = svg.getBoundingClientRect();
+      return {
+        outside: [...svg.querySelectorAll("text")].filter(text => {
+          const r = text.getBoundingClientRect();
+          return r.left < box.left - 1 || r.right > box.right + 1;
+        }).map(text => text.textContent),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        labelSizes: [...svg.querySelectorAll("text.label")].map(text => text.getBoundingClientRect().height),
+        description: svg.querySelector("desc")?.textContent
+      };
+    });
+    expect(layout.outside).toEqual([]);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    expect(layout.labelSizes.every(height => height <= 22)).toBe(true);
+    expect(layout.description.length).toBeGreaterThan(50);
+  }
+  const assumptions = page.locator("#feature-assumptions-visual svg:visible");
+  const paths = assumptions.locator('[data-time-reveal] path');
+  expect(await paths.count()).toBeGreaterThanOrEqual(2);
+  for (const path of await paths.all()) await expect(path).toHaveCSS("stroke-dasharray", "none");
+  await expect(assumptions).toContainText("50.1");
+  await expect(assumptions).toContainText("32.7");
+  expect(await page.locator("[id]").evaluateAll(nodes => {
+    const ids = nodes.map(node => node.id);
+    return ids.filter((id, index) => ids.indexOf(id) !== index);
+  })).toEqual([]);
+});
+
+test("population trajectories reveal together and stop when complete", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Alternative assumptions", exact: true }).click();
+  const figure = page.locator("#feature-assumptions-visual");
+  await figure.scrollIntoViewIfNeeded();
+  await expect.poll(async () => Number(await figure.getAttribute("data-trajectory-progress"))).toBeGreaterThan(0);
+  const progress = await figure.locator("[data-time-window]").evaluateAll(windows =>
+    windows.map(window => Number(window.getAttribute("width")) / Number(window.getAttribute("data-reveal-width")))
+  );
+  expect(progress[0]).toBeCloseTo(progress[1], 5);
+  await expect(figure).toHaveAttribute("data-motion-state", "complete", { timeout: 7000 });
+  await expect(figure).toHaveAttribute("data-trajectory-progress", "1.000");
+  await expect(figure.getByRole("button")).toHaveCount(0);
+});
+
+test("all model feature explanations remain available without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const exhibit = page.locator(".sp-feature-exhibit");
+    await expect(exhibit.locator(".sp-feature-exhibit__body:visible")).toHaveCount(4);
+    await expect(exhibit.locator(".sp-feature-exhibit__visual:visible")).toHaveCount(4);
+    await expect(exhibit.getByRole("link")).toHaveCount(4);
+  } finally {
+    await context.close();
+  }
+});

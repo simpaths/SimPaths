@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 447" version="1.1" class="sp-motion-diagram sp-motion-diagram--assumptions-mobile sp-feature-diagram--mobile" role="img" aria-labelledby="assumptions-mobile-title-mobile assumptions-mobile-desc-mobile">
+ <title id="assumptions-mobile-title-mobile">Explore different demographic futures</title><desc id="assumptions-mobile-desc-mobile">Demographic scenario comparison from SimPaths Wealth Module, HealthMod Glasgow 2026, slide 21. UK population, 2025–2070. People aged 65 and over per 100 people aged 16–64. This is an age-based demographic ratio, not a measure of employment or financial support. The baseline follows projected population age distributions. The alternative holds each gender-region group’s 2026 age shares fixed from 2027, retaining projected group population totals. Individuals continue to age. The green solid line rises from 32.1 in 2025 to 50.1 in 2070. The plum solid line also starts at 32.1, reaches 32.7 in 2026, and remains close to that level through 2070. Both scenarios are labelled beside their line endpoints. Both lines are calculated from living simulated people, with population alignment following the specified targets. They illustrate the demographic scenarios, not independently predicted economic effects. One run per scenario, with an initial simulated population of 50,000 people and a 2021–2070 simulation period.</desc><style> .sp-motion-diagram--assumptions-mobile text {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+.sp-motion-diagram--assumptions-mobile text.title,.sp-motion-diagram--assumptions-mobile text.label {font-weight:500;}
+.sp-motion-diagram--assumptions-mobile text.series-label {font-size:var(--sp-diagram-note,14px);font-weight:400;}
+</style><metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">.sp-motion-diagram--assumptions-mobile *{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="assumptions-mobile-figure_1-mobile">
+  <g id="assumptions-mobile-patch_1-mobile">
+   <path d="M 0 447  L 360 447  L 360 0  L 0 0  L 0 447  z " style="fill: none" />
+  </g>
+  <g id="assumptions-mobile-axes_1-mobile">
+   <g id="assumptions-mobile-line2d_1-mobile">
+    <path d="M 35 377  L 309 377  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #d9dfda; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_2-mobile">
+    <path d="M 35 336.6  L 309 336.6  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #d9dfda; stroke-opacity: 0.65; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_3-mobile">
+    <path d="M 35 296.2  L 309 296.2  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #d9dfda; stroke-opacity: 0.65; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_4-mobile">
+    <path d="M 35 255.8  L 309 255.8  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #d9dfda; stroke-opacity: 0.65; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_5-mobile">
+    <path d="M 35 215.4  L 309 215.4  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #d9dfda; stroke-opacity: 0.65; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_6-mobile">
+    <path d="M 35 175  L 309 175  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #d9dfda; stroke-opacity: 0.65; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_7-mobile">
+    <path d="M 35 377  L 35 379.828  " style="fill: none; stroke: #a1aca4; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_8-mobile">
+    <path d="M 95.888889 377  L 95.888889 379.828  " style="fill: none; stroke: #a1aca4; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_9-mobile">
+    <path d="M 156.777778 377  L 156.777778 379.828  " style="fill: none; stroke: #a1aca4; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_1-mobile0">
+    <path d="M 217.666667 377  L 217.666667 379.828  " style="fill: none; stroke: #a1aca4; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-line2d_1-mobile1">
+    <path d="M 309 377  L 309 379.828  " style="fill: none; stroke: #a1aca4; stroke-width: 0.7; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-assumptions-mobile-trajectory-0-mobile" data-time-reveal="" clip-path="url(#assumptions-mobile-time-reveal-clip-mobile)">
+    <path d="M 35 360.099887  L 41.088889 355.262167  L 47.177778 350.352666  L 53.266667 344.971686  L 59.355556 339.176736  L 65.444444 333.295501  L 71.533333 328.00122  L 77.622222 323.066784  L 83.711111 318.065725  L 89.8 313.363772  L 95.888889 309.1878  L 101.977778 304.431914  L 108.066667 301.254383  L 114.155556 298.112242  L 120.244444 296.00786  L 126.333333 294.177082  L 132.422222 293.394876  L 138.511111 292.520931  L 144.6 292.058262  L 150.688889 291.019787  L 156.777778 289.325917  L 162.866667 286.706179  L 168.955556 284.688206  L 175.044444 282.865268  L 181.133333 280.469207  L 187.222222 277.656656  L 193.311111 275.499384  L 199.4 272.152562  L 205.488889 268.665514  L 211.577778 265.324027  L 217.666667 261.707398  L 223.755556 257.990438  L 229.844444 253.879819  L 235.933333 250.669439  L 242.022222 247.66521  L 248.111111 244.952321  L 254.2 241.992277  L 260.288889 238.713293  L 266.377778 235.673399  L 272.466667 232.952022  L 278.555556 230.616668  L 284.644444 227.383746  L 290.733333 225.0536  L 296.822222 221.934033  L 302.911111 218.477423  L 309 214.428027  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #30644e; stroke-width: 2.1; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-assumptions-mobile-trajectory-1-mobile" data-time-reveal="" clip-path="url(#assumptions-mobile-time-reveal-clip-mobile)">
+    <path d="M 35 360.099887  L 41.088889 355.262167  L 47.177778 355.345849  L 53.266667 355.089581  L 59.355556 355.047006  L 65.444444 355.006128  L 71.533333 355.074385  L 77.622222 355.194639  L 83.711111 355.30097  L 89.8 355.15194  L 95.888889 355.045102  L 101.977778 355.021451  L 108.066667 355.219525  L 114.155556 355.21865  L 120.244444 355.462173  L 126.333333 355.454331  L 132.422222 355.507409  L 138.511111 355.419413  L 144.6 355.364216  L 150.688889 355.598492  L 156.777778 355.602877  L 162.866667 355.573755  L 168.955556 355.263514  L 175.044444 355.321477  L 181.133333 355.310954  L 187.222222 355.304733  L 193.311111 355.539157  L 199.4 355.604976  L 205.488889 355.302882  L 211.577778 355.119705  L 217.666667 355.034743  L 223.755556 354.913445  L 229.844444 354.861778  L 235.933333 355.062213  L 242.022222 355.161205  L 248.111111 355.218516  L 254.2 355.253839  L 260.288889 355.539809  L 266.377778 355.550371  L 272.466667 355.467965  L 278.555556 355.38593  L 284.644444 355.28057  L 290.733333 355.160971  L 296.822222 355.056606  L 302.911111 355.274111  L 309 355.413443  " clip-path="url(#assumptions-mobile-pfbb25ed413-mobile)" style="fill: none; stroke: #79516d; stroke-width: 2.1; stroke-linecap: square" />
+   </g>
+   <g id="assumptions-mobile-assumptions-mobile-endpoint-0-mobile" data-time-reveal="" clip-path="url(#assumptions-mobile-time-reveal-clip-mobile)">
+    <path d="M 309 214.428027  " style="fill: none; stroke: #1f77b4; stroke-width: 1.5; stroke-linecap: square" />
+    <defs>
+     <path id="assumptions-mobile-mf9f1fd125e-mobile" d="M 0 2.25  C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099  C 2.012926 1.169055 2.25 0.596707 2.25 0  C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099  C 1.169055 -2.012926 0.596707 -2.25 0 -2.25  C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099  C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0  C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099  C -1.169055 2.012926 -0.596707 2.25 0 2.25  z " style="stroke: #30644e; stroke-width: 1.3" />
+    </defs>
+    <g>
+     <use xlink:href="#assumptions-mobile-mf9f1fd125e-mobile" x="309" y="214.428027" style="fill: #30644e; stroke: #30644e; stroke-width: 1.3" />
+    </g>
+   </g>
+   <g id="assumptions-mobile-assumptions-mobile-endpoint-1-mobile" data-time-reveal="" clip-path="url(#assumptions-mobile-time-reveal-clip-mobile)">
+    <path d="M 309 355.413443  " style="fill: none; stroke: #ff7f0e; stroke-width: 1.5; stroke-linecap: square" />
+    <defs>
+     <path id="assumptions-mobile-m909d483577-mobile" d="M 0 2.25  C 0.596707 2.25 1.169055 2.012926 1.59099 1.59099  C 2.012926 1.169055 2.25 0.596707 2.25 0  C 2.25 -0.596707 2.012926 -1.169055 1.59099 -1.59099  C 1.169055 -2.012926 0.596707 -2.25 0 -2.25  C -0.596707 -2.25 -1.169055 -2.012926 -1.59099 -1.59099  C -2.012926 -1.169055 -2.25 -0.596707 -2.25 0  C -2.25 0.596707 -2.012926 1.169055 -1.59099 1.59099  C -1.169055 2.012926 -0.596707 2.25 0 2.25  z " style="stroke: #79516d; stroke-width: 1.3" />
+    </defs>
+    <g>
+     <use xlink:href="#assumptions-mobile-m909d483577-mobile" x="309" y="355.413443" style="fill: #79516d; stroke: #79516d; stroke-width: 1.3" />
+    </g>
+   </g>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-0-mobile">
+   <text x="180" y="25" transform="rotate(-0 180 25)" class="title" text-anchor="middle" fill="#25362f">Explore different</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile">
+   <text x="180" y="50" transform="rotate(-0 180 50)" class="title" text-anchor="middle" fill="#25362f">demographic futures</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-2-mobile">
+   <text x="180" y="80" transform="rotate(-0 180 80)" class="note" text-anchor="middle" fill="#626c66">UK population</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-3-mobile">
+   <text x="180" y="109" transform="rotate(-0 180 109)" class="note" text-anchor="middle" fill="#626c66">People aged 65+ per 100 people</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-4-mobile">
+   <text x="180" y="129" transform="rotate(-0 180 129)" class="note" text-anchor="middle" fill="#626c66">aged 16–64</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-5-mobile">
+   <text x="23" y="381" transform="rotate(-0 23 381)" class="axis-label" text-anchor="end" fill="#626c66">30</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-6-mobile">
+   <text x="23" y="340.6" transform="rotate(-0 23 340.6)" class="axis-label" text-anchor="end" fill="#626c66">35</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-7-mobile">
+   <text x="23" y="300.2" transform="rotate(-0 23 300.2)" class="axis-label" text-anchor="end" fill="#626c66">40</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-8-mobile">
+   <text x="23" y="259.8" transform="rotate(-0 23 259.8)" class="axis-label" text-anchor="end" fill="#626c66">45</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-9-mobile">
+   <text x="23" y="219.4" transform="rotate(-0 23 219.4)" class="axis-label" text-anchor="end" fill="#626c66">50</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile0">
+   <text x="23" y="179" transform="rotate(-0 23 179)" class="axis-label" text-anchor="end" fill="#626c66">55</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile1">
+   <text x="302" y="199.428027" transform="rotate(-0 302 199.428027)" class="series-label" text-anchor="end" fill="#25362f">Projected population ageing</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile2">
+   <text x="320" y="218.428027" transform="rotate(-0 320 218.428027)" class="note" text-anchor="start" fill="#626c66">50.1</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile3">
+   <text x="302" y="340.413443" transform="rotate(-0 302 340.413443)" class="series-label" text-anchor="end" fill="#25362f">2026 age profile maintained</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile4">
+   <text x="320" y="359.413443" transform="rotate(-0 320 359.413443)" class="note" text-anchor="start" fill="#626c66">32.7</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile5">
+   <text x="35" y="400" transform="rotate(-0 35 400)" class="axis-label" text-anchor="middle" fill="#626c66">2025</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile6">
+   <text x="95.888889" y="400" transform="rotate(-0 95.888889 400)" class="axis-label" text-anchor="middle" fill="#626c66">2035</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile7">
+   <text x="156.777778" y="400" transform="rotate(-0 156.777778 400)" class="axis-label" text-anchor="middle" fill="#626c66">2045</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile8">
+   <text x="217.666667" y="400" transform="rotate(-0 217.666667 400)" class="axis-label" text-anchor="middle" fill="#626c66">2055</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-1-mobile9">
+   <text x="309" y="400" transform="rotate(-0 309 400)" class="axis-label" text-anchor="middle" fill="#626c66">2070</text>
+  </g>
+  <g id="assumptions-mobile-assumptions-mobile-text-2-mobile0">
+   <text x="172" y="425" transform="rotate(-0 172 425)" class="axis-label" text-anchor="middle" fill="#626c66">Year</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="assumptions-mobile-pfbb25ed413-mobile">
+   <rect x="35" y="175" width="274" height="202" />
+  </clipPath>
+ </defs>
+<defs><clipPath id="assumptions-mobile-time-reveal-clip-mobile" clipPathUnits="userSpaceOnUse"><rect x="30" y="170" width="284" height="212" data-time-window="" data-reveal-width="284" /></clipPath></defs></svg>

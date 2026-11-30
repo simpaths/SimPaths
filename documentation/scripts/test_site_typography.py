@@ -66,7 +66,7 @@ class SiteTypographyTest(unittest.TestCase):
             "07-roadmap.css": [".md-typeset .roadmap-stage__heading h2", ".md-typeset .roadmap-item h3",
                                ".md-typeset .roadmap-contact h2"],
             "08-home.css": [".md-typeset .simpaths-home-paths__header h2",
-                            ".md-typeset .simpaths-home-features dt"],
+                            ".md-typeset .sp-feature-exhibit__trigger"],
         }
         for filename, selectors in headings.items():
             for selector in selectors:
@@ -75,7 +75,7 @@ class SiteTypographyTest(unittest.TestCase):
                     self.assertTrue(rules)
                     for rule in rules:
                         if "font-weight" in rule:
-                            pattern = (r"^(var\(--sp-home-section-weight\)|calc\(var\(--sp-subheading-weight\) - 20\))$"
+                            pattern = (r"^(var\(--sp-home-section-weight\)|var\(--sp-label-weight\))$"
                                        if filename == "08-home.css" else
                                        r"^var\(--sp-(title|section|subheading)-weight\)$")
                             self.assertRegex(rule["font-weight"], pattern)
@@ -88,7 +88,7 @@ class SiteTypographyTest(unittest.TestCase):
             "07-roadmap.css": [".md-typeset .roadmap-lede", ".md-typeset .roadmap-stage__heading p",
                                ".md-typeset .roadmap-item > p", ".md-typeset .roadmap-contact p"],
             "08-home.css": [".md-typeset .simpaths-home-intro-band__lede",
-                            ".md-typeset .simpaths-home-features dd"],
+                            ".md-typeset .sp-feature-exhibit__body p"],
         }
         for filename, selectors in prose.items():
             for selector in selectors:

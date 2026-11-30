@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "./annual-cycle.checks.mjs";
+import "./home-features.checks.mjs";
 
 
 test("TOC label keeps the navigation font when Inter cannot load", async ({ page }, testInfo) => {
@@ -940,11 +941,11 @@ test("homepage keeps its explanation together and model overview links directly 
   await expect(intro).toHaveCSS('font-weight', '450');
   await expect(intro).toHaveCSS('color', 'rgb(53, 59, 56)');
   await expect(page.locator('.simpaths-home-intro-band__body').first()).toContainText("UK, Greece, Hungary, Italy and Poland");
-  const description = page.locator('.simpaths-home-features dd');
+  const description = page.locator('.sp-feature-exhibit__body p');
   await expect(description).toHaveCount(4);
   for (const paragraph of await description.all()) {
     await expect(paragraph).toHaveCSS('font-weight', '400');
-    await expect(paragraph).toHaveCSS('color', 'rgb(53, 59, 56)');
+    await expect(paragraph).toHaveCSS('color', 'rgb(37, 54, 47)');
   }
   await page.goto('/overview/');
   await expect(page.locator('article h1')).toHaveText(/^Model overview(?:¶)?$/);
@@ -1052,7 +1053,7 @@ test("homepage introduces a first simulation and highlights selected research", 
   expect(new Set(presentation.entryBackgrounds)).toEqual(new Set(["rgb(255, 255, 255)"]));
   expect(presentation.entryCursors).toEqual(["pointer", "pointer", "pointer"]);
   expect(presentation.entryHrefs.every((href) => href.startsWith("https://"))).toBe(true);
-  expect(presentation.entryArrows.every((arrow) => arrow.includes("↗"))).toBe(true);
+  expect(presentation.entryArrows).toEqual(["none", "none", "none"]);
   expect(presentation.titleWeights.every((weight) => weight < 600)).toBe(true);
   expect(new Set(presentation.labelColors)).toEqual(new Set(["rgb(48, 100, 78)"]));
   expect(new Set(presentation.journalColors)).toEqual(new Set(["rgb(98, 108, 102)"]));

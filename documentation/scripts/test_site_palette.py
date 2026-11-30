@@ -129,7 +129,7 @@ class SitePaletteTest(unittest.TestCase):
         for selector, colour in {
             ".md-typeset .simpaths-home-intro-band__lede": "var(--sp-midnight)",
             ".md-typeset .simpaths-home-intro-band__body": "var(--sp-midnight)",
-            ".md-typeset .simpaths-home-features dd": "var(--sp-midnight)",
+            ".md-typeset .sp-feature-exhibit__body p": "var(--sp-panel-heading)",
         }.items():
             with self.subTest(selector=selector):
                 rule = self.rule(filename, selector)
