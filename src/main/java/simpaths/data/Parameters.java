@@ -346,8 +346,8 @@ public class Parameters {
     public static int endYear;
     private static final int MIN_START_YEAR_TESTING = 2019;
     private static final int MAX_START_YEAR_TESTING = 2019; //Maximum allowed starting point. Should correspond to the most recent initial population.
-    private static final int MIN_START_YEAR_TRAINING = 2019;
-    private static final int MAX_START_YEAR_TRAINING = 2019; //Maximum allowed starting point. Should correspond to the most recent initial population.
+    private static final int MIN_START_YEAR_TRAINING = 2021;
+    private static final int MAX_START_YEAR_TRAINING = 2021; //Maximum allowed starting point. Should correspond to the most recent initial population.
     public static final int MIN_AGE_MATERNITY = 18;  			// Min age a person can give birth
     public static final int MAX_AGE_MATERNITY = 49;  			// Max age a person can give birth
     public static final boolean FLAG_SINGLE_MOTHERS = true;
@@ -3701,9 +3701,13 @@ public class Parameters {
 
     public static void databaseSetup(Country country, boolean executeWithGui, int startYear) {
 
-        // remove database file if it exists
-        String filePath = getInputDirectory() + "input.mv.db";
-        safeDelete(filePath);
+        // Remove the H2 database and sidecar files before rebuilding it.  In
+        // particular, a stale AUTO_SERVER lock can redirect a new connection
+        // to an old H2 server instead of creating the local input.mv.db file.
+        String databasePath = getInputDirectory() + "input";
+        safeDelete(databasePath + ".mv.db");
+        safeDelete(databasePath + ".lock.db");
+        safeDelete(databasePath + ".trace.db");
 
         // Detect if data available; set to testing data if not
         Collection<File> testList = FileUtils.listFiles(new File(Parameters.getInputDirectoryInitialPopulations()), new String[]{"csv"}, false);
