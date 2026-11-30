@@ -2375,6 +2375,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Hrs_below36_Disabled,
         Hrs_below36_Disabled_Female,
         Hrs_below36_Disabled_Male,
+        HrsBelow36_HealthMentalMcs,
+        HrsBelow36_HealthMentalMcs_Female,
+        HrsBelow36_HealthMentalMcs_Male,
+        HrsBelow36_HealthPhysicalPcs,
+        HrsBelow36_HealthPhysicalPcs_Female,
+        HrsBelow36_HealthPhysicalPcs_Male,
         Hrs_below36_RetirementAge,
         Hrs_below36_RetirementAge_Female,
         Hrs_below36_RetirementAge_Male,
@@ -3501,6 +3507,40 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 if (getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) {
                     return getFemale().getHealthDsblLongtermFlag().ordinal();
                 } else return 0.;
+            }
+            case HrsBelow36_HealthMentalMcs -> {
+                if (getMale() != null && getFemale() == null) {
+                    return getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                            ? getMale().getHealthMentalMcs() : 0.;
+                } else if (getFemale() != null && getMale() == null) {
+                    return getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                            ? getFemale().getHealthMentalMcs() : 0.;
+                } else return 0.;
+            }
+            case HrsBelow36_HealthMentalMcs_Male -> {
+                return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                        ? getMale().getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthMentalMcs_Female -> {
+                return getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                        ? getFemale().getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs -> {
+                if (getMale() != null && getFemale() == null) {
+                    return getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                            ? getMale().getHealthPhysicalPcs() : 0.;
+                } else if (getFemale() != null && getMale() == null) {
+                    return getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                            ? getFemale().getHealthPhysicalPcs() : 0.;
+                } else return 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs_Male -> {
+                return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                        ? getMale().getHealthPhysicalPcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs_Female -> {
+                return getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                        ? getFemale().getHealthPhysicalPcs() : 0.;
             }
             case Hrs_below36_RetirementAge_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
