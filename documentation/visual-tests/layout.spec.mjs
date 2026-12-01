@@ -98,10 +98,13 @@ test("inline code is readable and uses restrained syntax colours", async ({ page
   const inline = await method.evaluate(element => ({
     size: parseFloat(getComputedStyle(element).fontSize),
     surroundingSize: parseFloat(getComputedStyle(element.parentElement).fontSize),
+    family: getComputedStyle(element).fontFamily,
+    surroundingFamily: getComputedStyle(element.parentElement).fontFamily,
     weight: Number(getComputedStyle(element).fontWeight),
     background: getComputedStyle(element).backgroundColor
   }));
-  expect(inline.size / inline.surroundingSize).toBeCloseTo(0.95, 2);
+  expect(inline.size / inline.surroundingSize).toBeCloseTo(1, 2);
+  expect(inline.family).toBe(inline.surroundingFamily);
   expect(inline.weight).toBeLessThanOrEqual(500);
   expect(inline.background).toBe("rgba(0, 0, 0, 0)");
 
