@@ -25,64 +25,60 @@ hide:
   <h2 id="model-features" class="simpaths-home-features__heading">Model features</h2>
   <div class="simpaths-home-feature-map">
   <div class="sp-feature-exhibit" aria-labelledby="model-features">
-    <section class="sp-feature-exhibit__item">
-      <h3><button type="button" class="sp-feature-exhibit__trigger" id="feature-domains-trigger" aria-expanded="true" aria-labelledby="feature-domains-label" aria-controls="feature-domains-body feature-domains-visual">
-        <span class="sp-feature-exhibit__label" id="feature-domains-label">Connected life domains</span>
-        <svg class="sp-feature-exhibit__toggle" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2V14" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </button></h3>
-      <div class="sp-feature-exhibit__body" id="feature-domains-body" role="region" aria-labelledby="feature-domains-trigger">
-        <p>SimPaths follows individuals and households through linked changes in education, work, family life, health and finances. Earlier circumstances influence later outcomes, allowing researchers to examine how inequalities develop over the life course and how experiences differ across population groups.</p>
-        <a class="sp-feature-exhibit__link" href="overview/#transitions-and-individual-variation">Explore linked life domains</a>
+    <section class="sp-feature-exhibit__item" id="feature-domains-panel" data-active>
+      <div class="sp-feature-exhibit__copy">
+        <h3 class="sp-feature-exhibit__heading"><button type="button" class="sp-feature-exhibit__trigger" id="feature-domains-trigger" aria-expanded="true" aria-controls="feature-domains-body feature-domains-visual">Connected life domains</button></h3>
+        <div class="sp-feature-exhibit__body" id="feature-domains-body" role="region" aria-labelledby="feature-domains-trigger">
+          <p>SimPaths follows individuals and households through linked changes in education, work, family life, health and finances. Earlier circumstances influence later outcomes, allowing researchers to examine how inequalities develop over the life course and how experiences differ across population groups.</p>
+          <a class="sp-feature-exhibit__link" href="overview/#transitions-and-individual-variation">Explore linked life domains</a>
+        </div>
       </div>
-      <figure class="sp-feature-exhibit__visual" id="feature-domains-visual">
+      <figure class="sp-feature-exhibit__visual" id="feature-domains-visual" aria-labelledby="feature-domains-trigger">
         <div class="sp-motion-stage">
 --8<-- "documentation/wiki/assets/images/model-features/domains.svg"
 --8<-- "documentation/wiki/assets/images/model-features/domains-mobile.svg"
         </div>
       </figure>
     </section>
-    <section class="sp-feature-exhibit__item">
-      <h3><button type="button" class="sp-feature-exhibit__trigger" id="feature-behaviour-trigger" aria-expanded="true" aria-labelledby="feature-behaviour-label" aria-controls="feature-behaviour-body feature-behaviour-visual">
-        <span class="sp-feature-exhibit__label" id="feature-behaviour-label">Behavioural responses</span>
-        <svg class="sp-feature-exhibit__toggle" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2V14" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </button></h3>
-      <div class="sp-feature-exhibit__body" id="feature-behaviour-body" role="region" aria-labelledby="feature-behaviour-trigger">
-        <p>SimPaths models how economic decisions respond to changes in policy and household circumstances. Employment choices reflect preferences over disposable income and leisure, including joint decisions within couples. An optional intertemporal optimisation model jointly determines work and consumption choices over the life course.</p>
-        <a class="sp-feature-exhibit__link" href="overview/modules/labour-income/#employment-decisions">Explore behavioural decisions</a>
+    <section class="sp-feature-exhibit__item" id="feature-behaviour-panel">
+      <div class="sp-feature-exhibit__copy">
+        <h3 class="sp-feature-exhibit__heading"><button type="button" class="sp-feature-exhibit__trigger" id="feature-behaviour-trigger" aria-expanded="true" aria-controls="feature-behaviour-body feature-behaviour-visual">Behavioural responses</button></h3>
+        <div class="sp-feature-exhibit__body" id="feature-behaviour-body" role="region" aria-labelledby="feature-behaviour-trigger">
+          <p>SimPaths models how economic decisions respond to changes in policy and household circumstances. Employment choices reflect preferences over disposable income and leisure, including joint decisions within couples. An optional intertemporal optimisation model jointly determines work and consumption choices over the life course.</p>
+          <a class="sp-feature-exhibit__link" href="overview/modules/labour-income/#employment-decisions">Explore behavioural decisions</a>
+        </div>
       </div>
-      <figure class="sp-feature-exhibit__visual" id="feature-behaviour-visual">
+      <figure class="sp-feature-exhibit__visual" id="feature-behaviour-visual" aria-labelledby="feature-behaviour-trigger">
         <div class="sp-motion-stage">
 --8<-- "documentation/wiki/assets/images/model-features/behaviour.svg"
 --8<-- "documentation/wiki/assets/images/model-features/behaviour-mobile.svg"
         </div>
       </figure>
     </section>
-    <section class="sp-feature-exhibit__item">
-      <h3><button type="button" class="sp-feature-exhibit__trigger" id="feature-tax-trigger" aria-expanded="true" aria-labelledby="feature-tax-label" aria-controls="feature-tax-body feature-tax-visual">
-        <span class="sp-feature-exhibit__label" id="feature-tax-label">Tax–benefit detail</span>
-        <svg class="sp-feature-exhibit__toggle" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2V14" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </button></h3>
-      <div class="sp-feature-exhibit__body" id="feature-tax-body" role="region" aria-labelledby="feature-tax-trigger">
-        <p>Detailed tax and benefit rules affect households differently according to their earnings, working hours and family circumstances. SimPaths draws on precomputed UKMOD and EUROMOD results to estimate disposable income, supporting comparisons of who gains or loses from a reform as people’s circumstances change over time.</p>
-        <a class="sp-feature-exhibit__link" href="overview/modules/disposable-income/">Explore tax–benefit modelling</a>
+    <section class="sp-feature-exhibit__item" id="feature-tax-panel">
+      <div class="sp-feature-exhibit__copy">
+        <h3 class="sp-feature-exhibit__heading"><button type="button" class="sp-feature-exhibit__trigger" id="feature-tax-trigger" aria-expanded="true" aria-controls="feature-tax-body feature-tax-visual">Tax–benefit detail</button></h3>
+        <div class="sp-feature-exhibit__body" id="feature-tax-body" role="region" aria-labelledby="feature-tax-trigger">
+          <p>Detailed tax and benefit rules affect households differently according to their earnings, working hours and family circumstances. SimPaths draws on precomputed UKMOD and EUROMOD results to estimate disposable income, supporting comparisons of who gains or loses from a reform as people’s circumstances change over time.</p>
+          <a class="sp-feature-exhibit__link" href="overview/modules/disposable-income/">Explore tax–benefit modelling</a>
+        </div>
       </div>
-      <figure class="sp-feature-exhibit__visual" id="feature-tax-visual">
+      <figure class="sp-feature-exhibit__visual" id="feature-tax-visual" aria-labelledby="feature-tax-trigger">
         <div class="sp-motion-stage">
 --8<-- "documentation/wiki/assets/images/model-features/tax.svg"
 --8<-- "documentation/wiki/assets/images/model-features/tax-mobile.svg"
         </div>
       </figure>
     </section>
-    <section class="sp-feature-exhibit__item">
-      <h3><button type="button" class="sp-feature-exhibit__trigger" id="feature-assumptions-trigger" aria-expanded="true" aria-labelledby="feature-assumptions-label" aria-controls="feature-assumptions-body feature-assumptions-visual">
-        <span class="sp-feature-exhibit__label" id="feature-assumptions-label">Alternative assumptions</span>
-        <svg class="sp-feature-exhibit__toggle" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2V14" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </button></h3>
-      <div class="sp-feature-exhibit__body" id="feature-assumptions-body" role="region" aria-labelledby="feature-assumptions-trigger">
-        <p>Vary economic and demographic assumptions, compare behavioural specifications, and test sensitivity to estimated parameters.</p>
-        <a class="sp-feature-exhibit__link" href="overview/parameterisation/">Explore model assumptions</a>
+    <section class="sp-feature-exhibit__item" id="feature-assumptions-panel">
+      <div class="sp-feature-exhibit__copy">
+        <h3 class="sp-feature-exhibit__heading"><button type="button" class="sp-feature-exhibit__trigger" id="feature-assumptions-trigger" aria-expanded="true" aria-controls="feature-assumptions-body feature-assumptions-visual">Alternative assumptions</button></h3>
+        <div class="sp-feature-exhibit__body" id="feature-assumptions-body" role="region" aria-labelledby="feature-assumptions-trigger">
+          <p>Vary economic and demographic assumptions, compare behavioural specifications, and test sensitivity to estimated parameters.</p>
+          <a class="sp-feature-exhibit__link" href="overview/parameterisation/">Explore model assumptions</a>
+        </div>
       </div>
-      <figure class="sp-feature-exhibit__visual" id="feature-assumptions-visual">
+      <figure class="sp-feature-exhibit__visual" id="feature-assumptions-visual" aria-labelledby="feature-assumptions-trigger">
         <div class="sp-motion-stage">
 --8<-- "documentation/wiki/assets/images/model-features/assumptions.svg"
 --8<-- "documentation/wiki/assets/images/model-features/assumptions-mobile.svg"

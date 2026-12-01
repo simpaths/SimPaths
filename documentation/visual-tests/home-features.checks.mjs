@@ -11,6 +11,8 @@ test("model features keep one explanation open and support keyboard navigation",
   await expect(exhibit.locator('[aria-expanded="true"]')).toHaveCount(1);
   await expect(exhibit.locator(".sp-feature-exhibit__body:visible")).toHaveCount(1);
   await expect(exhibit.locator(".sp-feature-exhibit__visual:visible")).toHaveCount(1);
+  await expect(exhibit.getByRole("region")).toHaveCount(1);
+  await expect(exhibit.getByRole("heading", { level: 3 })).toHaveCount(4);
   await expect(page.locator("#feature-domains-body")).toContainText("Earlier circumstances influence later outcomes");
 
   await buttons.first().focus();
@@ -18,7 +20,9 @@ test("model features keep one explanation open and support keyboard navigation",
   await expect(buttons.first()).toHaveAttribute("aria-expanded", "true");
   await buttons.first().press("ArrowDown");
   await expect(buttons.nth(1)).toBeFocused();
+  await expect(buttons.first()).toHaveAttribute("aria-expanded", "true");
   await buttons.nth(1).press("Enter");
+  await expect(buttons.nth(1)).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#feature-behaviour-body")).toBeVisible();
   await expect(page.locator("#feature-domains-body")).toBeHidden();
   await buttons.nth(1).press("End");
@@ -26,6 +30,7 @@ test("model features keep one explanation open and support keyboard navigation",
   await buttons.last().press("Space");
   await expect(page.locator("#feature-assumptions-visual")).toBeVisible();
   await expect(exhibit.locator('[aria-expanded="true"]')).toHaveCount(1);
+  await expect(exhibit.getByRole("region")).toHaveAttribute("aria-labelledby", "feature-assumptions-trigger");
   await expect(page.locator("#feature-assumptions-visual")).toHaveAttribute("data-trajectory-progress", "1.000");
 
   // Return through Material's instant navigation: a new page must get fresh bindings.
@@ -50,6 +55,20 @@ test("feature diagrams fit the reading layout and keep their labels visible", as
     const diagram = figure.locator("svg:visible");
     await expect(diagram).toHaveCount(1);
     await expect(diagram).toHaveClass(new RegExp(`sp-feature-diagram--${testInfo.project.name}`));
+    // Every feature name serves once as both its heading and its control.
+    await expect(exhibit.getByRole("heading", { level: 3 })).toHaveCount(4);
+    const composition = await figure.evaluate(visual => {
+      const exhibit = visual.closest('.sp-feature-exhibit');
+      const active = visual.closest('.sp-feature-exhibit__item');
+      const heading = active.querySelector('h3').getBoundingClientRect();
+      const body = active.querySelector('.sp-feature-exhibit__body').getBoundingClientRect();
+      const figure = visual.getBoundingClientRect();
+      return { explanationFollowsHeading: body.top >= heading.bottom - 1,
+        illustrationBesideList: figure.left >= body.right && Math.abs(figure.top - exhibit.getBoundingClientRect().top) < 1,
+        illustrationFollowsExplanation: figure.top >= body.bottom - 1 };
+    });
+    expect(composition.explanationFollowsHeading).toBe(true);
+    expect(testInfo.project.name === 'desktop' ? composition.illustrationBesideList : composition.illustrationFollowsExplanation).toBe(true);
     const layout = await diagram.evaluate(svg => {
       const box = svg.getBoundingClientRect();
       return {

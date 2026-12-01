@@ -56,7 +56,7 @@ class SitePaletteTest(unittest.TestCase):
     def test_online_light_palette_roles(self):
         expected = {
             "--sp-paper": "#FFFFFF", "--sp-midnight": "#25362F",
-            "--sp-accent": "#30644E", "--sp-link": "#285F8F",
+            "--sp-accent": "#30644E", "--sp-link": "#0F5499",
             "--sp-surface": "#FFFFFF",
             "--sp-surface-strong": "#FFFFFF",
         }
@@ -73,14 +73,14 @@ class SitePaletteTest(unittest.TestCase):
         expected = {
             ".simpaths-home-hero": "var(--sp-home-hero-bg)",
             ".simpaths-home-intro-band": "var(--sp-paper)",
-            ".simpaths-home-paths": "var(--sp-paper)",
+            ".simpaths-home-paths": "var(--sp-blue-surface)",
             ".simpaths-home-research-band": "#F7F8F7",
             ".md-typeset .simpaths-home-research-band .research-list > a.research-entry": "transparent",
         }
         for selector, colour in expected.items():
             with self.subTest(selector=selector):
                 self.assertEqual(self.rule("08-home.css", selector)["background"], colour)
-        self.assertEqual(self.tokens["--sp-home-hero-bg"], "#E5EEE8")
+        self.assertEqual(self.tokens["--sp-home-hero-bg"], "#D1EBDE")
 
     def test_first_run_steps_have_no_card_frame_or_shadow(self):
         filename = "08-home.css"

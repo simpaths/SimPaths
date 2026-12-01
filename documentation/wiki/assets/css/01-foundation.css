@@ -62,7 +62,7 @@
   }
 }
 
-/* ── Forest green and pale sage, with ink-blue links ── */
+/* ── Forest green, fresh pale green and sky blue, with Oxford-blue links ── */
 :root {
   --sp-midnight:        #25362F;
   --sp-body-ink:        #353B38;
@@ -73,14 +73,14 @@
   --sp-wine:            #4F5953;
   --sp-wine-soft:       #626C66;
   --sp-accent:          #30644E;
-  --sp-link:            #285F8F;
-  --sp-link-hover:      #1B466D;
+  --sp-link:            #0F5499;
+  --sp-link-hover:      #0B4075;
   /* Fixed ink for the deliberately light editorial panels in either theme. */
   --sp-panel-ink:       #353B38;
   --sp-panel-heading:   #25362F;
   --sp-panel-muted:     #626C66;
-  --sp-panel-link:      #285F8F;
-  --sp-panel-link-hover:#1B466D;
+  --sp-panel-link:      #0F5499;
+  --sp-panel-link-hover:#0B4075;
   --sp-hairline:        linear-gradient(to right, #D2DCD5 0%, #D2DCD5 40%, transparent 100%);
   --sp-surface:         #FFFFFF;
   --sp-surface-strong:  #FFFFFF;
@@ -94,7 +94,8 @@
   --sp-sidebar-active:  rgba(48,100,78,0.08);
   --sp-transition:      all 0.2s ease;
   --sp-header-bg: var(--sp-home-hero-bg);
-  --sp-home-hero-bg: #E5EEE8;
+  --sp-home-hero-bg: #D1EBDE;
+  --sp-blue-surface: #CCE6FF;
   --sp-footer-bg: #28554C;
   --sp-home-max: 61rem;
 }

@@ -155,7 +155,7 @@
     if (!exhibit) return;
     exhibitBindings = new AbortController();
     const items = [...exhibit.querySelectorAll('.sp-feature-exhibit__item')];
-    const triggers = items.map(item => item.querySelector('.sp-feature-exhibit__trigger'));
+    const triggers = [...exhibit.querySelectorAll('.sp-feature-exhibit__trigger')];
     controllers = items.map(item => createSequence(item.querySelector('.sp-feature-exhibit__visual')));
     const activate = (index, fromUser = false) => {
       exhibit.toggleAttribute('data-open', index >= 0);
@@ -163,8 +163,7 @@
         const selected = i === index;
         item.toggleAttribute('data-active', selected);
         triggers[i].setAttribute('aria-expanded', String(selected));
-        if (selected) triggers[i].setAttribute('aria-disabled', 'true');
-        else triggers[i].removeAttribute('aria-disabled');
+        triggers[i].setAttribute('aria-disabled', String(selected));
         item.querySelector('.sp-feature-exhibit__body').hidden = !selected;
         item.querySelector('.sp-feature-exhibit__visual').hidden = !selected;
         controllers[i].activate(selected);

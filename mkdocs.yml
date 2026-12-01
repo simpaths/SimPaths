@@ -46,14 +46,14 @@ theme:
 
 extra_css:
   # Keep this order: later component files intentionally refine earlier layers.
-  - assets/css/01-foundation.css?v=20261130-body-15-8
+  - assets/css/01-foundation.css?v=97843246731e
   - assets/css/02-shell-navigation.css?v=20261129-breadcrumbs
   - assets/css/03-content.css?v=20261130-inline-type
-  - assets/css/04-landing-components.css?v=20261130-resources-blue
+  - assets/css/04-landing-components.css?v=27c27baed6de
   - assets/css/05-site-chrome.css?v=20261130-link-finish
   - assets/css/06-page-sections.css?v=2aa465db79ec
   - assets/css/07-roadmap.css?v=20261130-reading-spacing
-  - assets/css/08-home.css?v=ab00e8029530
+  - assets/css/08-home.css?v=db2cbb3ea679
   - assets/css/09-model-explorer.css?v=20261130-reading-spacing
   - assets/css/10-developer-guide.css?v=20261130-reading-spacing
 
@@ -65,7 +65,7 @@ extra_javascript:
   - assets/js/toc-indicator.js?v=20260905-toc-marker-1
   - assets/js/sidebar-filter.js?v=20261011-navigation-fix-1
   - assets/js/citation-tools.js?v=20261129-citation-tools
-  - assets/js/home-features.js?v=20261130-features
+  - assets/js/home-features.js?v=ff1a9b7528fe
 
 plugins:
   - search:
