@@ -45,7 +45,7 @@
   <script>
     (() => {
       const classes = {{ page_classes(page) | string | tojson }}.split(/\s+/).filter(Boolean);
-      document.documentElement.classList.add(...classes);
+      document.documentElement.classList.add("sp-js", ...classes);
     })();
   </script>
 {% endblock %}

@@ -46,16 +46,16 @@ theme:
 
 extra_css:
   # Keep this order: later component files intentionally refine earlier layers.
-  - assets/css/01-foundation.css?v=20261130-features
+  - assets/css/01-foundation.css?v=20261130-body-15-8
   - assets/css/02-shell-navigation.css?v=20261129-breadcrumbs
-  - assets/css/03-content.css?v=20261129-code-surfaces
-  - assets/css/04-landing-components.css?v=20261129-panel-spacing
-  - assets/css/05-site-chrome.css?v=20261129-search-position
-  - assets/css/06-page-sections.css?v=20261129-citation-footer
-  - assets/css/07-roadmap.css?v=20261125-green-restored-2
-  - assets/css/08-home.css?v=20261130-features
-  - assets/css/09-model-explorer.css?v=20261125-build-cleanup-1
-  - assets/css/10-developer-guide.css?v=20261125-green-headings-1
+  - assets/css/03-content.css?v=20261130-inline-type
+  - assets/css/04-landing-components.css?v=20261130-resources-blue
+  - assets/css/05-site-chrome.css?v=20261130-link-finish
+  - assets/css/06-page-sections.css?v=20261130-link-finish
+  - assets/css/07-roadmap.css?v=20261130-reading-spacing
+  - assets/css/08-home.css?v=ab00e8029530
+  - assets/css/09-model-explorer.css?v=20261130-reading-spacing
+  - assets/css/10-developer-guide.css?v=20261130-reading-spacing
 
 extra_javascript:
   - assets/js/mathjax.js?v=20261011-audit-1

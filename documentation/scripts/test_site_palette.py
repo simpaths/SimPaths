@@ -56,7 +56,7 @@ class SitePaletteTest(unittest.TestCase):
     def test_online_light_palette_roles(self):
         expected = {
             "--sp-paper": "#FFFFFF", "--sp-midnight": "#25362F",
-            "--sp-accent": "#30644E", "--sp-link": "#C33730",
+            "--sp-accent": "#30644E", "--sp-link": "#285F8F",
             "--sp-surface": "#FFFFFF",
             "--sp-surface-strong": "#FFFFFF",
         }
@@ -75,7 +75,7 @@ class SitePaletteTest(unittest.TestCase):
             ".simpaths-home-intro-band": "var(--sp-paper)",
             ".simpaths-home-paths": "var(--sp-paper)",
             ".simpaths-home-research-band": "#F7F8F7",
-            ".md-typeset .simpaths-home-research-band .research-list > a.research-entry": "#fff",
+            ".md-typeset .simpaths-home-research-band .research-list > a.research-entry": "transparent",
         }
         for selector, colour in expected.items():
             with self.subTest(selector=selector):
@@ -186,7 +186,7 @@ class SitePaletteTest(unittest.TestCase):
         self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class]) th")["color"],
                          "inherit")
 
-    def test_funder_brands_and_research_card_palette(self):
+    def test_funder_brands_and_research_publication_palette(self):
         expected = {
             "nihr": "#0051c2", "horizon-europe": "#003399", "phi": "#f0d764",
             "chanse-norface": "#42bccd", "inapp": "#18376e", "health-foundation": "#de0031",

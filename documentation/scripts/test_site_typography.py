@@ -30,8 +30,9 @@ class SiteTypographyTest(unittest.TestCase):
             "--sp-section-size": "1.106rem", "--sp-section-weight": "600",
             "--sp-subheading-size": "0.938125rem", "--sp-subheading-weight": "600",
             "--sp-reading-copy-size": "0.79rem", "--sp-reading-line-height": "1.65",
-            "--sp-reading-measure": "42rem", "--sp-section-gap": "2.1rem",
-            "--sp-subheading-gap": "1.35rem", "--sp-label-size": "0.7rem",
+            "--sp-reading-measure": "42rem", "--sp-paragraph-gap": "1rem",
+            "--sp-heading-copy-gap": "0.6rem", "--sp-section-gap": "2rem",
+            "--sp-subheading-gap": "1.4rem", "--sp-label-size": "0.7rem",
             "--sp-label-weight": "550", "--sp-meta-size": "0.62rem",
             "--sp-nav-size": "0.675rem", "--sp-toc-size": "0.67rem",
         }
@@ -94,7 +95,13 @@ class SiteTypographyTest(unittest.TestCase):
             for selector in selectors:
                 with self.subTest(selector=selector):
                     self.assert_uses(filename, selector, "font-size", "--sp-reading-copy-size")
-                    self.assert_uses(filename, selector, "line-height", "--sp-reading-line-height")
+                    if selector == ".md-typeset .simpaths-home-intro-band__lede":
+                        # The wide homepage introduction intentionally has more leading.
+                        leading = {rule["line-height"] for rule in blocks(self.styles[filename], selector)
+                                   if "line-height" in rule}
+                        self.assertEqual(leading, {"1.8"})
+                    else:
+                        self.assert_uses(filename, selector, "line-height", "--sp-reading-line-height")
 
     def test_homepage_intro_keeps_the_lighter_reading_weight(self):
         source = self.styles["08-home.css"]

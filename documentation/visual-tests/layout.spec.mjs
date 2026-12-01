@@ -1014,9 +1014,13 @@ test("homepage introduces a first simulation and highlights selected research", 
       }),
       columns: getComputedStyle(list).gridTemplateColumns.split(" ").length,
       entryCount: entries.length,
-      entryHeights: entries.map((entry) => Math.round(entry.getBoundingClientRect().height)),
+      entryPositions: entries.map((entry) => {
+        const { left, top, bottom } = entry.getBoundingClientRect();
+        return { left, top, bottom };
+      }),
       entryBorders: entries.map((entry) => getComputedStyle(entry).borderTopWidth),
       entryBackgrounds: entries.map((entry) => getComputedStyle(entry).backgroundColor),
+      entryShadows: entries.map((entry) => getComputedStyle(entry).boxShadow),
       entryCursors: entries.map((entry) => getComputedStyle(entry).cursor),
       entryHrefs: entries.map((entry) => entry.href),
       entryArrows: entries.map((entry) => getComputedStyle(entry, "::after").content),
@@ -1046,19 +1050,24 @@ test("homepage introduces a first simulation and highlights selected research", 
   expect(presentation.pathDescriptionCount).toBe(3);
   expect(presentation.pathBeforeResearch).toBe(true);
   expect(presentation.researchContentContained).toBe(true);
-  expect(presentation.columns).toBe(3);
+  expect(presentation.columns).toBe(2);
   expect(presentation.entryCount).toBe(3);
-  expect(new Set(presentation.entryHeights).size).toBe(1);
+  expect(presentation.entryPositions[0].left).toBeLessThan(presentation.entryPositions[1].left);
+  expect(presentation.entryPositions[1].left).toBe(presentation.entryPositions[2].left);
+  expect(presentation.entryPositions[0].top).toBe(presentation.entryPositions[1].top);
+  expect(presentation.entryPositions[1].bottom).toBeLessThan(presentation.entryPositions[2].top);
   expect(presentation.entryBorders).toEqual(["0px", "0px", "0px"]);
-  expect(new Set(presentation.entryBackgrounds)).toEqual(new Set(["rgb(255, 255, 255)"]));
+  expect(new Set(presentation.entryBackgrounds)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
+  expect(new Set(presentation.entryShadows)).toEqual(new Set(["none"]));
   expect(presentation.entryCursors).toEqual(["pointer", "pointer", "pointer"]);
   expect(presentation.entryHrefs.every((href) => href.startsWith("https://"))).toBe(true);
   expect(presentation.entryArrows).toEqual(["none", "none", "none"]);
-  expect(presentation.titleWeights.every((weight) => weight < 600)).toBe(true);
+  expect(presentation.titleWeights[0]).toBeGreaterThan(presentation.titleWeights[1]);
+  expect(presentation.titleWeights[1]).toBe(presentation.titleWeights[2]);
   expect(new Set(presentation.labelColors)).toEqual(new Set(["rgb(48, 100, 78)"]));
   expect(new Set(presentation.journalColors)).toEqual(new Set(["rgb(98, 108, 102)"]));
   expect(new Set(presentation.authorColors)).toEqual(new Set(["rgb(23, 23, 23)"]));
-  expect(presentation.summaryCount).toBe(0);
+  expect(presentation.summaryCount).toBe(1);
   expect(presentation.headerLeft).toBe(presentation.firstEntryLeft);
   expect(presentation.headerAboveList).toBe(true);
 
@@ -1069,7 +1078,7 @@ test("homepage introduces a first simulation and highlights selected research", 
     background: getComputedStyle(entry).backgroundColor,
     titleDecoration: getComputedStyle(entry.querySelector(".research-title")).textDecorationLine,
   }));
-  expect(hoverState.background).toBe("rgb(255, 255, 255)");
+  expect(hoverState.background).toBe("rgba(0, 0, 0, 0)");
   expect(hoverState.titleDecoration).toBe("none");
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1083,6 +1092,8 @@ test("homepage introduces a first simulation and highlights selected research", 
 
     return {
       pathColumns: getComputedStyle(document.querySelector(".simpaths-first-run__steps")).gridTemplateColumns.split(" ").length,
+      researchColumns: getComputedStyle(document.querySelector(".simpaths-home-research-band .research-list")).gridTemplateColumns.split(" ").length,
+      researchTops: [...document.querySelectorAll(".simpaths-home-research-band .research-entry")].map(entry => entry.getBoundingClientRect().top),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       direction: getComputedStyle(inner).flexDirection,
       height: meta.getBoundingClientRect().height,
@@ -1098,6 +1109,9 @@ test("homepage introduces a first simulation and highlights selected research", 
   });
 
   expect(mobileFooter.pathColumns).toBe(1);
+  expect(mobileFooter.researchColumns).toBe(1);
+  expect(mobileFooter.researchTops[0]).toBeLessThan(mobileFooter.researchTops[1]);
+  expect(mobileFooter.researchTops[1]).toBeLessThan(mobileFooter.researchTops[2]);
   expect(mobileFooter.overflow).toBeLessThanOrEqual(8);
   expect(mobileFooter.direction).toBe("column");
   expect(mobileFooter.height).toBeLessThan(260);

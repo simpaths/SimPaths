@@ -40,8 +40,10 @@
   --sp-layout-measure: calc(var(--sp-reading-measure) + 2 * (var(--sp-layout-gap) + var(--sp-layout-rail)));
   --sp-page-gutter: 0.8rem;
   --sp-sidebar-outset: clamp(0rem, calc((100vw - var(--sp-layout-measure) - 2 * var(--sp-page-gutter)) / 2), 1.5rem);
-  --sp-section-gap: 2.1rem;
-  --sp-subheading-gap: 1.35rem;
+  --sp-paragraph-gap: 1rem;
+  --sp-heading-copy-gap: 0.6rem;
+  --sp-section-gap: 2rem;
+  --sp-subheading-gap: 1.4rem;
   --sp-label-size: 0.7rem;
   --sp-label-weight: 550;
   --sp-meta-size: 0.62rem;
@@ -60,7 +62,7 @@
   }
 }
 
-/* ── Forest green and pale sage, with coral-red links drawn from the logo ── */
+/* ── Forest green and pale sage, with ink-blue links ── */
 :root {
   --sp-midnight:        #25362F;
   --sp-body-ink:        #353B38;
@@ -71,14 +73,14 @@
   --sp-wine:            #4F5953;
   --sp-wine-soft:       #626C66;
   --sp-accent:          #30644E;
-  --sp-link:            #C33730;
-  --sp-link-hover:      #A52D27;
+  --sp-link:            #285F8F;
+  --sp-link-hover:      #1B466D;
   /* Fixed ink for the deliberately light editorial panels in either theme. */
   --sp-panel-ink:       #353B38;
   --sp-panel-heading:   #25362F;
   --sp-panel-muted:     #626C66;
-  --sp-panel-link:      #C33730;
-  --sp-panel-link-hover:#A52D27;
+  --sp-panel-link:      #285F8F;
+  --sp-panel-link-hover:#1B466D;
   --sp-hairline:        linear-gradient(to right, #D2DCD5 0%, #D2DCD5 40%, transparent 100%);
   --sp-surface:         #FFFFFF;
   --sp-surface-strong:  #FFFFFF;
@@ -151,8 +153,8 @@ body {
   --sp-wine-soft:                 #B5C0B9;
   --sp-accent:                    #A7CDB5;
   --sp-crimson:                   #C4DFCE;
-  --sp-link:                      #FF9D91;
-  --sp-link-hover:                #FFC5BB;
+  --sp-link:                      #93BCE0;
+  --sp-link-hover:                #BDD8EE;
   --md-accent-fg-color--transparent: rgba(167,205,181,0.08);
   --md-default-bg-color:          #1E2522;
   --md-default-bg-color--light:   #29322D;
@@ -190,19 +192,16 @@ body {
   color: var(--sp-link);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .md-typeset a:not(.md-button):not(.headerlink):not(.md-nav__link):hover {
   color: var(--sp-link-hover);
-  border-bottom-color: var(--sp-link-hover);
 }
 
 /* Linked headings share the heading palette; publication titles opt into link ink. */
 .md-typeset :is(h1, h2, h3, h4, h5, h6, dt) a:not(.md-button):not(.headerlink):not(.md-nav__link) { color: var(--sp-midnight); --sp-link-hover: var(--sp-midnight); }
 
-/* Inline links remain identifiable without relying on hue. */
-.md-typeset p a:not(.md-button) { text-decoration: underline; text-underline-offset: 0.16em; }
 @media (max-width: 45em) {
   :root { --sp-card-padding: 1rem; }
 }

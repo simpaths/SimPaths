@@ -11,7 +11,7 @@ test("model features keep one explanation open and support keyboard navigation",
   await expect(exhibit.locator('[aria-expanded="true"]')).toHaveCount(1);
   await expect(exhibit.locator(".sp-feature-exhibit__body:visible")).toHaveCount(1);
   await expect(exhibit.locator(".sp-feature-exhibit__visual:visible")).toHaveCount(1);
-  await expect(page.locator("#feature-domains-body")).toContainText("health, income and wealth");
+  await expect(page.locator("#feature-domains-body")).toContainText("Earlier circumstances influence later outcomes");
 
   await buttons.first().focus();
   await buttons.first().press("Enter");

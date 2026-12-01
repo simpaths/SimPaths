@@ -18,6 +18,10 @@ hide:
   <p class="simpaths-home-intro-band__lede">SimPaths is an open-source framework for modelling individual and household life courses. It projects how people’s careers, family relationships, health and financial circumstances evolve over time and interact with one another. Its modular design supports analysis of alternative assumptions about tax and benefit systems, sensitivity to parameter estimates, and different approaches to projecting labour and leisure, consumption and saving decisions.</p>
   <p class="simpaths-home-intro-band__body">Standardised assumptions and data sources facilitate adaptation across countries. Models based on the framework currently exist for the UK, Greece, Hungary, Italy and Poland, with Germany, Spain and Sweden under development.</p>
   <p class="simpaths-home-intro-band__body">All source code is freely available for download under a European Free/Open Source Software (F/OSS) EUPL-1.2 license, alongside evolving, increasingly detailed documentation.</p>
+  <div class="simpaths-home-intro-band__access-row" aria-label="SimPaths source code">
+    <a href="https://github.com/simpaths/SimPaths" class="simpaths-home-intro-band__access">UK source code</a>
+    <a href="https://github.com/simpaths/SimPathsEU" class="simpaths-home-intro-band__access">EU source code</a>
+  </div>
   <h2 id="model-features" class="simpaths-home-features__heading">Model features</h2>
   <div class="simpaths-home-feature-map">
   <div class="sp-feature-exhibit" aria-labelledby="model-features">
@@ -27,7 +31,7 @@ hide:
         <svg class="sp-feature-exhibit__toggle" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2V14" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
       </button></h3>
       <div class="sp-feature-exhibit__body" id="feature-domains-body" role="region" aria-labelledby="feature-domains-trigger">
-        <p>SimPaths follows individuals and households through linked changes in education, work, family life, health, income and wealth. Many transitions are probabilistic: people with similar circumstances can follow different paths. Researchers can then study how inequalities develop over time and across different sub-population groups.</p>
+        <p>SimPaths follows individuals and households through linked changes in education, work, family life, health and finances. Earlier circumstances influence later outcomes, allowing researchers to examine how inequalities develop over the life course and how experiences differ across population groups.</p>
         <a class="sp-feature-exhibit__link" href="overview/#transitions-and-individual-variation">Explore linked life domains</a>
       </div>
       <figure class="sp-feature-exhibit__visual" id="feature-domains-visual">
@@ -90,14 +94,6 @@ hide:
       </figure>
     </section>
   </div>
-  <div class="simpaths-home-features__purpose">
-    <h3>Policy analysis over the life course</h3>
-    <p>Tax–benefit rules shape disposable income and the incentives behind employment choices. Following these changes through people’s lives allows researchers to compare policy effects on incomes, behaviour and inequalities over time.</p>
-  </div>
-  </div>
-  <div class="simpaths-home-intro-band__access-row" aria-label="SimPaths source code">
-    <a href="https://github.com/simpaths/SimPaths" class="simpaths-home-intro-band__access">UK source code</a>
-    <a href="https://github.com/simpaths/SimPathsEU" class="simpaths-home-intro-band__access">EU source code</a>
   </div>
 </div>
 </section>
@@ -140,36 +136,40 @@ hide:
 <div class="research-section">
 <div class="research-header">
   <h2 class="section-heading">Selected Research</h2>
-  <a href="research/" class="archive-link">All research</a>
+  <a href="research/" class="archive-link">All research <span aria-hidden="true">→</span></a>
 </div>
 
 <div class="research-list">
 
-<a href="https://doi.org/10.1093/eurpub/ckaf161.076" class="research-entry">
+<a href="https://www.sciencedirect.com/science/article/pii/S0167268125000319" class="research-entry research-entry--lead">
   <div class="research-entry__meta">
-    <span class="research-label">MENTAL HEALTH · <time datetime="2025">2025</time></span>
-    <span class="research-journal">European Journal of Public Health</span>
+    <span class="research-label">Life course · <time datetime="2025">2025</time></span>
   </div>
-  <p class="research-title">Tax reforms vs benefit enhancement to address mental health inequalities: a microsimulation study</p>
-  <p class="research-authors">Igelstrom E, Kopasker D, Richiardi MG, Katikireddi SV</p>
+  <h3 class="research-title">Attenuation and reinforcement mechanisms over the life course</h3>
+  <p class="research-summary">Separates the direct effects of partnership breakdown and health shocks<br class="research-summary__break"> from feedback through work, family and health over time.</p>
+  <p class="research-journal">Journal of Economic Behavior &amp; Organization</p>
+  <p class="research-authors">Richiardi M, Bronka P, van de Ven J</p>
+  <span class="research-read">Read paper <span aria-hidden="true">↗</span></span>
 </a>
 
-<a href="https://www.sciencedirect.com/science/article/pii/S0167268125000319" class="research-entry">
+<a href="https://doi.org/10.1093/eurpub/ckaf161.076" class="research-entry">
   <div class="research-entry__meta">
-    <span class="research-label">LIFE COURSE · <time datetime="2025">2025</time></span>
-    <span class="research-journal">Journal of Economic Behavior &amp; Organization</span>
+    <span class="research-label">Mental health · <time datetime="2025">2025</time></span>
   </div>
-  <p class="research-title">Attenuation and reinforcement mechanisms over the life course</p>
-  <p class="research-authors">Richiardi M, Bronka P, van de Ven J</p>
+  <h3 class="research-title">Tax reforms vs benefit enhancement to address mental health inequalities: a microsimulation study</h3>
+  <p class="research-journal">European Journal of Public Health</p>
+  <p class="research-authors">Igelstrom E, Kopasker D, Richiardi MG, Katikireddi SV</p>
+  <span class="research-read">Read conference abstract <span aria-hidden="true">↗</span></span>
 </a>
 
 <a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004358" class="research-entry">
   <div class="research-entry__meta">
-    <span class="research-label">HEALTH POLICY · <time datetime="2024">2024</time></span>
-    <span class="research-journal">PLOS Medicine</span>
+    <span class="research-label">Health policy · <time datetime="2024">2024</time></span>
   </div>
-  <p class="research-title">Short-term impacts of Universal Basic Income on population mental health inequalities in the UK</p>
+  <h3 class="research-title">Short-term impacts of Universal Basic Income on population mental health inequalities in the UK</h3>
+  <p class="research-journal">PLOS Medicine</p>
   <p class="research-authors">Thomson RM, Kopasker D, Bronka P, et al.</p>
+  <span class="research-read">Read paper <span aria-hidden="true">↗</span></span>
 </a>
 
 </div>

@@ -79,7 +79,8 @@
 }
 
 /* Show link name as text */
-.md-social__link::after {
+.md-social__link::after,
+.md-social__link:hover::after {
   content: attr(title);
   font-family: var(--sp-heading-font) !important;
   font-size: 0.6rem;
@@ -87,12 +88,6 @@
   letter-spacing: 0.02em;
   color: var(--sp-footer-muted);
   white-space: nowrap;
-}
-
-.md-social__link:hover::after {
-  color: var(--sp-footer-muted);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .md-footer .md-social__link:focus-visible {

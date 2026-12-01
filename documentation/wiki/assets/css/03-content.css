@@ -2,7 +2,7 @@
 
 .md-typeset {
   font-size: var(--sp-reading-copy-size);
-  line-height: 1.65;
+  line-height: var(--sp-reading-line-height);
 }
 
 .md-content .md-typeset {
@@ -13,8 +13,8 @@
 
 /* Setup guides: keep instructions and supporting notes distinct without cards. */
 .md-typeset .setup-guide { container-type: inline-size; }
-.md-typeset .setup-guide__intro { margin-bottom: 1.6rem; }
-.md-typeset .setup-guide__section { margin-block: 1.8rem; }
+.md-typeset .setup-guide__intro { margin-bottom: var(--sp-paragraph-gap); }
+.md-typeset .setup-guide__section { margin-block: var(--sp-section-gap); }
 .md-typeset .setup-guide__section > h2 { margin-top: 0; }
 .md-typeset .setup-guide h3 { font-size: 1em; }
 .md-typeset .setup-guide__step { display: grid; gap: 1rem; align-items: start; }
@@ -46,7 +46,7 @@
   letter-spacing: -0.02em;
   border-bottom: none;
   padding-bottom: 0;
-  margin-bottom: 1.05rem;
+  margin-bottom: var(--sp-paragraph-gap);
   position: relative;
 }
 
@@ -55,7 +55,7 @@
   font-size: var(--sp-section-size);
   letter-spacing: -0.015em;
   margin-top: var(--sp-section-gap);
-  margin-bottom: 0.55rem;
+  margin-bottom: var(--sp-heading-copy-gap);
 }
 
 .md-typeset h2,
@@ -75,12 +75,18 @@
 
 .md-typeset h3 {
   font-size: var(--sp-subheading-size);
-  margin-top: var(--sp-subheading-gap);
-  margin-bottom: 0.3rem;
 }
 
 .md-typeset h4 {
   font-size: 0.88875rem;
+}
+.md-typeset h3, .md-typeset h4, .md-typeset h5, .md-typeset h6 {
+  margin-top: var(--sp-subheading-gap);
+  margin-bottom: var(--sp-heading-copy-gap);
+}
+/* Consecutive headings belong together; start a new section only after content. */
+.md-typeset :is(h1, h2, h3, h4, h5) + :is(h2, h3, h4, h5, h6) {
+  margin-top: var(--sp-heading-copy-gap);
 }
 /* Markdown emphasis must not compound the heading or column-label weight. */
 .md-typeset :is(h1, h2, h3, h4, h5, h6, th) :is(strong, b) { font-weight: inherit; }
@@ -106,14 +112,14 @@
 /* Separate paragraphs clearly while keeping the lines within each one together. */
 .md-typeset p {
   margin-top: 0;
-  margin-bottom: 1em;
+  margin-bottom: var(--sp-paragraph-gap);
 }
 
 /* Lists */
 .md-typeset ul,
 .md-typeset ol {
   margin-top: 0.3em;
-  margin-bottom: 0.7em;
+  margin-bottom: var(--sp-paragraph-gap);
 }
 .md-typeset ul li,
 .md-typeset ol li {
@@ -228,6 +234,10 @@
 }
 
 .md-typeset :not(pre) > code {
+  font-family: inherit;
+  font-size: 1em;
+  letter-spacing: normal;
+  word-spacing: normal;
   padding: 0;
   color: var(--sp-code-text);
   background: transparent;
@@ -537,7 +547,7 @@
 ═══════════════════════════════════════════════ */
 
 .md-typeset figure.module-diagram {
-  margin: 1.35rem auto;
+  margin: var(--sp-paragraph-gap) auto;
   text-align: center;
 }
 
@@ -561,12 +571,12 @@
 .md-typeset table:not([class]) {
   display: table;
   width: 100%;
-  overflow: visible;
+  overflow: hidden;
   color: inherit;
   background: transparent;
   border: 0;
-  border-radius: 0;
-  border-collapse: collapse;
+  border-radius: var(--sp-card-radius);
+  border-collapse: separate;
   border-spacing: 0;
   box-shadow: none;
   font-size: 0.75rem;
@@ -598,8 +608,6 @@
 }
 
 .md-typeset table:not([class]) td:first-child { font-weight: 500; }
-.md-typeset table:not([class]) :is(th, td):first-child { padding-inline-start: 0; }
-.md-typeset table:not([class]) :is(th, td):last-child { padding-inline-end: 0; }
 .md-typeset table:not([class]) tbody tr:hover { box-shadow: none; }
 
 /* Technical lookup tables: fit identifiers and reserve readable description space.

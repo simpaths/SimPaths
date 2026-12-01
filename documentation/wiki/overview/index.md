@@ -77,9 +77,7 @@ Many demographic, family and health transitions are projected using equations es
 
 ### Economic decisions and policy
 
-The labour-supply model represents choices between working-hours alternatives through preferences over disposable income and leisure. Disposable income under each alternative is imputed from precomputed tax–benefit results, using the benefit unit's circumstances: UKMOD supplies these results for the UK model and EUROMOD for the European models.
-
-A tax–benefit reform can therefore change both income at given working hours and the incentives to work. The [labour-income](modules/labour-income.md) and [disposable-income](modules/disposable-income.md) pages describe these calculations.
+The labour-supply model represents choices between working-hours alternatives through preferences over disposable income and leisure. Disposable income under each alternative is imputed from precomputed tax–benefit results, using the benefit unit's circumstances: UKMOD supplies these results for the UK model and EUROMOD for the European models. A tax–benefit reform can therefore change both income at given working hours and the incentives to work. The [labour-income](modules/labour-income.md) and [disposable-income](modules/disposable-income.md) pages describe these calculations.
 
 The UK model also provides a forward-looking specification that chooses employment and discretionary consumption jointly, based on expected utility over the remaining lifetime. Explicit non-pension wealth projections are available without forward-looking optimisation: in that configuration, discretionary consumption is projected using an estimated equation. When neither forward-looking optimisation nor non-pension wealth projections are enabled, consumption follows an income-based rule with an assumed saving adjustment for non-retired people.
 

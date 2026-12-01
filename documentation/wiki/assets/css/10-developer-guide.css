@@ -1,6 +1,6 @@
 /* Developer directory: shared route rows above the existing technical reference. */
 .md-typeset .dev-guide-intro__copy p {
-  margin: 0 0 0.65rem;
+  margin: 0 0 var(--sp-paragraph-gap);
   color: var(--md-default-fg-color);
   font-size: var(--sp-reading-copy-size);
   line-height: var(--sp-reading-line-height);
