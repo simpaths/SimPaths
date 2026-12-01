@@ -1040,7 +1040,7 @@ test("homepage introduces a first simulation and highlights selected research", 
 
   expect(presentation.pathHeight).toBeGreaterThan(300);
   expect(presentation.pathHeight).toBeLessThan(550);
-  expect(presentation.pathBackground).toBe("rgb(255, 255, 255)");
+  expect(presentation.pathBackground).toBe("rgb(204, 230, 255)");
   expect(presentation.pathHeadingColor).toBe("rgb(37, 54, 47)");
   expect(presentation.researchBackground).toBe("rgb(247, 248, 247)");
   expect(presentation.researchHeadingColor).toBe("rgb(37, 54, 47)");
@@ -1150,7 +1150,7 @@ test("homepage hero is complete and stable at first paint", async ({ page }) => 
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("SimPaths");
   await expect(hero.locator(".simpaths-home-hero__strap")).toHaveText("Life Course Microsimulation");
   await expect(hero.locator(".simpaths-home-hero__logo")).toBeVisible();
-  await expect(hero).toHaveCSS("background-color", "rgb(229, 238, 232)");
+  await expect(hero).toHaveCSS("background-color", "rgb(209, 235, 222)");
   const intro = page.locator(".simpaths-home-intro-band");
   await expect(intro.locator(".simpaths-home-intro-band__lede")).toContainText("SimPaths is an open-source framework");
   await expect(intro.locator(".simpaths-home-routes")).toHaveCount(0);
