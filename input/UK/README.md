@@ -3,25 +3,27 @@
 | Directory | Simulation start | Use |
 |---|---|---|
 | `MacroModel` | 2023 | Default bundle lookup and UK reference export |
-| `MacroModel-YYYYq1` | 2015–2022 | One bundle per year for retrospective runs. The 2019 bundle also works with the UK training data. |
+| `MacroModel-YYYYq1` | 2011–2022 | One bundle per year for retrospective runs. The 2019 bundle also works with the UK training data. |
 
 For a macro-enabled run, set `startYear` to the year in the bundle's
 `growth_terminal_state.json`. Set `mm_macroBundleDir` under `model_args` to
 select a bundle explicitly. The default location is `UK/MacroModel` under the
 configured input directory. Java reads the exported files at runtime.
 
-For example, a 2015 trend run uses:
+A 2011 trend run uses this configuration.
 
 ```yaml
-startYear: 2015
+startYear: 2011
 
 model_args:
     mm_macroModel: ramsey
-    mm_macroBundleDir: input/UK/MacroModel-2015q1
+    mm_macroBundleDir: input/UK/MacroModel-2011q1
 ```
 
-Training data support the 2019 start. The other starts require the
-corresponding UK research initial population and UKMOD donor inputs.
+Training data support the 2019 start. Other starts require the corresponding
+UK research initial population (`population_initial_UK_YYYY.csv`) and UKMOD
+donor inputs. For a research run, set `parameter_args.trainingFlag` to
+`false` and use a database built with those inputs.
 
 Select `ramsey` for the trend or `ramsey_dsge` for the trend and cycle. The
 `dsge` mode is available for cycle diagnostics. The normal UK model starts in

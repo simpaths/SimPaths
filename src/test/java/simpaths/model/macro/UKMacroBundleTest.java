@@ -131,7 +131,7 @@ class UKMacroBundleTest {
     }
 
     private static Stream<Integer> handoffYears() {
-        return IntStream.rangeClosed(2015, 2023).boxed();
+        return IntStream.rangeClosed(2011, 2023).boxed();
     }
 
     private static Stream<Arguments> impulseResponseCases() {
