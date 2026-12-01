@@ -67,7 +67,9 @@ The diagram shows the UK model's components and their connections. It describes 
 <a class="diagram-key__full-size" href="../assets/images/model-structure-uk.svg" target="_blank" rel="noopener">Open full size ↗</a>
 </section>
 
-In the UK annual schedule, the model stores previous-year states and updates ages, education, homeownership, general health and potential wages. Partnership and fertility processes establish family circumstances before care, labour supply and income are evaluated. Consumption is then projected, followed by financial distress, mental-health and well-being outcomes. Mortality and population alignment occur towards the end of the year. The initial year uses a reduced schedule because many starting characteristics are supplied by the input data.
+In the UK annual schedule, the model stores previous-year states and updates ages, education, homeownership, general health and potential wages. Partnership and fertility processes establish family circumstances before care, labour supply and income are evaluated. Consumption is then projected, followed by financial distress, mental-health and well-being outcomes. Mortality and population alignment occur towards the end of the year.
+
+The initial year uses a reduced schedule because many starting characteristics are supplied by the input data.
 
 ### Transitions and individual variation
 

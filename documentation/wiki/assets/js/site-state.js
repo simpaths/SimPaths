@@ -15,6 +15,14 @@
   let searchToggle = null;
   let updateSearchState = null;
 
+  // Headers join full-width opening bands at the top. Only the shadow
+  // changes on scroll; the header and page geometry stay fixed.
+  const updateHeaderElevation = () => {
+    document.documentElement.classList.toggle("sp-page-scrolled", window.scrollY > 0);
+  };
+  window.addEventListener("scroll", updateHeaderElevation, { passive: true });
+  window.addEventListener("pageshow", updateHeaderElevation);
+
   const setSearchState = () => {
     document.body.classList.toggle("sp-search-open", Boolean(searchToggle?.checked));
   };
@@ -74,6 +82,7 @@
 
     markNavigationState();
     bindSearchState();
+    updateHeaderElevation();
   };
 
   if (typeof document$ !== "undefined") {

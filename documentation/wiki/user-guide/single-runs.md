@@ -58,4 +58,4 @@ Read the console for completion or exceptions, then inspect the newly created ru
 
 If the run reports a missing population table, check that setup and simulation use the same country and year. If donor files or a policy year are missing, check [Tax-Benefit Donors (UK)](../getting-started/data/tax-benefit-donors-uk.md) before rebuilding.
 
-These commands follow [SimPathsStart](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsStart.java). For an older release, use that release's `--help` output.
+These commands follow [SimPathsStart](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsStart.java). For an older release, use that release's `--help` output.

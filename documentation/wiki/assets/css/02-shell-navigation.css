@@ -4,12 +4,32 @@
 
 .md-header {
   background: var(--sp-header-bg) !important;
-  box-shadow: none; border: 0;
+  box-shadow: none;
+  border: 0;
   backdrop-filter: none; -webkit-backdrop-filter: none;
   min-height: var(--sp-header-height);
+  margin-bottom: 0;
 }
+
 .md-header__inner {
   min-height: var(--sp-header-height); gap: 0.8rem;
+}
+
+/* Keep the desktop brand centred over the left rail with a compact link area. */
+@media (min-width: 76.25em) {
+  .md-header .md-header__inner {
+    width: calc(100% - 2 * var(--sp-page-gutter));
+    max-width: var(--sp-layout-measure);
+    padding-inline: 0;
+    column-gap: var(--sp-layout-gap);
+  }
+  .md-header .md-header__title {
+    margin-inline: calc((var(--sp-layout-rail) - 5rem) / 2 - var(--sp-sidebar-outset)) 0;
+  }
+  .md-header .md-header__title .md-header__topic {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* SimPaths uses its own repository links and follows the system colour scheme. */
@@ -25,7 +45,7 @@
 /* ── Header title ── */
 .md-header__title {
   font-family: var(--sp-brand-font) !important;
-  font-size: 1rem !important;
+  font-size: 0.85rem !important;
   font-weight: 700 !important;
   letter-spacing: 0;
   display: flex; flex: 0 0 auto; min-width: 8rem; margin: 0; text-decoration: none;
@@ -52,7 +72,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 0.2em;
   line-height: 1;
   letter-spacing: -0.025em;
   overflow: visible;
@@ -61,10 +81,12 @@
 
 .md-header__title .md-header__topic:first-child .md-ellipsis::before {
   content: "";
-  width: 2.15rem;
-  height: 1.18rem;
-  flex: 0 0 1.18rem;
+  width: 2.15em;
+  height: 1.18em;
+  flex: 0 0 1.18em;
   background: url("../images/homepage-hero-logo.svg") center / contain no-repeat;
+  transform: scale(0.9);
+  transform-origin: center bottom;
 }
 
 /* Keep the brand topic stable everywhere. Material normally swaps this with
@@ -107,7 +129,7 @@
 .md-tabs__link::before {
   content: "";
   position: absolute;
-  bottom: 0.35rem;
+  bottom: 0.45rem;
   inset-inline: 0;
   height: 1px;
   background: currentColor;
@@ -124,16 +146,18 @@
 
 /* Keep the site navigation in the same row; the drawer serves smaller screens. */
 @media (min-width: 64em) {
+  .md-header .md-header__title { width: 5rem; min-width: 5rem; }
   .md-header .md-tabs {
     display: block; width: auto; flex: 0 0 auto;
-    position: relative; top: var(--sp-header-row-offset);
-    margin: 0 9.2rem 0 auto; overflow: visible;
+    position: relative; top: var(--sp-header-nav-offset);
+    transition: opacity 120ms ease 120ms, visibility 0s linear 120ms;
+    margin: 0 11.5rem 0 0; overflow: visible;
   }
   .md-header .md-tabs > .md-grid { margin: 0; }
   .md-header .md-tabs__list { display: flex; overflow: visible; contain: none; gap: clamp(0.7rem, 1.6vw, 1.3rem); margin: 0; padding: 0; }
   .md-header .md-tabs__item { height: 2.4rem; padding: 0; }
   .md-header .md-tabs__link { display: flex; align-items: center; height: 100%; margin: 0; }
-  body.sp-search-open .md-header .md-tabs { visibility: hidden; pointer-events: none; }
+  body.sp-search-open .md-header .md-tabs { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s; }
 }
 @media (max-width: 63.99em) { .md-header .md-tabs { display: none; } }
 @media (max-width: 59.99em) { .md-header__button[data-sp-toggle="search"] { margin-left: auto; } }
@@ -169,8 +193,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .md-header .md-tabs { transition: none; }
   .md-tabs__link::before { transition: none; }
 }
+
+/* Parent sections for pages below the main landing pages. */
+.md-typeset .sp-breadcrumbs {
+  --sp-link: var(--md-default-fg-color--light);
+  --sp-link-hover: var(--sp-accent);
+  margin: 0 0 0.8rem; color: var(--md-default-fg-color--light);
+  font-family: var(--sp-heading-font); font-size: 0.7rem; line-height: 1.5;
+}
+.md-typeset .sp-breadcrumbs ol {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 0.4rem; margin: 0; padding: 0; list-style: none;
+}
+.md-typeset .sp-breadcrumbs ol > li { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; padding: 0; min-width: 0; }
+.md-typeset .sp-breadcrumbs a { overflow-wrap: anywhere; }
+.md-typeset .sp-breadcrumbs a:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 3px; }
 
 /* ═══════════════════════════════════════════════
    SIDEBAR
@@ -229,7 +268,8 @@
 
 .md-nav--secondary .md-nav__title::after {
   content: "On this Page";
-  font-family: var(--md-text-font) !important;
+  /* Keep the label sans-serif when the optional Inter font is not ready. */
+  font-family: var(--sp-heading-font) !important;
   font-size: var(--sp-toc-size);
   font-weight: var(--sp-label-weight);
   letter-spacing: 0.01em;
@@ -342,7 +382,7 @@ body.sp-docs-navigation .sp-sidebar-tools {
   gap: 0.45rem;
   padding: 0 0.55rem;
   background: transparent;
-  border: 1px solid rgba(37, 54, 47, 0.34);
+  border: 1px solid rgba(37, 54, 47, 0.2);
   border-radius: 6px;
   box-shadow: none;
   transition: border-color 160ms ease-out;
@@ -421,6 +461,7 @@ body.sp-docs-navigation .md-sidebar--primary .sp-sidebar-filter-hidden {
 }
 
 body.sp-docs-navigation .md-sidebar--primary .md-nav__link {
+  color: var(--md-default-fg-color--light);
   margin: 0.04rem 0;
   padding: 0.28rem 0.42rem 0.28rem var(--sp-sidebar-link-indent);
   border-radius: 6px !important;
@@ -523,18 +564,19 @@ html.sp-tab-model .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-na
   border-bottom: 1px solid rgba(37, 54, 47, 0.105);
 }
 
-/* The section home uses the navigation's existing current-page marker. */
+/* A neutral section-home pill separates navigation from the sage content panels. */
 body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container {
   position: static; margin: 0.15rem 0 0.4rem;
   background: transparent !important; box-shadow: none !important;
   border-radius: 6px !important;
 }
 body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container.sp-nav-container-active {
-  background: var(--sp-sidebar-active) !important; box-shadow: inset 2px 0 0 var(--sp-accent) !important;
+  background: rgba(112, 112, 112, 0.1) !important; box-shadow: inset 2px 0 0 var(--sp-body-ink) !important;
 }
 
 body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container > a.md-nav__link {
   padding-block: 0.42rem;
+  color: var(--sp-body-ink) !important;
   font-weight: 600;
 }
 

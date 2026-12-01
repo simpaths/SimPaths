@@ -51,12 +51,12 @@ class SitePaletteTest(unittest.TestCase):
         for theme, overrides in (("default", {}), ("slate", dark)):
             for section in ("guides", "resources", "reference"):
                 panel = self.rule(filename, f".md-typeset .docs-index__section--{section}")
-                yield theme, section, {**base, **overrides, **panel}
+                yield theme, section, {**self.tokens, **base, **overrides, **panel}
 
     def test_online_light_palette_roles(self):
         expected = {
             "--sp-paper": "#FFFFFF", "--sp-midnight": "#25362F",
-            "--sp-accent": "#30644E", "--sp-link": "#7C36A6",
+            "--sp-accent": "#30644E", "--sp-link": "#0F5499",
             "--sp-surface": "#FFFFFF",
             "--sp-surface-strong": "#FFFFFF",
         }
@@ -73,14 +73,14 @@ class SitePaletteTest(unittest.TestCase):
         expected = {
             ".simpaths-home-hero": "var(--sp-home-hero-bg)",
             ".simpaths-home-intro-band": "var(--sp-paper)",
-            ".simpaths-home-paths": "var(--sp-paper)",
+            ".simpaths-home-paths": "var(--sp-blue-surface)",
             ".simpaths-home-research-band": "#F7F8F7",
-            ".md-typeset .simpaths-home-research-band .research-list > a.research-entry": "#fff",
+            ".md-typeset .simpaths-home-research-band .research-list > a.research-entry": "transparent",
         }
         for selector, colour in expected.items():
             with self.subTest(selector=selector):
                 self.assertEqual(self.rule("08-home.css", selector)["background"], colour)
-        self.assertEqual(self.tokens["--sp-home-hero-bg"], "#E5EEE8")
+        self.assertEqual(self.tokens["--sp-home-hero-bg"], "#D1EBDE")
 
     def test_first_run_steps_have_no_card_frame_or_shadow(self):
         filename = "08-home.css"
@@ -97,11 +97,12 @@ class SitePaletteTest(unittest.TestCase):
         self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-research-band .research-header .section-heading")["color"], "var(--sp-panel-heading)")
         self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-research-band .archive-link")["color"], "var(--sp-accent) !important")
 
-    def test_footer_uses_forest_green_and_reserves_white_for_the_brand(self):
+    def test_footer_uses_blue_green_and_reserves_white_for_the_brand(self):
         filename = "05-site-chrome.css"
         footer = self.rule(filename, ".md-footer")
-        self.assertEqual(footer["background"], "#25362F")
-        self.assertEqual(footer["--sp-footer-muted"], "#C2D2C7")
+        background = resolve_colour(footer["background"], self.tokens)
+        self.assertEqual(background, "#28554C")
+        self.assertEqual(footer["--sp-footer-muted"], "#E9ECE5")
         for selector in (".md-footer", ".md-footer-meta", ".md-copyright",
                          ".md-copyright__highlight", ".md-social__link::after",
                          ".md-social__link:hover::after"):
@@ -120,7 +121,7 @@ class SitePaletteTest(unittest.TestCase):
             linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
             return sum(c * weight for c, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
 
-        contrast = (luminance(footer["--sp-footer-muted"]) + 0.05) / (luminance(footer["background"]) + 0.05)
+        contrast = (luminance(footer["--sp-footer-muted"]) + 0.05) / (luminance(background) + 0.05)
         self.assertGreaterEqual(contrast, 4.5)
 
     def test_homepage_prose_follows_the_theme_while_light_panel_metadata_stays_muted(self):
@@ -128,7 +129,7 @@ class SitePaletteTest(unittest.TestCase):
         for selector, colour in {
             ".md-typeset .simpaths-home-intro-band__lede": "var(--sp-midnight)",
             ".md-typeset .simpaths-home-intro-band__body": "var(--sp-midnight)",
-            ".md-typeset .simpaths-home-features dd": "var(--sp-midnight)",
+            ".md-typeset .sp-feature-exhibit__body p": "var(--sp-panel-heading)",
         }.items():
             with self.subTest(selector=selector):
                 rule = self.rule(filename, selector)
@@ -157,7 +158,7 @@ class SitePaletteTest(unittest.TestCase):
                 self.assertRegex(surface, r"^#[0-9A-Fa-f]{6}$")
         self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["background"],
                          "var(--docs-panel-background)")
-        self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["border-radius"], "6px")
+        self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["border-radius"], "var(--sp-card-radius)")
         link = self.rule(filename, ".md-typeset .docs-hub--index .docs-index__section a.docs-index__link")
         self.assertEqual(link["background"], "transparent")
         self.assertEqual(link["border"], "0 !important")
@@ -176,15 +177,16 @@ class SitePaletteTest(unittest.TestCase):
                 focus = resolve_colour(colours["--docs-panel-ink"], colours)
                 self.assertGreaterEqual(contrast_ratio(focus, surface), 3)
 
-    def test_reading_tables_use_the_page_surface_instead_of_a_separate_palette(self):
-        for selector in (".md-typeset table:not([class])", ".md-typeset table:not([class]) th"):
-            rule = self.rule("03-content.css", selector)
-            self.assertEqual(rule["background"], "transparent")
+    def test_reading_tables_reuse_the_site_palette(self):
+        self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class])")["background"],
+                         "transparent")
+        self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class]) th")["background"],
+                         "var(--sp-home-hero-bg)")
         self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class])")["color"], "inherit")
         self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class]) th")["color"],
                          "inherit")
 
-    def test_funder_brands_and_research_card_palette(self):
+    def test_funder_brands_and_research_publication_palette(self):
         expected = {
             "nihr": "#0051c2", "horizon-europe": "#003399", "phi": "#f0d764",
             "chanse-norface": "#42bccd", "inapp": "#18376e", "health-foundation": "#de0031",
@@ -213,7 +215,7 @@ class SitePaletteTest(unittest.TestCase):
         self.assertEqual(self.rule("02-shell-navigation.css", ".md-tabs")["background"],
                          "var(--sp-header-bg) !important")
         self.assertIn("--sp-search-surface: #fff;", self.styles["05-site-chrome.css"])
-        self.assertIn("--sp-code-bg: #ffffff;", self.styles["03-content.css"])
+        self.assertIn("--sp-code-bg: #EEF1EF;", self.styles["03-content.css"])
 
     def test_dark_palette_uses_semantic_ink_and_preserves_light_panel_ink(self):
         dark = self.rule("01-foundation.css", '[data-md-color-scheme="slate"]')

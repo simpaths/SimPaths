@@ -16,6 +16,11 @@ This section explains the current procedures used to validate SimPaths inputs an
 The procedures below describe how to perform the checks; they do not present a set of validation results for a particular model release.
 
 </div>
+<nav class="validation-sections" aria-label="Validation sections">
+  <a href="#1-introduction">Scope of the checks</a>
+  <a href="#2-obtaining-the-validation-scripts">Get the scripts</a>
+  <a href="#3-running-the-validation-scripts">Run the checks</a>
+</nav>
 </div>
 </div>
 
@@ -27,9 +32,13 @@ The procedures below describe how to perform the checks; they do not present a s
 
 The procedures documented here cover two kinds of checks:
 
-1. **Validating regression estimates.** This step assesses the performance of the regression models that govern key behavioural and demographic processes within SimPaths (e.g. leaving the parental home, returning to education). Using the estimated regression coefficients, we generate predicted values for each observation in the estimation sample, compute/plot aggregate statistics, and compare these with the equivalent values from the estimation sample. This provides a straightforward check that the estimated relationships embedded in the model are consistent with observed empirical patterns.
+1. **Validating regression estimates.** This step assesses the performance of the regression models that govern key behavioural and demographic processes within SimPaths (e.g. leaving the parental home, returning to education). Using the estimated regression coefficients, we generate predicted values for each observation in the estimation sample, compute/plot aggregate statistics, and compare these with the equivalent values from the estimation sample.
 
-2. **Validating simulated output.** The second check examines the simulated output produced by SimPaths. The model is run for a period in which comparable survey data are available (2011–2023), and aggregate measures from the simulated data are compared to benchmarks computed using data from the UK Household Longitudinal Study (UKHLS). The validation focuses on the model's ability to reproduce aggregate measures over time (time-series consistency) and distributions within years, rather than the accuracy of individual trajectories through time.
+    This provides a straightforward check that the estimated relationships embedded in the model are consistent with observed empirical patterns.
+
+2. **Validating simulated output.** The second check examines the simulated output produced by SimPaths. The model is run for a period in which comparable survey data are available (the current master configures 2013–2023), and aggregate measures from the simulated data are compared to benchmarks computed using data from the UK Household Longitudinal Study (UKHLS).
+
+    The validation focuses on the model's ability to reproduce aggregate measures over time (time-series consistency) and distributions within years, rather than the accuracy of individual trajectories through time.
 
 </section>
 
@@ -37,7 +46,7 @@ The procedures documented here cover two kinds of checks:
 
 ## Obtaining the validation scripts { #2-obtaining-the-validation-scripts }
 
-Validation procedures are currently executed in Stata. The corresponding do-files are located in the validation subfolder on the `develop` branch of the SimPaths GitHub repository.
+Validation procedures are currently executed in Stata. The corresponding do-files are located in `validation/` on the `develop` branch of the SimPaths GitHub repository.
 
 You can access these files in one of three ways:
 
@@ -69,13 +78,12 @@ This section explains how to set up your working environment, what data are requ
 
 ### Validating regression estimates { #31-validating-regression-estimates }
 
-These do-files are contained in the subfolder 01_estimate_validation.
-Before running these scripts, four preparatory steps are required:
+These older process-specific checks are in `validation/01_estimate_validation/do_files/`. They expect saved estimation samples with the variable names and predictions used by those scripts. Check compatibility with the current estimation outputs before running them; the folder does not contain its own `00_master.do`.
 
-1. Run the regression estimation do-files.
-    The validation do-files require datasets produced during the regression estimation stage. Ensure that the estimation do-files have been run and their output data are available before proceeding.
+1. **Run the regression estimation do-files.**
+    Use compatible saved samples from the relevant estimation stage. The current estimation entry point is `input/regression_files/RegressionEstimates/00_master_regression_estimates.do`, but its outputs are not automatically interchangeable with the older validation samples.
 
-2. Set up the file structure.
+2. **Set up the file structure.**
     Place the downloaded do-files in a do_files subfolder within your estimate-validation folder. Create data and graphs subfolders alongside it. Within graphs, create:
 
     - `education`
@@ -88,11 +96,11 @@ Before running these scripts, four preparatory steps are required:
     - `retirement`
     - `wages`
 
-3. Check the location of the input data files.
-    Place the necessary data files in the data subfolder. These contain “sample” in their names (e.g. E1_sample) and are produced by the regression estimation do-files.
+3. **Check the location of the input data files.**
+    Set `dir_validation_data` to the folder containing the samples required by the selected script, for example `E1a_sample.dta` for the education check. Verify the required columns as well as the filename.
 
-4. Update directory paths in 00_master.do.
-    Open 00_master.do and update the global file paths. With the structure described above, set dir_work to the main estimate-validation folder.
+4. **Define the globals before running a check.**
+    Set `dir_validation_data`, `dir_validation_graphs` and `country` in your Stata session or a local driver file. Then run the required `int_val_*.do` script. There is no estimate-validation master in this checkout to configure these globals for you.
 
 Run the validation do-files to produce the plots once these steps are complete.
 
@@ -101,47 +109,23 @@ Run the validation do-files to produce the plots once these steps are complete.
 
 ### Validating the simulated output { #32-validating-the-simulated-output }
 
-The do-files for validating the simulated output are contained in the subfolder 02_simulated_output_validation.
-These should be run after executing SimPaths, as they rely on a number of .csv files produced by the model.
+The main entry point is `validation/02_simulated_output_validation/do_files/00_master.do`. It prepares survey targets, processes existing simulation outputs and runs the comparison plots.
 
-Before running these scripts, complete the following preparatory steps:
+1. **Obtain completed simulation outputs.**
+    Enable the required record-level exports; the standard preparation script reads `Person.csv` and `BenefitUnit.csv`. Its `Household.csv` import is currently commented out. See [Multiple Runs](../user-guide/multiple-runs.md) and [Statistical display](../overview/modules/statistical-display.md).
 
-1. Obtain simulated output from SimPaths.
-    See [Running Your First Simulation](../getting-started/first-simulation.md) or [Multiple Runs](../user-guide/multiple-runs.md) for instructions on running the model and obtaining its outputs.
+2. **Configure the master script's paths.**
+    Edit the settings marked `>>> EDIT <<<`, including `dir_ind`, `path`, `dir_UKHLS_data` and the `dir_simulated_data` expression inside the alignment loop. `path` points to the validation folder containing `do_files/`. The master creates its `data/`, `graphs/` and per-alignment graph subfolders automatically.
 
-2. Set up the file structure.
-    Place the downloaded do-files in a do_files subfolder within your simulation-validation folder. Create data and graphs subfolders alongside it. Within graphs, create:
+3. **Supply the survey input and identify the run folders.**
+    The UKHLS target script reads `UKHLS_pooled_ipop.dta` from `dir_UKHLS_data`. Set local `alignments` to the output-folder names to compare and global `folder` to the common run-folder prefix.
 
-    - `care`
-    - `children`
-    - `disability`
-    - `economic_activity`
-    - `education`
-    - `health`
-    - `hours_worked`
-    - `income/capital_income`
-    - `income/disposable_income`
-    - `income/equivalized_disposable_income`
-    - `income/gross_income`
-    - `income/gross_labour_income`
-    - `income/pension_income`
-    - `inequality`
-    - `partnership`
-    - `poverty`
-    - `wages`
+    The importer expects `dir_simulated_data/<folder>_<n>/csv/Person.csv` and `BenefitUnit.csv`, with `n` running from zero through `max_n_runs`. Thus `max_n_runs = 4` means five run folders. Match the paths to your actual outputs rather than assuming their names already follow this layout.
 
-    These subfolders will contain the plots produced by the corresponding do-files.
+4. **Check the comparison settings and run the master.**
+    Set `min_sim_year`, `max_sim_year` and the other parameters for the intended comparison. Run the whole configured `00_master.do` so the directory setup, survey preparation and alignment loop execute together.
 
-3. Place the input data in the data subfolder.
-    Include the simulated output CSV files named `Person`, `BenefitUnit` and `Household`. You also need Understanding Society survey data for comparison. The initial population files currently used are:
-
-    - ukhls_pooled_all_obs_01
-    - ukhls_pooled_all_obs_09
-
-4. Update directory paths in 00_master.do.
-    Open 00_master.do in the do_files subfolder. In “Define directories”, set the global dir_path to the main simulation-validation folder. Run the file up to, but not including, “Run do files” to set directories and parameters, adjusting these as necessary.
-
-Run the validation do-files to produce the plots once these steps are complete.
+For the additional consumption, housing, pension and unsecured-debt checks, configure `00_master_wealth.do` in the same folder. It accepts explicit CSV directories and separate survey inputs. Run it directly, or enable `run_wealth_validation` in the main master after configuring it. These scripts use completed outputs; they do not launch new simulations.
 
 </section>
 </div>

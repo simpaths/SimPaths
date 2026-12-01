@@ -27,7 +27,7 @@ collector_args:
   persistHouseholds: false
 ```
 
-Merge these settings into the existing `collector_args` block rather than creating a second block. Summary-statistic switches remain at their configured values. The documented options are in [config/default.yml](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/config/default.yml); use [Multiple Runs](../../user-guide/multiple-runs.md) to run a configuration, including a single repetition.
+Merge these settings into the existing `collector_args` block rather than creating a second block. Summary-statistic switches remain at their configured values. The documented options are in [config/default.yml](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/config/default.yml); use [Multiple Runs](../../user-guide/multiple-runs.md) to run a configuration, including a single repetition.
 
 Before a large experiment, run a small population and check that:
 

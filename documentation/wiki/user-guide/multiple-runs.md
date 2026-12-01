@@ -1,6 +1,6 @@
 # Multiple Runs
 
-For uncertainty experiments, check [Uncertainty Analysis](uncertainty-analysis.md) before interpreting variation across seeds. The verified development version enables coefficient resampling as well as simulation randomness; changing seeds does not isolate Monte Carlo variation.
+For uncertainty experiments, check [Uncertainty Analysis](uncertainty-analysis.md) before interpreting variation across seeds. The multi-run launcher enables coefficient resampling by default; use `--bootstrap false` for fixed-coefficient runs. With resampling enabled, changing seeds does not isolate Monte Carlo variation.
 
 Avoid setting the same field at both the top level and under `model_args`: the latter is applied when constructing the model and can override the wrapper's value.
 
@@ -40,9 +40,10 @@ The main configuration file is `config/default.yml`. The most useful top-level s
 The same file also exposes:
 
 - `model_args`: settings passed into `SimPathsModel`
+- `wealth_args`: settings passed into the model's `WealthModule`
 - `innovation_args`: rules for varying parameters across runs
 - `collector_args`: output and persistence settings
-- `parameter_args`: input-directory and donor-data settings
+- `parameter_args`: input-directory settings and fields on `Parameters`, including `bootstrapAll`
 
 ## 4. Useful command-line options
 
@@ -54,6 +55,7 @@ The most important command-line flags are:
 - `-s <year>` and `-e <year>`: override the run horizon
 - `-p <int>`: override population size
 - `-g true|false`: run with or without the GUI
+- `--bootstrap true|false`: enable or disable coefficient resampling; overrides `parameter_args.bootstrapAll`
 - `-DBSetup`: rebuild the input database and exit without running simulations
 - `-f`: write console output and log output to `output/logs/`
 - `--persist=root|run|none`: control where processed population data are reused
@@ -78,7 +80,7 @@ The main options are:
 - `intertemporalElasticityInnov`: apply interest-rate innovations across runs
 - `labourSupplyElasticityInnov`: apply disposable-income innovations across runs
 
-These are intended for uncertainty and sensitivity work. If you only want repeated stochastic runs, leaving `randomSeedInnov: true` is normally enough.
+These are intended for uncertainty and sensitivity work. For repeated stochastic runs with fixed coefficients, use `randomSeedInnov: true` and `--bootstrap false`, and hold other inputs and innovation settings fixed.
 
 ## 7. Output collection
 
@@ -88,7 +90,8 @@ The main switches are:
 
 - `exportToCSV`: write CSV outputs
 - `exportToDatabase`: write outputs to the H2 database
-- `persistStatistics`, `persistStatistics2`, `persistStatistics3`: write the main summary outputs
+- `persistWealthIncomeStatistics`, `persistDemographicStatistics`, `persistAlignmentStatistics`, `persistLabourStatistics`, `persistHealthStatistics`, `persistWellbeingByGender`: write the corresponding summary outputs
+- `persistWealthValidationStatistics`, `persistHealthSpendingStatistics`: enable additional specialised outputs
 - `persistPersons`, `persistBenefitUnits`, `persistHouseholds`: write record-level panels
 
 Record-level outputs can become very large, so they should only be enabled when needed.
