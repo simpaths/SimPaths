@@ -308,7 +308,7 @@ html.sp-page-validation .md-typeset li > ul { margin-top: 0.45em; }
 .md-typeset .research-publication__source { margin: .35rem 0 0; color: var(--md-default-fg-color); }
 .md-typeset .research-publication__source cite { font-style: normal; }
 .md-typeset .research-publication__format { white-space: nowrap; font-size: .7rem; font-weight: 400; }
-.md-typeset .research-primary__paper h3 { font-size: 1.06rem; line-height: 1.45; font-weight: 500; }
+.md-typeset .research-primary__paper h3 { font-size: 1rem; line-height: 1.45; font-weight: 500; }
 /* Keep the paper region clickable; citation controls have their own hit area. */
 .md-typeset .research-primary__paper { position: relative; padding-bottom: 0; }
 .md-typeset .research-primary h3 a::before {

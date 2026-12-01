@@ -51,7 +51,7 @@ extra_css:
   - assets/css/03-content.css?v=20261130-inline-type
   - assets/css/04-landing-components.css?v=20261130-resources-blue
   - assets/css/05-site-chrome.css?v=20261130-link-finish
-  - assets/css/06-page-sections.css?v=20261130-link-finish
+  - assets/css/06-page-sections.css?v=2aa465db79ec
   - assets/css/07-roadmap.css?v=20261130-reading-spacing
   - assets/css/08-home.css?v=ab00e8029530
   - assets/css/09-model-explorer.css?v=20261130-reading-spacing
