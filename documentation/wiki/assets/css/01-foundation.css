@@ -48,7 +48,9 @@
   --sp-label-weight: 550;
   --sp-meta-size: 0.62rem;
   --sp-nav-size: 0.675rem;
-  --sp-header-height: 2.9rem;
+  --sp-header-content-height: 2.9rem;
+  --sp-header-bottom-space: 0.3rem;
+  --sp-header-height: calc(var(--sp-header-content-height) + var(--sp-header-bottom-space));
   --sp-header-nav-offset: 0rem;
   --sp-header-search-offset: 0rem;
   --sp-toc-size: 0.67rem;
@@ -56,7 +58,7 @@
 
 @media (min-width: 64em) {
   :root {
-    --sp-header-height: 3.3rem;
+    --sp-header-content-height: 3.3rem;
     --sp-header-nav-offset: 0.47rem;
     --sp-header-search-offset: 0.27rem;
   }

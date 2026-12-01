@@ -8,11 +8,12 @@
   border: 0;
   backdrop-filter: none; -webkit-backdrop-filter: none;
   min-height: var(--sp-header-height);
+  padding-bottom: var(--sp-header-bottom-space);
   margin-bottom: 0;
 }
 
 .md-header__inner {
-  min-height: var(--sp-header-height); gap: 0.8rem;
+  min-height: var(--sp-header-content-height); gap: 0.8rem;
 }
 
 /* Keep the desktop brand centred over the left rail with a compact link area. */
@@ -50,7 +51,7 @@
   letter-spacing: 0;
   display: flex; flex: 0 0 auto; min-width: 8rem; margin: 0; text-decoration: none;
   align-items: center;
-  height: var(--sp-header-height);
+  height: var(--sp-header-content-height);
   line-height: 1;
   color: var(--sp-midnight) !important;
 }

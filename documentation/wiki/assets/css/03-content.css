@@ -196,19 +196,19 @@
 ═══════════════════════════════════════════════ */
 
 :root {
-  --sp-code-bg: #EEF1EF;
-  --sp-code-border: #D0D8D2;
+  --sp-code-bg: #F1F3F6;
+  --sp-code-border: #D7DEE7;
   --sp-code-text: #242a31;
-  --sp-code-muted: #606B65;
-  --sp-code-keyword: #9d3169;
-  --sp-code-function: #79552c;
-  --sp-code-type: #70428c;
-  --sp-code-string: #2b704b;
-  --sp-code-number: #AD4636;
+  --sp-code-muted: #626E7F;
+  --sp-code-keyword: #9A356F;
+  --sp-code-function: #0F5499;
+  --sp-code-type: #6941A5;
+  --sp-code-string: #176652;
+  --sp-code-number: #AA4833;
   --sp-code-operator: #495661;
-  --sp-code-annotation: #b23c7a;
+  --sp-code-annotation: #97521F;
   --sp-code-error: #b42332;
-  --sp-code-gutter-bg: rgba(52,49,52,0.035);
+  --sp-code-gutter-bg: rgba(36,42,49,0.035);
 }
 
 [data-md-color-scheme="slate"] {
