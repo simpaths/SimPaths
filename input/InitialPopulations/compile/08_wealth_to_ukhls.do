@@ -7,7 +7,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *                       WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Justin van de Ven, Daria Popova
-* LAST UPDATE:          14/10/2026 (JV)
+* LAST UPDATE:          02/12/2026 (JV)
 * NOTE:					Called from 00_master.do - see master file for further details
 *
 *********************************************************************/
@@ -205,13 +205,26 @@ save "ukhls_wealthtemp2.dta", replace
 * identify reference population and append WAS data
 use "ukhls_wealthtemp1.dta", clear
 keep if (treat == 1)
+keep if (year>=$yearWealth-1 & year<=$yearWealth+1)
 
 // keep if _n <= 500
 
 append using "was_wealthdata.dta"
 drop if (bu_rp==0)
 *keep if (year==$yearWealth)
-keep if (year>=$yearWealth-1 & year<=$yearWealth+1)
+if ($yearWealth < $wealthStartYear) {
+	
+	keep if (year<=$wealthStartYear)
+}
+else if ($yearWealth > $wealthEndYear) {
+	
+	keep if (year>=$wealthEndYear)
+}
+else {
+	
+	keep if (year>=$yearWealth-1 & year<=$yearWealth+1)
+}
+
 
 capture confirm variable unsec_debt_total
 if _rc {
@@ -330,10 +343,10 @@ forval kk = 1/`nn' {
 
 	qui {
 	// consider data points in "from" dataset
-	
+
 		gen chk = 1-treat
 		local rnk = 1
-		foreach vv in tt grad gradsp gor3 dhe3 idnk04 nk2 dvage07 pct emp empsp pensioners {
+		foreach vv in tt dhh_owned grad gradsp gor3 dhe3 idnk04 nk2 dvage07 pct emp empsp pensioners {
 		// limit data point in from dataset to those with the same discrete characteristics
 			replace chk = 0 if (`vv'!=`vv'[`kk'])  
 		}
@@ -346,7 +359,7 @@ forval kk = 1/`nn' {
 			drop chk
 			gen chk = 1-treat
 			local rnk = 2
-			foreach vv in tt grad gor3 nk3 dvage07 pct2 pensioners {
+			foreach vv in tt dhh_owned grad gor3 nk3 dvage07 pct2 pensioners {
 				replace chk = 0 if (`vv'!=`vv'[`kk'])
 			}
 			sum chk, mean
@@ -358,14 +371,27 @@ forval kk = 1/`nn' {
 				drop chk
 				gen chk = 1-treat
 				local rnk = 3
-				foreach vv in tt gor4 dvage07 pct2 {
+				foreach vv in tt dhh_owned dvage07 pct2 {
 					replace chk = 0 if (`vv'!=`vv'[`kk'])
 				}
 				sum chk, mean
 			}
 			if (r(mean)==0) {
-				disp "failed to find match"
-				local rnk = 4
+			// no match obtained to rnk 3 coarse matching criteria - consider rnk 3 criteria
+				
+				qui {
+					drop chk
+					gen chk = 1-treat
+					local rnk = 4
+					foreach vv in tt dvage07 pct2 {
+						replace chk = 0 if (`vv'!=`vv'[`kk'])
+					}
+					sum chk, mean
+				}
+				if (r(mean)==0) {
+					disp "failed to find match"
+					local rnk = 5
+				}
 			}
 		}
 	}
@@ -498,7 +524,7 @@ dlltsdgrad dlltsdngrad empage single_woman single_man couple single ee ee2 was b
 p_healths dlltsdsp healths wealth bu_rp tt dhe3 dhe4 dvage07 nk2 nk3 gor3 gor4 pct2 ///
 wealthi tot_peni housingi mortgagei unsec_low unsec_high unsec_lowi unsec_highi
 recode rnk smp mtc (missing = -9)
-label var rnk "matching level: 1 = most fine, 2, 3 = most coarse, 4=no match"
+label var rnk "matching level: 1 = most fine, 2, 3, 4 = most coarse, 5 = no match"
 label var smp "matching sample - number of matched candidates to choose from"
 label var mtc "benefit unit id (bu) of matched observation"
 save "population_initial_fs_UK_$yearWealth", replace
