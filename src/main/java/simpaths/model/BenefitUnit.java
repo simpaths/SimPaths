@@ -4158,7 +4158,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case ReferenceAdultStudent -> {
                 // Use the same reference adult as the consumption age regressors.
-                return Les_c4.Student.equals(getRefPerson().getLabC4()) ? 1.0 : 0.0;
+                return Les_c5.Student.equals(getRefPerson().getLabC5()) ? 1.0 : 0.0;
             }
             case MaleEduM_10 -> {
                 return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getMale().getEduHighestC4().equals(Education.Medium)) ? 1. : 0.;
@@ -4469,7 +4469,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return getWealthPrivateIncomeQuintile() == requestedQuintile ? 1.0 : 0.0;
             }
             case ReferencePersonEmployed -> {
-                return Les_c4.EmployedOrSelfEmployed.equals(getRefPerson().getLabC4()) ? 1.0 : 0.0;
+                return Les_c5.EmployedOrSelfEmployed.equals(getRefPerson().getLabC5()) ? 1.0 : 0.0;
             }
             case ReferencePersonGraduate -> {
                 return Education.High.equals(getRefPerson().getEduHighestC4()) ? 1.0 : 0.0;
@@ -4603,9 +4603,9 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
         int earner = 0;
         if (male!=null)
-            earner += (Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4())) ? 1 : 0;
+            earner += (Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5())) ? 1 : 0;
         if (female!=null)
-            earner += (Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4())) ? 1 : 0;
+            earner += (Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5())) ? 1 : 0;
         return earner;
     }
 
@@ -5498,7 +5498,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             xDiscConsumptionAnnual = Math.exp(score + gauss * rmse) * 12.0;
         } else {
 
-            if (getRefPerson().getLabC4().equals(Les_c4.Retired)) {
+            if (Les_c5.Retired.equals(getRefPerson().getLabC5())) {
                 xDiscConsumptionAnnual = getEquivalisedDisposableIncomeYearly();
             } else {
                 xDiscConsumptionAnnual = Math.max(0., (1.0 - model.getSavingRate()) * getEquivalisedDisposableIncomeYearly());

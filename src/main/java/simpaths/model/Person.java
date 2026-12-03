@@ -1125,9 +1125,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             privatePension = new PrivatePension();
 
         if (demAge >= Parameters.AGE_TO_BECOME_RESPONSIBLE) {
-            if (!Les_c4.Retired.equals(labC4)) {
+            if (!Les_c5.Retired.equals(labC5)) {
                 double pensionReturn = Parameters.getTimeSeriesRate(model.getYear(), TimeVaryingRate.RealPensionReturn);
-                privatePension.projectWealth(privatePensionL1, getGrossEarningsYearly(), pensionReturn, labC4);
+                privatePension.projectWealth(privatePensionL1, getGrossEarningsYearly(), pensionReturn, labC5);
             }
         }
 
@@ -2244,13 +2244,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             if (demAge >= Parameters.MIN_AGE_TO_RETIRE) {
 
                 // --- BRANCH 1: CONTINUING PENSIONERS ---
-                if (Les_c4.Retired.equals(labC4L1) || privatePensionL1.isWealthPensAccessFlag()) {
+                if (Les_c5.Retired.equals(labC5L1) || privatePensionL1.isWealthPensAccessFlag()) {
 
                     updateContinuingRetiree();
                 }
 
                 // --- BRANCH 2: NEW PENSIONERS ---
-                else if (Les_c4.Retired.equals(labC4)) {
+                else if (Les_c5.Retired.equals(labC5)) {
 
                     updateNewRetiree();
                 }
