@@ -450,6 +450,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // creates initial population (Person and BenefitUnit objects) based on data in input database.
         // Note that the population may be cropped to simulate a smaller population depending on user choices in the GUI.
+        ignoreTargetsAtPopulationLoad = !alignPopulation;
         createInitialPopulationDataStructures();
         newbornHealthDonors = new NewbornHealthDonors(persons);
         elapsedTime1 = System.currentTimeMillis();
