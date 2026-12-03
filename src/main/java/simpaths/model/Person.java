@@ -1125,9 +1125,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             privatePension = new PrivatePension();
 
         if (demAge >= Parameters.AGE_TO_BECOME_RESPONSIBLE) {
-            if (!Les_c4.Retired.equals(labC4)) {
+            if (!Les_c5.Retired.equals(labC5)) {
                 double pensionReturn = Parameters.getTimeSeriesRate(model.getYear(), TimeVaryingRate.RealPensionReturn);
-                privatePension.projectWealth(privatePensionL1, getGrossEarningsYearly(), pensionReturn, labC4);
+                privatePension.projectWealth(privatePensionL1, getGrossEarningsYearly(), pensionReturn, labC5);
             }
         }
 
@@ -2015,10 +2015,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 }
             }
         }
-        if (inSchool)
+        if (inSchool) {
             setLabC4(Les_c4.Student);
-        else if (demAge < AGE_TO_BECOME_RESPONSIBLE)
+            setLabC5(Les_c5.Student);
+        } else if (demAge < AGE_TO_BECOME_RESPONSIBLE) {
             setLabC4(Les_c4.NotEmployed);
+            setLabC5(Les_c5.Inactive);
+        }
         return inSchool;
     }
 
@@ -2073,6 +2076,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             setEduReturnFlag(Indicator.False);
             setEduLeftEduFlag(true); //This is not reset and indicates if individual has ever left school - used with health process
             setLabC4(Les_c4.NotEmployed); //Set activity status to NotEmployed when leaving school to remove Student status
+            setLabC5(Les_c5.Inactive);
 
             this.eduLeaveSchoolFlag = false; // Reset the flag once the leaving process is complete
         }
@@ -2244,13 +2248,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             if (demAge >= Parameters.MIN_AGE_TO_RETIRE) {
 
                 // --- BRANCH 1: CONTINUING PENSIONERS ---
-                if (Les_c4.Retired.equals(labC4L1) || privatePensionL1.isWealthPensAccessFlag()) {
+                if (Les_c5.Retired.equals(labC5L1) || privatePensionL1.isWealthPensAccessFlag()) {
 
                     updateContinuingRetiree();
                 }
 
                 // --- BRANCH 2: NEW PENSIONERS ---
-                else if (Les_c4.Retired.equals(labC4)) {
+                else if (Les_c5.Retired.equals(labC5)) {
 
                     updateNewRetiree();
                 }
