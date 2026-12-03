@@ -2490,8 +2490,42 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     private void updateOutputVariables() {
+        // labC5 is a current-period status and is cleared by @NullInitialised at
+        // the start of each year.  Adults normally get it back from the labour
+        // market update, but dependent children (and any other person who does
+        // not enter that update) still need a status before they are exported.
+        ensureLabC5Populated();
         idPartner = getPartnerID();
         demPartnerStatus = getDemPartnerStatus();
+    }
+
+    /**
+     * Keeps the five-category labour status defined whenever the four-category
+     * status is available.  The labour-market process can subsequently refine
+     * NotEmployed using the current ILO unemployment flag, but this fallback is
+     * also needed for people outside the labour-market process, such as
+     * dependent children.
+     */
+    private void ensureLabC5Populated() {
+        if (labC4 == null) {
+            // A person can briefly have no current C4 status between the
+            // annotation reset and the process that assigns it.  Preserve the
+            // lagged C5 value if one exists; the final fallback still keeps
+            // exported rows non-null for an otherwise unclassified person.
+            if (labC5 == null)
+                labC5 = labC5L1 != null ? labC5L1
+                        : (Indicator.True.equals(labUnempFlagILO) ? Les_c5.Unemployed : Les_c5.Inactive);
+            return;
+        }
+
+        labC5 = switch (labC4) {
+            case EmployedOrSelfEmployed -> Les_c5.EmployedOrSelfEmployed;
+            case Student -> Les_c5.Student;
+            case Retired -> Les_c5.Retired;
+            case NotEmployed -> Indicator.True.equals(labUnempFlagILO)
+                    ? Les_c5.Unemployed
+                    : Les_c5.Inactive;
+        };
     }
 
     // used when children leave home
@@ -5066,6 +5100,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setLabC4(Les_c4 labC4) {
         this.labC4 = labC4;
+        if (labC4 != null)
+            ensureLabC5Populated();
     }
 
     public Les_c5 getLabC5() {

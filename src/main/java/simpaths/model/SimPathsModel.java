@@ -3471,7 +3471,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     private double getFrozenPartnershipAdjustment() {
         if (lastPartnershipAdjustment == null) {
-            lastPartnershipAdjustment = Parameters.getAlignmentValue(PARTNERSHIP_ALIGNMENT_END_YEAR, AlignmentVariable.PartnershipAlignment);
+            // Alignment maps are created from the selected start year.  A run
+            // beginning after the alignment window therefore has no 2023 key;
+            // in that case there is no previously estimated adjustment to
+            // carry forward and the neutral adjustment is the correct value.
+            lastPartnershipAdjustment = Parameters.partnershipAlignAdjustment
+                    .getOrDefault(PARTNERSHIP_ALIGNMENT_END_YEAR, 0.0);
         }
         return lastPartnershipAdjustment;
     }

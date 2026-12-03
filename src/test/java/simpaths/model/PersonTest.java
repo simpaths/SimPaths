@@ -632,6 +632,7 @@ public class PersonTest {
 
                 assertTrue(testPerson.inSchool());
                 assertEquals(Les_c4.Student, testPerson.getLabC4());
+                assertEquals(Les_c5.Student, testPerson.getLabC5());
                 assertEquals(Indicator.False, testPerson.getEduSpellFlag());
                 assertEquals(Indicator.True, testPerson.getEduReturnFlag());
             }
