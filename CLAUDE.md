@@ -122,7 +122,7 @@ Tax donor matching therefore requires a two-step price bridge:
 1. Inflate SimPaths income to policy-year prices before matching.
 2. Deflate the imputed financial values from the matched donor record back to 2015 prices.
 
-The default uprating series is `TimeSeriesVariable.Inflation`, sourced from the `inflation` worksheet in `input/economic_time_series.xlsx`. An alternative option (added 2026-04) allows wage growth to be used instead of price growth for the initial matching step, controlled via a config flag.
+The default uprating series is `TimeSeriesVariable.Inflation`, sourced from the `inflation` worksheet in `input/model_parameters/economic_time_series.xlsx`. An alternative option (added 2026-04) allows wage growth to be used instead of price growth for the initial matching step, controlled via a config flag.
 ### Lagged benefit-unit income quintile
 
 `Person.yHhQuintilesMonthC5L1` is stored on the person, captured in `Person.Update` (before demographic events change benefit-unit membership). It therefore describes the unit the person belonged to in the previous period, not their current unit. When a person has no history (newborns, immigrants), the getter falls back to the current unit's lag, then to Q3 (the default for new units), rather than silently using the Q1 reference category.

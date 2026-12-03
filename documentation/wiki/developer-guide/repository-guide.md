@@ -62,7 +62,10 @@ SimPaths/
 │   ├── projections_*.xlsx          # Mortality/fertility projections
 │   ├── DatabaseCountryYear.xlsx    # Database metadata
 │   ├── UKMODpolicySchedule.xlsx  # Policy schedule
-│   ├── social_care_parameters.xlsx # Social care parameters
+│   ├── model_parameters/            # Core model parameter workbooks
+│   │   ├── economic_time_series.xlsx # Economic time series
+│   │   ├── social_care_parameters.xlsx # Social care parameters
+│   │   └── ukhls_lhw_distribution.xlsx # UKHLS observed-hours distribution
 │   ├── validation_statistics.xlsx  # Validation targets
 │   └── input.mv.db                 # Initial-population and donor database
 │
@@ -196,13 +199,14 @@ SimPaths/
 |--------------|---------|
 | `align_*.xlsx` and `alignment_targets_*.xlsx` | Population, education, employment and partnership targets |
 | `alignment_adjustment_series.xlsx` | Time-varying alignment adjustments |
-| `economic_time_series.xlsx` | Price and wage indices, returns, debt costs and care wages |
+| `model_parameters/economic_time_series.xlsx` | Price and wage indices, returns, debt costs and care wages |
 | `reg_*.xlsx` | Regression parameters for behavioral processes |
 | `scenario_*.xlsx` | Policy scenarios and projections |
 | `projections_*.xlsx` | Demographic projections (mortality, fertility) |
 | `DatabaseCountryYear.xlsx` | Tracks current database country/year |
 | `UKMODpolicySchedule.xlsx` | Tax-benefit policy schedule |
-| `social_care_parameters.xlsx` | Detailed social care parameters |
+| `model_parameters/social_care_parameters.xlsx` | Detailed social care parameters |
+| `model_parameters/ukhls_lhw_distribution.xlsx` | UKHLS observed-hours distribution |
 
 **Subdirectories**:
 

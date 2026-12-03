@@ -370,6 +370,7 @@ public class Parameters {
     public static String PROJECTIONS_DIRECTORY = INPUT_DIRECTORY + "projections" + File.separator;
     public static String REGRESSION_DIRECTORY = INPUT_DIRECTORY + "regression_files" + File.separator;
     public static String SCENARIO_DIRECTORY = INPUT_DIRECTORY + "scenario" + File.separator;
+    public static String MODEL_PARAMETERS_DIRECTORY = INPUT_DIRECTORY + "model_parameters" + File.separator;
     public static String UKMOD_TRAINING_DIRECTORY = UKMOD_OUTPUT_DIRECTORY + "training" + File.separator;
     public static String UKMODpolicyScheduleFilename = "UKMODpolicySchedule";
     public static String DatabaseCountryYearFilename = "DatabaseCountryYear";
@@ -1008,7 +1009,7 @@ public class Parameters {
         setEnableIntertemporalOptimisations(enableIntertemporalOptimisations);
         String countryString = country.toString();
         loadTimeSeriesFactorMaps(country);
-        ukhlsHoursDistribution = USE_UKHLS_LHW_DISTRIBUTION ? UkhlsHoursDistribution.load(getInputDirectory() + UkhlsHoursDistribution.FILE_NAME) : null;
+        ukhlsHoursDistribution = USE_UKHLS_LHW_DISTRIBUTION ? UkhlsHoursDistribution.load(MODEL_PARAMETERS_DIRECTORY + UkhlsHoursDistribution.FILE_NAME) : null;
         instantiateAlignmentMaps();
 
         SAVINGS_RATE = 0.056;
@@ -2786,23 +2787,23 @@ public class Parameters {
     public static void loadTimeSeriesFactorMaps(Country country) {
 
         // load demYear varying rates
-        priceMapRealSavingReturns = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "saving_returns", 1, 1);
-        priceMapRealPensionReturns = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "pension_returns", 1, 1);
-        priceMapRealHousingReturns = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "housing_returns", 1, 1);
-        priceMapRealMortgageRates = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "mortgage_rates", 1, 1);
-        priceMapRealDebtCostLow = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "debt_cost_low", 1, 1);
-        priceMapRealDebtCostHigh = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "debt_cost_hi", 1, 1);
-        priceMapRealSavingReturns = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "saving_returns", 1, 1);
-        priceMapRealDebtCostLow = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "debt_cost_low", 1, 1);
-        priceMapRealDebtCostHigh = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "debt_cost_hi", 1, 1);
+        priceMapRealSavingReturns = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "saving_returns", 1, 1);
+        priceMapRealPensionReturns = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "pension_returns", 1, 1);
+        priceMapRealHousingReturns = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "housing_returns", 1, 1);
+        priceMapRealMortgageRates = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "mortgage_rates", 1, 1);
+        priceMapRealDebtCostLow = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "debt_cost_low", 1, 1);
+        priceMapRealDebtCostHigh = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "debt_cost_hi", 1, 1);
+        priceMapRealSavingReturns = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "saving_returns", 1, 1);
+        priceMapRealDebtCostLow = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "debt_cost_low", 1, 1);
+        priceMapRealDebtCostHigh = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "debt_cost_hi", 1, 1);
 
         // load demYear varying wage rates
-        wageRateFormalSocialCare = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "carer_hourly_wage", 1, 1);
+        wageRateFormalSocialCare = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "carer_hourly_wage", 1, 1);
 
         // load demYear varying indices
-        upratingIndexMapRealGDP = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "gdp", 1, 1);
-        upratingIndexMapInflation = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "inflation", 1, 1);
-        upratingIndexMapRealWageGrowth = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "wage_growth", 1, 1);
+        upratingIndexMapRealGDP = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "gdp", 1, 1);
+        upratingIndexMapInflation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "inflation", 1, 1);
+        upratingIndexMapRealWageGrowth = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "wage_growth", 1, 1);
         socialCareProvisionTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "care_adjustment", 1, 1);
         partnershipTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "cohabitation_adjustment", 1, 1);
         studentsTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "students_adjustment", 1, 1);
@@ -2822,15 +2823,15 @@ public class Parameters {
         rebaseIndexMap(TimeSeriesVariable.Inflation);
         rebaseIndexMap(TimeSeriesVariable.WageGrowth);
 
-        //studentShare = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "social_care_parameters.xlsx", "students", 1,1);
+        //studentShare = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "students", 1,1);
         studentShare = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_inSchool.xlsx", "students", 1,1);
 
         // load year-specific social care policy parameters
-        socialCarePolicy = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "social_care_parameters.xlsx", "social care", 1, 8);
+        socialCarePolicy = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "social care", 1, 8);
         partneredShare = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_partnered_share.xlsx", "partnered_share", 1, 1);
-        //employedShareSingleMales = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "social_care_parameters.xlsx", "employment_smales", 1, 1);
-        //employedShareSingleFemales = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "social_care_parameters.xlsx", "employment_sfemales", 1, 1);
-        //employedShareCouples = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "social_care_parameters.xlsx", "employment_couples", 1, 1);
+        //employedShareSingleMales = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "employment_smales", 1, 1);
+        //employedShareSingleFemales = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "employment_sfemales", 1, 1);
+        //employedShareCouples = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "employment_couples", 1, 1);
 
         employedShareSingleMales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_employment.xlsx", "Single_male", 1,1);
         employedShareACMales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_employment.xlsx", "SingleAC_Males", 1,1);
@@ -2864,15 +2865,15 @@ public class Parameters {
         TimeSeriesVariable index = getTimeSeriesVariable(UpratingCase.TaxDonor);
         switch (index) {
             case GDP -> {
-                upratingIndexMapRealGDP = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "gdp", 1, 1);
+                upratingIndexMapRealGDP = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "gdp", 1, 1);
                 rebaseIndexMap(TimeSeriesVariable.GDP);
             }
             case WageGrowth -> {
-                upratingIndexMapRealWageGrowth = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "wage_growth", 1, 1);
+                upratingIndexMapRealWageGrowth = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "wage_growth", 1, 1);
                 rebaseIndexMap(TimeSeriesVariable.WageGrowth);
             }
             case Inflation -> {
-                upratingIndexMapInflation = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "economic_time_series.xlsx", "inflation", 1, 1);
+                upratingIndexMapInflation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "inflation", 1, 1);
                 rebaseIndexMap(TimeSeriesVariable.Inflation);
             }
         }
@@ -3685,6 +3686,7 @@ public class Parameters {
         PROJECTIONS_DIRECTORY = INPUT_DIRECTORY + "projections" + File.separator;
         REGRESSION_DIRECTORY = INPUT_DIRECTORY + "regression_files" + File.separator;
         SCENARIO_DIRECTORY = INPUT_DIRECTORY + "scenario" + File.separator;
+        MODEL_PARAMETERS_DIRECTORY = INPUT_DIRECTORY + "model_parameters" + File.separator;
         UKMOD_TRAINING_DIRECTORY = UKMOD_OUTPUT_DIRECTORY + "training" + File.separator;
     }
 

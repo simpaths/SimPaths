@@ -48,7 +48,10 @@ SimPaths/
 │   │   ├── align_*.xlsx                # Population and education alignment files
 │   │   └── alignment_*.xlsx            # Employment, school, partnership and adjustment targets
 │   ├── DatabaseCountryYear.xlsx        # Year-specific macro parameters
-│   ├── economic_time_series.xlsx       # Economic time series
+│   ├── model_parameters/               # Core model parameter workbooks
+│   │   ├── economic_time_series.xlsx   # Economic time series
+│   │   ├── social_care_parameters.xlsx # Social care parameters
+│   │   └── ukhls_lhw_distribution.xlsx # UKHLS observed-hours distribution
 │   ├── UKMOD/                        # UKMOD inputs and outputs
 │   │   ├── UKMODoutput/              # Tax-benefit model outputs
 │   │   │   └── training/               # Training UKMOD outputs
@@ -67,7 +70,6 @@ SimPaths/
 │   │   └── reg_*.xlsx
 │   ├── scenario/                       # Scenario configuration files
 │   │   └── scenario_*.xlsx
-│   ├── social_care_parameters.xlsx     # Social care parameters
 │   ├── system_bu_names.xlsx            # Benefit-unit variable names
 │   └── validation_statistics.xlsx      # Validation targets
 │
@@ -205,7 +207,9 @@ SimPaths/
 | `projections/projections_*.xlsx` | Demographic projections (mortality, fertility) |
 | `DatabaseCountryYear.xlsx` | Tracks current database country/year |
 | `UKMODpolicySchedule*.xlsx` | Tax-benefit policy schedules |
-| `social_care_parameters.xlsx` | Detailed social care parameters |
+| `model_parameters/economic_time_series.xlsx` | Economic time series and returns |
+| `model_parameters/social_care_parameters.xlsx` | Detailed social care parameters |
+| `model_parameters/ukhls_lhw_distribution.xlsx` | UKHLS observed-hours distribution |
 
 **Subdirectories**:
 - `InitialPopulations/`: Starting population databases
@@ -479,7 +483,7 @@ ResamplingAlignment.align(
 
 **Regression coefficients**: Edit Excel files in `input/regression_files/reg_*.xlsx`
 
-**Social care parameters**: Edit `input/social_care_parameters.xlsx`
+**Social care parameters**: Edit `input/model_parameters/social_care_parameters.xlsx`
 
 **Alignment targets**: Edit files in `input/alignment_files/`
 
