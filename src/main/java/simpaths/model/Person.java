@@ -2015,10 +2015,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 }
             }
         }
-        if (inSchool)
+        if (inSchool) {
             setLabC4(Les_c4.Student);
-        else if (demAge < AGE_TO_BECOME_RESPONSIBLE)
+            setLabC5(Les_c5.Student);
+        } else if (demAge < AGE_TO_BECOME_RESPONSIBLE) {
             setLabC4(Les_c4.NotEmployed);
+            setLabC5(Les_c5.Inactive);
+        }
         return inSchool;
     }
 
@@ -2073,6 +2076,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             setEduReturnFlag(Indicator.False);
             setEduLeftEduFlag(true); //This is not reset and indicates if individual has ever left school - used with health process
             setLabC4(Les_c4.NotEmployed); //Set activity status to NotEmployed when leaving school to remove Student status
+            setLabC5(Les_c5.Inactive);
 
             this.eduLeaveSchoolFlag = false; // Reset the flag once the leaving process is complete
         }

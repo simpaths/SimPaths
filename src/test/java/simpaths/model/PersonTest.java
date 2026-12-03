@@ -637,6 +637,21 @@ public class PersonTest {
             }
 
             @Test
+            void returningToEducationUpdatesTheStatusSeenByThePensionProcess() {
+                testPerson.setDemAge(72);
+                testPerson.setLabC4L1(Les_c4.NotEmployed);
+                testPerson.setLabC4(Les_c4.Retired);
+                testPerson.setLabC5(Les_c5.Retired);
+                parametersMock.when(Parameters::getRegEducationE1b).thenReturn(mockBinomialRegression);
+                Mockito.when(mockBinomialRegression.getProbability(Mockito.anyDouble())).thenReturn(0.8);
+                Mockito.when(mockInnovations.getDoubleDraw(24)).thenReturn(0.1);
+
+                assertTrue(testPerson.inSchool());
+                assertEquals(Les_c4.Student, testPerson.getLabC4());
+                assertEquals(Les_c5.Student, testPerson.getLabC5());
+            }
+
+            @Test
             @DisplayName("OUTCOME D: Lagged Not Student, Fails in E1b (Remains Unchanged)")
             void remainsUnchangedE1bFailure() {
                 testPerson.setDemAge(20);
@@ -731,6 +746,7 @@ public class PersonTest {
                 assertEquals(Indicator.False, testPerson.getEduReturnFlag());
                 assertTrue(testPerson.isLeftEducation());
                 assertEquals(Les_c4.NotEmployed, testPerson.getLabC4());
+                assertEquals(Les_c5.Inactive, testPerson.getLabC5());
                 assertEquals(Education.Medium, testPerson.getEduHighestC4());
                 assertEquals(Indicator.True, testPerson.getEduExitSampleFlag());
             }
