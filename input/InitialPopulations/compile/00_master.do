@@ -231,7 +231,7 @@ https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l522/mm23
 global inflation_minyear = 2008
 global inflation_maxyear = 2025
 matrix inflation = ( ///
-0.862 \ /// 2009
+0.862 \ /// 2008
 0.879 \ /// 2009
 0.901 \ /// 2010
 0.936 \ /// 2011
@@ -291,7 +291,7 @@ do "${dir_do}/05_create_benefit_units.do"
 do "${dir_do}/06_reweight_and_slice.do"
 * impute wealth data for selected years
 do "${dir_do}/07_was_wealth_data.do"
-forvalues year = $wealthStartYear / $wealthEndYear {
+forvalues year = $firstSimYear / $lastSimYear {
 	global yearWealth = `year'
 	do "${dir_do}/08_wealth_to_ukhls.do"
 }
