@@ -2201,7 +2201,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     private void updateActivity(Person person) {
 
-        if (person!=null && !Les_c4.Student.equals(person.getLabC4()) && !Les_c4.Retired.equals(person.getLabC4())) {
+        if (person!=null && !Les_c5.Student.equals(person.getLabC5()) && !Les_c5.Retired.equals(person.getLabC5())) {
             if (person.getLabourSupplyHoursWeekly() > 0) {
                 person.setLabC4(Les_c4.EmployedOrSelfEmployed);
             } else  {
@@ -3389,7 +3389,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCostMale_Lesspc3_Student -> { //Fixed cost interacted with dummy for partner being a student
                 if(getMale().getLabourSupplyHoursWeekly() > 0) {
-                    if(getFemale() != null && getFemale().getLabC4().equals(Les_c4.Student)) {
+                    if(getFemale() != null && Les_c5.Student.equals(getFemale().getLabC5())) {
                         return 1.; //Partner must be female - if a student, return 1
                     } else return 0.;
                 } else return 0.;
@@ -3418,7 +3418,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCostFemale_Lesspc3_Student -> {
                 if(getFemale().getLabourSupplyHoursWeekly() > 0) {
-                    if(getMale() != null && getMale().getLabC4().equals(Les_c4.Student)) {
+                    if(getMale() != null && Les_c5.Student.equals(getMale().getLabC5())) {
                         return 1.; //Partner must be male - if a student, return 1
                     } else return 0.;
                 } else return 0.;
@@ -4664,11 +4664,11 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
         if(female != null) {
             femaleQuantity = 1;
-            if (Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4())) {femaleEmployed = 1;};
+            if (Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5())) {femaleEmployed = 1;};
         }
         if( male != null) {
             maleQuantity = 1;
-            if (Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4())) {maleEmployed = 1;}
+            if (Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5())) {maleEmployed = 1;}
         }
 
         fracEmployed = (femaleEmployed + maleEmployed) /  (double) (femaleQuantity + maleQuantity);
@@ -4680,10 +4680,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person male = getMale();
         Person female = getFemale();
         if(female != null) {
-            isEmployed = Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4());
+            isEmployed = Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5());
         }
         if(!isEmployed  && male != null) {        //Can skip checking if atRiskOfWork is true already
-            isEmployed = Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4());
+            isEmployed = Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5());
         }
         return isEmployed;
     }
@@ -5192,15 +5192,15 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             //	if one retired and the other not: person not retired
             //	if both retired: male if at least as old as female and female otherwise
 
-            if (!Les_c4.Retired.equals(male.getLabC4()) && !Les_c4.Retired.equals(female.getLabC4())) {
+            if (!Les_c5.Retired.equals(male.getLabC5()) && !Les_c5.Retired.equals(female.getLabC5())) {
                 if (male.getLabWageFullTimeHrly() >= female.getLabWageFullTimeHrly()) {
                     ref = male;
                 } else {
                     ref = female;
                 }
-            } else if (!Les_c4.Retired.equals(male.getLabC4())) {
+            } else if (!Les_c5.Retired.equals(male.getLabC5())) {
                 ref = male;
-            } else if (!Les_c4.Retired.equals(female.getLabC4())) {
+            } else if (!Les_c5.Retired.equals(female.getLabC5())) {
                 ref = female;
             } else if (male.getDemAge() >= female.getDemAge()) {
                 ref = male;
@@ -5249,19 +5249,19 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 ref = male;
             } else if (Indicator.True.equals(female.getCareNeedFlag())) {
                 ref = female;
-            } else if (male.getLabC4()==Les_c4.Retired && female.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(male.getLabC5()) && Les_c5.Retired.equals(female.getLabC5())) {
                 if (male.getDemAge() >= female.getDemAge()) {
                     ref = male;
                 } else {
                     ref = female;
                 }
-            } else if (male.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(male.getLabC5())) {
                 ref = male;
-            } else if (female.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(female.getLabC5())) {
                 ref = female;
-            } else if (male.getLabC4()==Les_c4.Student && male.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && female.getLabC4()!=Les_c4.Student) {
+            } else if (Les_c5.Student.equals(male.getLabC5()) && male.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && !Les_c5.Student.equals(female.getLabC5())) {
                 ref = male;
-            } else if (female.getLabC4()==Les_c4.Student && female.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && male.getLabC4()!=Les_c4.Student) {
+            } else if (Les_c5.Student.equals(female.getLabC5()) && female.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && !Les_c5.Student.equals(male.getLabC5())) {
                 ref = female;
             } else {
                 if (male.getLabWageFullTimeHrly() >= female.getLabWageFullTimeHrly()) {

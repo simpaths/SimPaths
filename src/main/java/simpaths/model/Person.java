@@ -1262,7 +1262,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
      */
     public boolean updateRetirementStatus(double probitAdjustment) {
         boolean toRetire = false;
-        if (demAge >= MIN_AGE_TO_RETIRE && !Les_c4.Retired.equals(labC4L1)) {
+        if (demAge >= MIN_AGE_TO_RETIRE && !Les_c5.Retired.equals(getLaggedLabourStatusC5())) {
 
             if (Parameters.enableIntertemporalOptimisations && DecisionParams.flagRetirement) {
 
@@ -2399,7 +2399,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             return false;
         if (demAge > Parameters.MAX_AGE_FLEXIBLE_LABOUR_SUPPLY)
             return false;
-        if (Les_c4.Student.equals(labC4) && !Parameters.enableIntertemporalOptimisations)
+        if (Les_c5.Student.equals(labC5) && !Parameters.enableIntertemporalOptimisations)
             return false;
 //  Previously, we had a condition that if the person had a long-term health disability or care needs, they were not at risk of work. However, this was commented out to allow for scenarios where social care costs are suppressed. The logic was as follows:
 //        if (Indicator.True.equals(healthDsblLongtermFlag) && !Parameters.flagSuppressSocialCareCosts)
@@ -3419,7 +3419,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yPersAndPartnerGrossDiffMonthL1,
     }
 
-    private Les_c5 getLaggedLabourStatusC5() {
+    Les_c5 getLaggedLabourStatusC5() {
         if (labC5L1 != null)
             return labC5L1;
         if (Les_c4.EmployedOrSelfEmployed.equals(labC4L1))
