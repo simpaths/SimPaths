@@ -1945,6 +1945,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
         eduLeaveSchoolFlag = false;
         Boolean inSchool;
+        // C5 is the canonical lagged labour status.  The helper falls back to
+        // the lagged C4 status for legacy/incomplete records.
+        Les_c5 laggedLabourStatusC5 = getLaggedLabourStatusC5();
         if (demAge < MIN_AGE_TO_LEAVE_EDUCATION) {
 
             inSchool = true;
@@ -1955,7 +1958,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
             // Initial case (laggedStudent): In the previous period, was the individual a student?
             // Yes
-            if (Les_c4.Student.equals(labC4L1)) {
+            if (Les_c5.Student.equals(laggedLabourStatusC5)) {
 
                 // Is the age of the individual above the minimum age to leave education (age >= minQuittingAge)?
                 // Yes
@@ -1989,11 +1992,11 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 }
             }
 
-            // No (Not a Student in labC4L1)
+            // No (Not a Student in lagged labC5)
             else {
                 // In the previous period, was the individual a retired (laggedRetired)?
                 // Yes
-                if (Les_c4.Retired.equals(labC4L1)) {
+                if (Les_c5.Retired.equals(laggedLabourStatusC5)) {
                     inSchool = false;  // The individual can't be a student *OUTCOME C*
                     // Remain in current status which is retired
                 }
@@ -3416,7 +3419,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yPersAndPartnerGrossDiffMonthL1,
     }
 
-    private Les_c5 getLaggedLabourStatusC5ForRegression() {
+    private Les_c5 getLaggedLabourStatusC5() {
         if (labC5L1 != null)
             return labC5L1;
         if (Les_c4.EmployedOrSelfEmployed.equals(labC4L1))
@@ -3429,7 +3432,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     private static Les_c5 getLabourStatusC5ForRegression(Person person) {
-        return person == null ? null : person.getLaggedLabourStatusC5ForRegression();
+        return person == null ? null : person.getLaggedLabourStatusC5();
     }
 
     public double getDoubleValue(Enum<?> variableID) {
@@ -4780,11 +4783,11 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case demPensAgeFlag_Inactive, demPensAgeFlag_InactiveL1 -> {
                 return getDoubleValue(Variables.Reached_Retirement_Age) > 0.
-                        && Les_c5.Inactive.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                        && Les_c5.Inactive.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case demPensAgeFlag_Unemployed, demPensAgeFlag_UnemployedL1 -> {
                 return getDoubleValue(Variables.Reached_Retirement_Age) > 0.
-                        && Les_c5.Unemployed.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                        && Les_c5.Unemployed.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case demPensPartnerAgeFlag -> {
                 return getDoubleValue(Variables.Reached_Retirement_Age_Sp);
@@ -4963,31 +4966,31 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 return (Les_c4.Retired.equals(labC4L1) && Gender.Male.equals(demMaleFlag)) ? 1.0 : 0.0;
             }
             case labStatusC5EmployedL1 -> {
-                return Les_c5.EmployedOrSelfEmployed.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                return Les_c5.EmployedOrSelfEmployed.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case labStatusC5StudentL1 -> {
-                return Les_c5.Student.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                return Les_c5.Student.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case labStatusC5InactiveL1 -> {
-                return Les_c5.Inactive.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                return Les_c5.Inactive.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case labStatusC5UnemployedL1 -> {
-                return Les_c5.Unemployed.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                return Les_c5.Unemployed.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case labStatusC5RetiredL1 -> {
-                return Les_c5.Retired.equals(getLaggedLabourStatusC5ForRegression()) ? 1. : 0.;
+                return Les_c5.Retired.equals(getLaggedLabourStatusC5()) ? 1. : 0.;
             }
             case labStatusC5Student_MaleL1 -> {
-                return Les_c5.Student.equals(getLaggedLabourStatusC5ForRegression()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
+                return Les_c5.Student.equals(getLaggedLabourStatusC5()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
             }
             case labStatusC5Inactive_MaleL1 -> {
-                return Les_c5.Inactive.equals(getLaggedLabourStatusC5ForRegression()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
+                return Les_c5.Inactive.equals(getLaggedLabourStatusC5()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
             }
             case labStatusC5Unemployed_MaleL1 -> {
-                return Les_c5.Unemployed.equals(getLaggedLabourStatusC5ForRegression()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
+                return Les_c5.Unemployed.equals(getLaggedLabourStatusC5()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
             }
             case labStatusC5Retired_MaleL1 -> {
-                return Les_c5.Retired.equals(getLaggedLabourStatusC5ForRegression()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
+                return Les_c5.Retired.equals(getLaggedLabourStatusC5()) && Gender.Male.equals(demMaleFlag) ? 1. : 0.;
             }
             case labStatusPartnerC5InactiveL1, labStatusPartnerC5UnemployedL1 -> {
                 Les_c5 partnerStatus = getLabourStatusC5ForRegression(getPartner());
