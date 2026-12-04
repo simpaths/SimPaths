@@ -1,9 +1,13 @@
 package simpaths.model.person;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import simpaths.data.Parameters;
+import simpaths.model.Person;
 import simpaths.model.enums.Gender;
 import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Les_c5;
 import simpaths.model.utilities.AnnuityRates;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,13 +25,14 @@ class PrivatePensionTest {
         current.setWealthPensOpEeContRate(0.04);
         current.setWealthPensOpErContRate(0.06);
 
-        current.projectWealth(prior, 100_000, 0.05, Les_c4.EmployedOrSelfEmployed);
+        current.projectWealth(prior, 100_000, 0.05, Les_c5.EmployedOrSelfEmployed);
 
         assertEquals(59_900, current.getWealth(), 1e-6);
     }
 
-    @Test
-    void nonWorkerReceivesReturnsWithoutNewPensionContributions() {
+    @ParameterizedTest
+    @EnumSource(value = Les_c5.class, names = {"Inactive", "Unemployed", "Student"})
+    void nonWorkerReceivesReturnsWithoutNewPensionContributions(Les_c5 status) {
         PrivatePension prior = new PrivatePension();
         prior.setWealth(38_000);
         PrivatePension current = new PrivatePension();
@@ -35,12 +40,26 @@ class PrivatePensionTest {
         current.setWealthPensOpEeContRate(0.04);
         current.setWealthPensOpErContRate(0.06);
 
-        current.projectWealth(prior, 100_000, 0.05, Les_c4.NotEmployed);
+        current.projectWealth(prior, 100_000, 0.05, status);
 
         assertEquals(39_900, current.getWealth(), 1e-6);
         assertEquals(0, current.getWealthPensPpContRate(), 1e-6);
         assertEquals(0, current.getWealthPensOpEeContRate(), 1e-6);
         assertEquals(0, current.getWealthPensOpErContRate(), 1e-6);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Les_c5.class, mode = EnumSource.Mode.EXCLUDE, names = "EmployedOrSelfEmployed")
+    void pensionMembershipUsesFiveCategoryStatus(Les_c5 status) {
+        Person person = new Person(1L);
+        person.setLabC4(Les_c4.EmployedOrSelfEmployed);
+        person.setLabC5(status);
+        PrivatePension pension = new PrivatePension();
+
+        pension.membership(person, true, true, 0.5, 0.5);
+
+        assertFalse(pension.isWealthPensOpMemberFlag());
+        assertFalse(pension.isWealthPensPpMemberFlag());
     }
 
     @Test

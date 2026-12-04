@@ -3,7 +3,7 @@
 * SECTION:			Non-employment/non-benefit income
 * OBJECT: 			Final Regresion Models 
 * AUTHORS:			Patryk Bronka, Daria Popova, Justin van de Ven, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP)
 * COUNTRY: 			UK
 
 * NOTES: 			 Models for split income variable
@@ -34,7 +34,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "This file contains regression estimates used by processes I1 (capital income), I2 (private pension, retired last year), I3 (private pension income, not retired last year) "
 putexcel A2 = "Authors:"	
 putexcel B2 = "Patryk Bronka, Justin Van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 
-putexcel A3 = "Last edit: 15 April 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP)"
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -150,17 +150,18 @@ process_regression, domain("income") process("I1a") sheet("I1a_orig") ///
 	gofrow(3) goflabel("I1a - Receive capital income ") ///
 	ifcond("${i1a_if_condition}") probit	 
 	*/
-	
+/* Note: yEmpPersGrossMonth is zero for those currently in education */
+
 logit receives_ypncp ///
       eduSampleFlag demMaleFlag demAge demAgeSq /// 
       healthPhysicalPcsL1 healthMentalMcsL1 ///
-      yCapitalPersMonthL1 yEmpPersGrossMonthL1 ///
-	  yEmpPersGrossMonthL2 yCapitalPersMonthL2  ///
+      yCapitalPersMonthL1 yCapitalPersMonthL2 ///
+	  yEmpPersGrossMonthL1 yEmpPersGrossMonthL2   ///
 	  eduSampleFlag_Male ///
 	  eduSampleFlag_PcsL1 eduSampleFlag_McsL1 ///
-	  eduSampleFlag_yCapitalPersL1 eduSampleFlag_yEmpPersGrossL1 eduSampleFlag_yEmpPersGrossL2 eduSampleFlag_yCapitalPersL2   ///
-	  eduHighestC4Low eduHighestC4Medium  eduHighestC4High ///
-	  labStatusC4StudentL1 labStatusC4NotEmployedL1 labStatusC4RetiredL1 ///
+	  eduSampleFlag_yCapitalPersL1 eduSampleFlag_yCapitalPersL2 /*eduSampleFlag_yEmpPersGrossL1 eduSampleFlag_yEmpPersGrossL2*/   ///
+	  eduHighestC4Low eduHighestC4Medium /* eduHighestC4High*/  ///
+	  labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 /// 
 	  demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///
 	  $regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 
 	if ${i1a_if_condition} [pw=${weight}], vce(cluster idperson) base
@@ -170,7 +171,7 @@ process_regression, domain("income") process("I1a") sheet("I1a") ///
 	gofrow(3) goflabel("I1a - Receive capital income ") ///
 	ifcond("${i1a_if_condition}") probit	 
 
-	
+
 /********************** I1b: AMOUNT OF CAPITAL INCOME *************************/
 
 * DV: ypncp = Inverse hyperbolic sine (IHS) of gross capital income
@@ -197,13 +198,13 @@ process_regression, domain("income") process("I1b") sheet("I1b_orig") ///
 reg ypncp ///
     demMaleFlag demAge demAgeSq /// 
     eduHighestC4Low eduHighestC4Medium  eduHighestC4High ///
-    labStatusC4StudentL1 labStatusC4NotEmployedL1 labStatusC4RetiredL1 /// 
+    labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 ///
     demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///
     healthPhysicalPcsL1 healthMentalMcsL1 ///         
     yCapitalPersMonthL1 yCapitalPersMonthL2 ///
 	yEmpPersGrossMonthL1 yEmpPersGrossMonthL2  ///		  
 	eduSampleFlag_Male ///	 
-	eduSampleFlag_yCapitalPersL1  eduSampleFlag_yEmpPersGrossL1 eduSampleFlag_yEmpPersGrossL2 eduSampleFlag_yCapitalPersL2  ///	  	  
+	eduSampleFlag_yCapitalPersL1 eduSampleFlag_yCapitalPersL2 /*eduSampleFlag_yEmpPersGrossL1 eduSampleFlag_yEmpPersGrossL2 */  ///	  	  
 	$regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 	  
   if ${i1b_if_condition} [pw=${weight}], vce(cluster idperson)
 
@@ -252,7 +253,7 @@ process_regression, domain("income") process("I2b") sheet("I2b_orig") ///
 
 reg ypnoab ///
           demMaleFlag demAge ///
-          eduHighestC4High eduHighestC4Medium eduHighestC4Na /// 
+          eduHighestC4High eduHighestC4Medium /*eduHighestC4Na*/ /// 
 		  demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///
 		  healthPhysicalPcsL1 healthMentalMcsL1 ///   
 		  yPensPersGrossMonthL1 yPensPersGrossMonthL2 ///
@@ -303,8 +304,8 @@ process_regression, domain("income") process("I3a") sheet("I3a_orig") ///
 
 logit receives_ypnoab ///
       demMaleFlag demPensAgeFlag ///
-	  eduHighestC4High eduHighestC4Medium eduHighestC4Na /// 
-	  labStatusC4NotEmployedL1 ///
+	  eduHighestC4High eduHighestC4Medium /*eduHighestC4Na*/ /// 
+	  labStatusC5InactiveL1 labStatusC5UnemployedL1  ///
 	  demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///
 	  healthPhysicalPcsL1 healthMentalMcsL1 ///   
 	  labWageHrlyL1 ///
@@ -342,8 +343,8 @@ process_regression, domain("income") process("I3b") sheet("I3b_orig") ///
 
 reg ypnoab ///
           demMaleFlag demAge ///
-		  eduHighestC4High eduHighestC4Medium eduHighestC4Na /// 
-		  labStatusC4NotEmployedL1 ///	  
+		  eduHighestC4High eduHighestC4Medium /*eduHighestC4Na*/ /// 
+		  labStatusC5InactiveL1 labStatusC5UnemployedL1 /// 
           demCompHhC4CoupleChL1 demCompHhC4SingleNoChL1 demCompHhC4SingleChL1 ///  
           healthPhysicalPcsL1 healthMentalMcsL1 ///   
 		  labWageHrlyL1 ///

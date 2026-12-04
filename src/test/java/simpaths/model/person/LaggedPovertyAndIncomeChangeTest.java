@@ -113,6 +113,8 @@ class LaggedPovertyAndIncomeChangeTest {
         Person person = person(unit(0, 22000.0, null, 20000.0));
         assertEquals(Math.log(22001.0 / 20001.0),
                 person.getDoubleValue(Person.Variables.RealIncomeChange), 1e-12);
+        assertEquals(Math.log(22001.0 / 20001.0),
+                person.getDoubleValue(Person.Variables.RealIncomeDecrease_D), 1e-12);
     }
 
     @Test

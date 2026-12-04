@@ -3,7 +3,7 @@
 * SECTION:			Unions
 * OBJECT: 			Final Probit Models
 * AUTHORS:			Daria Popova, Justin van de Ven, Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP)
 * COUNTRY: 			UK  
 * 
 *NOTES: 			
@@ -29,7 +29,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "Model parameters for relationship status projection"
 putexcel A2 = "Authors:"
 putexcel B2 = "Patryk Bronka, Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 	
-putexcel A3 = "Last edit: 15 April 2026 (DP)"
+putexcel A3 = "Last edit: 16 Nov 2026 (DP)"
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -85,15 +85,16 @@ process_regression, domain("partnership") process("U1") sheet("U1_orig") ///
 	gofrow(3) goflabel("U1 - Form partnership") ///
 	ifcond("${u1_if_condition}") probit	
 */
+//labStatusC5Student_MaleL1 labStatusC5Inactive_MaleL1 labStatusC5Unemployed_MaleL1 labStatusC5Retired_MaleL1 ///
+
 probit dcpen ///
        eduSampleFlag demMaleFlag demAge demAgeSq ///
        demNChildL1 demNChild0to2L1 ///
-       yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+       yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
        eduSampleFlag_demMaleFlag eduSampleFlag_demNChildL1 eduSampleFlag_demNChild0to2L1 ///
 	   eduSampleFlag_Q2L1   eduSampleFlag_Q3L1  eduSampleFlag_Q4L1  eduSampleFlag_Q5L1 ///
 	   eduHighestC4High eduHighestC4Medium /*eduHighestC4Low*/ ///
-	   labStatusC4StudentL1 labStatusC4NotEmployedL1 labStatusC4RetiredL1 /// 
-       labStatusC4Student_MaleL1 labStatusC4NotEmployed_MaleL1 labStatusC4Retired_MaleL1 ///
+	   labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 /// 
        healthPhysicalPcsL1 healthMentalMcsL1  ///
 	   $regions demYearTransformed demYear2020 demYear2021 $ethnicity /// 
     if ${u1_if_condition} [pw=${weight}], vce(robust)
@@ -103,6 +104,7 @@ process_regression, domain("partnership") process("U1") sheet("U1") ///
 	gofrow(3) goflabel("U1 - Form partnership") ///
 	ifcond("${u1_if_condition}") probit	
 	
+
 
 /******************* U2: PROBABILITY TERMINATE PARTNERSHIP ********************/
 display "${u2_if_condition}"	

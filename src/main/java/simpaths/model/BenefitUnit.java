@@ -106,9 +106,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     @NullInitialised private Long idtaxDbDonor;
     @NullInitialised @Transient private Match demDbMatchTax;
     @Enumerated(EnumType.STRING) private Region region;        //Region of household.  Also used in findDonorHouseholdsByLabour method
-    @Enumerated(EnumType.STRING) private Ydses_c5 yHhQuintilesMonthC5;
-    @Lag(getter = "getYHhQuintilesMonthC5") @Transient private Ydses_c5 yHhQuintilesMonthC5L1;
-    @NullInitialised @Transient private Double i_yNonBenHhGrossAsinh;
+    @Column(name="yNonBenBuGrossMonth") private Double yNonBenBuGrossMonth; //initial benefit-unit non-benefit income in levels
+    @Enumerated(EnumType.STRING) private Ydses_c5 yBuQuintilesMonthC5;
+    @Lag(getter = "getYBuQuintilesMonthC5") @Transient private Ydses_c5 yBuQuintilesMonthC5L1;
+    @NullInitialised @Transient private Double i_yNonBenBuGrossAsinh;
     @NullInitialised private Dhhtp_c4 demCompHhC4;
     @Lag(getter = "getDemCompHhC4") @Transient private Dhhtp_c4 demCompHhC4L1;
     @Transient ArrayList<Triple<Les_c7_covid, Double, Integer>> covid19MonthlyStateAndGrossIncomeAndWorkHoursTripleMale = new ArrayList<>();
@@ -327,12 +328,13 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         this.xCareWeek = originalBenefitUnit.xCareWeek;
         this.careProvidedFlag = originalBenefitUnit.careProvidedFlag;
         this.region = originalBenefitUnit.region;
-        this.yHhQuintilesMonthC5 = originalBenefitUnit.getYHhQuintilesMonthC5();
-        this.yHhQuintilesMonthC5L1 = originalBenefitUnit.yHhQuintilesMonthC5L1;
+        this.yNonBenBuGrossMonth = originalBenefitUnit.yNonBenBuGrossMonth;
+        this.yBuQuintilesMonthC5 = originalBenefitUnit.getYBuQuintilesMonthC5();
+        this.yBuQuintilesMonthC5L1 = originalBenefitUnit.yBuQuintilesMonthC5L1;
         this.demCompHhC4L1 = originalBenefitUnit.demCompHhC4L1;
         this.wealthPrptyFlag = originalBenefitUnit.wealthPrptyFlag;
         this.wealthPrptyFlagL1 = originalBenefitUnit.wealthPrptyFlagL1;
-        i_yNonBenHhGrossAsinh = Objects.requireNonNullElse(originalBenefitUnit.i_yNonBenHhGrossAsinh, 0.0);
+        i_yNonBenBuGrossAsinh = Objects.requireNonNullElse(originalBenefitUnit.i_yNonBenBuGrossAsinh, 0.0);
         demDbMatchTax = originalBenefitUnit.getTaxDbMatch();
 
         demCreatedByConstructor = Objects.requireNonNullElse(originalBenefitUnit.demCreatedByConstructor,"CopyConstructor");
@@ -445,8 +447,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         demCompHhC4L1 = getDemCompHhC4();
 
         // clean-up odd ends
-        if (getYHhQuintilesMonthC5() == null) {
-            yHhQuintilesMonthC5 = Ydses_c5.Q3;
+        if (getYBuQuintilesMonthC5() == null) {
+            yBuQuintilesMonthC5 = Ydses_c5.Q3;
         }
         if (region == null)
             throw new RuntimeException("problem identifying region of new benefit unit");
@@ -2134,7 +2136,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
             // benefit unit income is the sum of male and female non-benefit income
             double tmpHHYpnbihs_dv = (ypnbihsMaleMonthly + ypnbihsFemaleMonthly) / equivalisedWeight; //Equivalised
-            setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+            setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
         } else if(getOccupancy().equals(Occupancy.Single_Male)) {
 
@@ -2148,7 +2150,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 //BenefitUnit income is the male non-benefit income
                 double tmpHHYpnbihs_dv = ypnbihsMaleMonthly / equivalisedWeight; //Equivalised
-                setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+                setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
             } else
                 throw new RuntimeException("single male unit does not include a single male");
@@ -2165,7 +2167,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 //BenefitUnit income is the female non-benefit income
                 double tmpHHYpnbihs_dv = ypnbihsFemaleMonthly / equivalisedWeight; //Equivalised
-                setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+                setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
             } else
                 throw new RuntimeException("single female unit does not include a single male");
@@ -2174,16 +2176,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     public void updateIncomeQuintile() {
         if (collector.getWealthIncomeStats() != null) {
-            if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P20()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q1;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P40()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q2;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P60()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q3;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P80()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q4;
+            if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P20()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q1;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P40()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q2;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P60()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q3;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P80()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q4;
             } else {
-                yHhQuintilesMonthC5 = Ydses_c5.Q5;
+                yBuQuintilesMonthC5 = Ydses_c5.Q5;
             }
         }
     }
@@ -2199,7 +2201,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     private void updateActivity(Person person) {
 
-        if (person!=null && !Les_c4.Student.equals(person.getLabC4()) && !Les_c4.Retired.equals(person.getLabC4())) {
+        if (person!=null && !Les_c5.Student.equals(person.getLabC5()) && !Les_c5.Retired.equals(person.getLabC5())) {
             if (person.getLabourSupplyHoursWeekly() > 0) {
                 person.setLabC4(Les_c4.EmployedOrSelfEmployed);
             } else  {
@@ -2373,6 +2375,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Hrs_below36_Disabled,
         Hrs_below36_Disabled_Female,
         Hrs_below36_Disabled_Male,
+        HrsBelow36_HealthMentalMcs,
+        HrsBelow36_HealthMentalMcs_Female,
+        HrsBelow36_HealthMentalMcs_Male,
+        HrsBelow36_HealthPhysicalPcs,
+        HrsBelow36_HealthPhysicalPcs_Female,
+        HrsBelow36_HealthPhysicalPcs_Male,
         Hrs_below36_RetirementAge,
         Hrs_below36_RetirementAge_Female,
         Hrs_below36_RetirementAge_Male,
@@ -3381,7 +3389,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCostMale_Lesspc3_Student -> { //Fixed cost interacted with dummy for partner being a student
                 if(getMale().getLabourSupplyHoursWeekly() > 0) {
-                    if(getFemale() != null && getFemale().getLabC4().equals(Les_c4.Student)) {
+                    if(getFemale() != null && Les_c5.Student.equals(getFemale().getLabC5())) {
                         return 1.; //Partner must be female - if a student, return 1
                     } else return 0.;
                 } else return 0.;
@@ -3410,7 +3418,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCostFemale_Lesspc3_Student -> {
                 if(getFemale().getLabourSupplyHoursWeekly() > 0) {
-                    if(getMale() != null && getMale().getLabC4().equals(Les_c4.Student)) {
+                    if(getMale() != null && Les_c5.Student.equals(getMale().getLabC5())) {
                         return 1.; //Partner must be male - if a student, return 1
                     } else return 0.;
                 } else return 0.;
@@ -3499,6 +3507,40 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 if (getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) {
                     return getFemale().getHealthDsblLongtermFlag().ordinal();
                 } else return 0.;
+            }
+            case HrsBelow36_HealthMentalMcs -> {
+                if (getMale() != null && getFemale() == null) {
+                    return getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                            ? getMale().getHealthMentalMcs() : 0.;
+                } else if (getFemale() != null && getMale() == null) {
+                    return getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                            ? getFemale().getHealthMentalMcs() : 0.;
+                } else return 0.;
+            }
+            case HrsBelow36_HealthMentalMcs_Male -> {
+                return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                        ? getMale().getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthMentalMcs_Female -> {
+                return getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                        ? getFemale().getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs -> {
+                if (getMale() != null && getFemale() == null) {
+                    return getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                            ? getMale().getHealthPhysicalPcs() : 0.;
+                } else if (getFemale() != null && getMale() == null) {
+                    return getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                            ? getFemale().getHealthPhysicalPcs() : 0.;
+                } else return 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs_Male -> {
+                return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                        ? getMale().getHealthPhysicalPcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs_Female -> {
+                return getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                        ? getFemale().getHealthPhysicalPcs() : 0.;
             }
             case Hrs_below36_RetirementAge_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
@@ -4116,7 +4158,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case ReferenceAdultStudent -> {
                 // Use the same reference adult as the consumption age regressors.
-                return Les_c4.Student.equals(getRefPerson().getLabC4()) ? 1.0 : 0.0;
+                return Les_c5.Student.equals(getRefPerson().getLabC5()) ? 1.0 : 0.0;
             }
             case MaleEduM_10 -> {
                 return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getMale().getEduHighestC4().equals(Education.Medium)) ? 1. : 0.;
@@ -4234,16 +4276,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return (getYear() >= 2020) ? 1. : 0.;
             }
             case YdsesC52 -> {
-                return (Ydses_c5.Q2.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q2.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC53 -> {
-                return (Ydses_c5.Q3.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q3.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC54 -> {
-                return (Ydses_c5.Q4.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q4.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC55 -> {
-                return (Ydses_c5.Q5.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q5.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case Year -> {
                 return (Parameters.isFixTimeTrend && getYear() >= Parameters.timeTrendStopsIn) ? Parameters.timeTrendStopsIn : getYear();
@@ -4427,7 +4469,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return getWealthPrivateIncomeQuintile() == requestedQuintile ? 1.0 : 0.0;
             }
             case ReferencePersonEmployed -> {
-                return Les_c4.EmployedOrSelfEmployed.equals(getRefPerson().getLabC4()) ? 1.0 : 0.0;
+                return Les_c5.EmployedOrSelfEmployed.equals(getRefPerson().getLabC5()) ? 1.0 : 0.0;
             }
             case ReferencePersonGraduate -> {
                 return Education.High.equals(getRefPerson().getEduHighestC4()) ? 1.0 : 0.0;
@@ -4561,9 +4603,9 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
         int earner = 0;
         if (male!=null)
-            earner += (Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4())) ? 1 : 0;
+            earner += (Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5())) ? 1 : 0;
         if (female!=null)
-            earner += (Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4())) ? 1 : 0;
+            earner += (Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5())) ? 1 : 0;
         return earner;
     }
 
@@ -4622,11 +4664,11 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
         if(female != null) {
             femaleQuantity = 1;
-            if (Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4())) {femaleEmployed = 1;};
+            if (Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5())) {femaleEmployed = 1;};
         }
         if( male != null) {
             maleQuantity = 1;
-            if (Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4())) {maleEmployed = 1;}
+            if (Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5())) {maleEmployed = 1;}
         }
 
         fracEmployed = (femaleEmployed + maleEmployed) /  (double) (femaleQuantity + maleQuantity);
@@ -4638,10 +4680,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person male = getMale();
         Person female = getFemale();
         if(female != null) {
-            isEmployed = Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4());
+            isEmployed = Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5());
         }
         if(!isEmployed  && male != null) {        //Can skip checking if atRiskOfWork is true already
-            isEmployed = Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4());
+            isEmployed = Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5());
         }
         return isEmployed;
     }
@@ -5036,26 +5078,30 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         return key.getId();
     }
 
-    public Ydses_c5 getYHhQuintilesMonthC5() {
-        return yHhQuintilesMonthC5;
+    public Ydses_c5 getYBuQuintilesMonthC5() {
+        return yBuQuintilesMonthC5;
     }
 
-    public Ydses_c5 getYHhQuintilesMonthC5L1() {
-        return yHhQuintilesMonthC5L1;
+    public Double getYNonBenBuGrossMonth() {
+        return yNonBenBuGrossMonth;
     }
 
-    public double getI_yNonBenHhGrossAsinhNoNull() {
-        return Objects.requireNonNullElse(i_yNonBenHhGrossAsinh, 0.0);
+    public Ydses_c5 getYBuQuintilesMonthC5L1() {
+        return yBuQuintilesMonthC5L1;
     }
 
-    public double getI_yNonBenHhGrossAsinh() {
-        if (i_yNonBenHhGrossAsinh ==null)
+    public double getI_yNonBenBuGrossAsinhNoNull() {
+        return Objects.requireNonNullElse(i_yNonBenBuGrossAsinh, 0.0);
+    }
+
+    public double getI_yNonBenBuGrossAsinh() {
+        if (i_yNonBenBuGrossAsinh ==null)
             throw new RuntimeException("tmpHHYpnbihs_dv_asinh accessed before initialised");
-        return i_yNonBenHhGrossAsinh;
+        return i_yNonBenBuGrossAsinh;
     }
 
-    public void setI_yNonBenHhGrossAsinh(double val) {
-        i_yNonBenHhGrossAsinh = val;
+    public void setI_yNonBenBuGrossAsinh(double val) {
+        i_yNonBenBuGrossAsinh = val;
     }
 
     public Dhhtp_c4 getDemCompHhC4() {
@@ -5146,15 +5192,15 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             //	if one retired and the other not: person not retired
             //	if both retired: male if at least as old as female and female otherwise
 
-            if (!Les_c4.Retired.equals(male.getLabC4()) && !Les_c4.Retired.equals(female.getLabC4())) {
+            if (!Les_c5.Retired.equals(male.getLabC5()) && !Les_c5.Retired.equals(female.getLabC5())) {
                 if (male.getLabWageFullTimeHrly() >= female.getLabWageFullTimeHrly()) {
                     ref = male;
                 } else {
                     ref = female;
                 }
-            } else if (!Les_c4.Retired.equals(male.getLabC4())) {
+            } else if (!Les_c5.Retired.equals(male.getLabC5())) {
                 ref = male;
-            } else if (!Les_c4.Retired.equals(female.getLabC4())) {
+            } else if (!Les_c5.Retired.equals(female.getLabC5())) {
                 ref = female;
             } else if (male.getDemAge() >= female.getDemAge()) {
                 ref = male;
@@ -5203,19 +5249,19 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 ref = male;
             } else if (Indicator.True.equals(female.getCareNeedFlag())) {
                 ref = female;
-            } else if (male.getLabC4()==Les_c4.Retired && female.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(male.getLabC5()) && Les_c5.Retired.equals(female.getLabC5())) {
                 if (male.getDemAge() >= female.getDemAge()) {
                     ref = male;
                 } else {
                     ref = female;
                 }
-            } else if (male.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(male.getLabC5())) {
                 ref = male;
-            } else if (female.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(female.getLabC5())) {
                 ref = female;
-            } else if (male.getLabC4()==Les_c4.Student && male.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && female.getLabC4()!=Les_c4.Student) {
+            } else if (Les_c5.Student.equals(male.getLabC5()) && male.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && !Les_c5.Student.equals(female.getLabC5())) {
                 ref = male;
-            } else if (female.getLabC4()==Les_c4.Student && female.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && male.getLabC4()!=Les_c4.Student) {
+            } else if (Les_c5.Student.equals(female.getLabC5()) && female.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && !Les_c5.Student.equals(male.getLabC5())) {
                 ref = female;
             } else {
                 if (male.getLabWageFullTimeHrly() >= female.getLabWageFullTimeHrly()) {
@@ -5452,7 +5498,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             xDiscConsumptionAnnual = Math.exp(score + gauss * rmse) * 12.0;
         } else {
 
-            if (getRefPerson().getLabC4().equals(Les_c4.Retired)) {
+            if (Les_c5.Retired.equals(getRefPerson().getLabC5())) {
                 xDiscConsumptionAnnual = getEquivalisedDisposableIncomeYearly();
             } else {
                 xDiscConsumptionAnnual = Math.max(0., (1.0 - model.getSavingRate()) * getEquivalisedDisposableIncomeYearly());

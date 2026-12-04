@@ -144,7 +144,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
 
     protected GiniEquivalisedHouseholdDisposableIncome giniEquivalisedHouseholdDisposableIncome;
 
-    private Ydses_c5 yHhQuintilesMonthC5;
+    private Ydses_c5 yBuQuintilesMonthC5;
 
     private GrossLabourForceEarnings grossLabourForceEarnings;
 
@@ -396,7 +396,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
             giniEquivalisedHouseholdDisposableIncome = new GiniEquivalisedHouseholdDisposableIncome();
         }
 
-        yHhQuintilesMonthC5 = new Ydses_c5();
+        yBuQuintilesMonthC5 = new Ydses_c5();
         grossLabourForceEarnings = new GrossLabourForceEarnings();
         grossEmploymentEarnings = new GrossEmploymentEarnings();
     }
@@ -606,7 +606,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
 
             List<Double> adultIncomes = new ArrayList<>();
             for (BenefitUnit unit : model.getBenefitUnits()) {
-                double income = unit.getI_yNonBenHhGrossAsinhNoNull();
+                double income = unit.getI_yNonBenBuGrossAsinhNoNull();
                 if (unit.getMale() != null) adultIncomes.add(income);
                 if (unit.getFemale() != null) adultIncomes.add(income);
             }
@@ -905,7 +905,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
     }
 
     private void calculateGrossIncome() {
-        yHhQuintilesMonthC5.update();
+        yBuQuintilesMonthC5.update();
         grossLabourForceEarnings.update();
         grossEmploymentEarnings.update();
     }

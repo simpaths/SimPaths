@@ -2675,15 +2675,16 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                     throw new IllegalStateException("Invalid initial population uprating factor: " + upratingFactor);
                 String[] asinhIncomes = {"yNonBenPersGrossMonth", "yMiscPersGrossMonth", "yCapitalPersMonth",
                         "yPensPersGrossMonth", "yEmpPersGrossMonth"};
-                for (String column : asinhIncomes) {
-                    stat.execute("ALTER TABLE PERSON ALTER COLUMN " + column + " DOUBLE PRECISION");
-                    String value = "(SINH(" + column + ") * " + upratingFactor + ")";
-                    stat.execute("UPDATE PERSON SET " + column + " = SIGN(" + value + ") * LN(ABS(" + value
-                            + ") + SQRT(POWER(" + value + ", 2) + 1)) WHERE " + column + " <> -9");
-                }
+                uprateAsinhColumns(stat, "PERSON", upratingFactor, asinhIncomes);
+                // These columns were added to later initial-population schemas.  Keep older
+                // populations usable when they are not present in the copied PERSON table.
+                uprateAsinhColumnsIfPresent(stat, "PERSON", upratingFactor,
+                        "yNonBenParentsGrossMonth", "yCapitalPersMonthL1", "yPensPersGrossMonthL1",
+                        "yEmpPersGrossMonthL1");
                 uprateLevelColumns(stat, "PERSON", upratingFactor, "labWageHrly", "careFormalX");
                 uprateLevelColumns(stat, "BENEFITUNIT", upratingFactor, "yDispMonth", "wealthTotValue", "wealthPensValue",
                         "wealthPrptyValue", "wealthMortgageDebtValue", "wealthUnsecuredDebtLowValue", "wealthUnsecuredDebtHighValue");
+                uprateLevelColumnsIfPresent(stat, "BENEFITUNIT", upratingFactor, "yNonBenBuGrossMonth");
                 stat.execute("UPDATE HOUSEHOLD SET SIMULATION_TIME = " + startYear);
                 stat.execute("UPDATE BENEFITUNIT SET SIMULATION_TIME = " + startYear + ", HHTIME = " + startYear);
                 stat.execute("UPDATE PERSON SET SIMULATION_TIME = " + startYear + ", BUTIME = " + startYear + ", SYSTEM_YEAR = " + startYear);
@@ -2715,6 +2716,38 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         for (String column : columns) {
             stat.execute("ALTER TABLE " + table + " ALTER COLUMN " + column + " DOUBLE PRECISION");
             stat.execute("UPDATE " + table + " SET " + column + " = " + column + " * " + factor + " WHERE " + column + " <> -9");
+        }
+    }
+
+    private static void uprateAsinhColumns(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            stat.execute("ALTER TABLE " + table + " ALTER COLUMN " + column + " DOUBLE PRECISION");
+            String value = "(SINH(" + column + ") * " + factor + ")";
+            stat.execute("UPDATE " + table + " SET " + column + " = SIGN(" + value + ") * LN(ABS(" + value
+                    + ") + SQRT(POWER(" + value + ", 2) + 1)) WHERE " + column + " <> -9");
+        }
+    }
+
+    private static void uprateAsinhColumnsIfPresent(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            if (columnExists(stat, table, column)) {
+                uprateAsinhColumns(stat, table, factor, column);
+            }
+        }
+    }
+
+    private static void uprateLevelColumnsIfPresent(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            if (columnExists(stat, table, column)) {
+                uprateLevelColumns(stat, table, factor, column);
+            }
+        }
+    }
+
+    private static boolean columnExists(Statement stat, String table, String column) throws SQLException {
+        try (ResultSet resultSet = stat.getConnection().getMetaData().getColumns(
+                null, null, table.toUpperCase(Locale.ROOT), column.toUpperCase(Locale.ROOT))) {
+            return resultSet.next();
         }
     }
 
@@ -3439,7 +3472,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     private double getFrozenPartnershipAdjustment() {
         if (lastPartnershipAdjustment == null) {
-            lastPartnershipAdjustment = Parameters.getAlignmentValue(PARTNERSHIP_ALIGNMENT_END_YEAR, AlignmentVariable.PartnershipAlignment);
+            // Alignment maps are created from the selected start year.  A run
+            // beginning after the alignment window therefore has no 2023 key;
+            // in that case there is no previously estimated adjustment to
+            // carry forward and the neutral adjustment is the correct value.
+            lastPartnershipAdjustment = Parameters.partnershipAlignAdjustment
+                    .getOrDefault(PARTNERSHIP_ALIGNMENT_END_YEAR, 0.0);
         }
         return lastPartnershipAdjustment;
     }

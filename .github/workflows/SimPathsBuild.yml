@@ -62,7 +62,7 @@ jobs:
           name: simpaths_jars
           path: .
       - name: Do one full Setup and Run with SimPathsStart (mimicking GUI run)
-        run: java -jar singlerun.jar -c UK -s 2019 -g false --rewrite-policy-schedule
+        run: java -jar singlerun.jar -c UK -s 2021 -g false --rewrite-policy-schedule
       - name: Check input db exists
         id: check_file
         uses: thebinaryfelix/check-file-existence-action@2.0.0
