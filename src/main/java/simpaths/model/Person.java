@@ -87,8 +87,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @Enumerated(EnumType.STRING) private Indicator eduReturnFlag;          // return to education
     @Enumerated(EnumType.STRING) @Column(name="demParentsKnownFlag") private Indicator demParentsKnownFlag;
     @Transient private Indicator demParentsKnownFlagL1;
-    @Enumerated(EnumType.STRING) @Column(name="demEnterPartnerFlag") private Indicator demEnterPartnerFlag;
-    @Transient private Indicator demEnterPartnerFlagL1;
+    @NullInitialised @Enumerated(EnumType.STRING) @Column(name="demEnterPartnerFlag") private Indicator demEnterPartnerFlag;
+    @Lag(field="demEnterPartnerFlag") @Transient private Indicator demEnterPartnerFlagL1;
     @NullInitialised  @Enumerated(EnumType.STRING) private Les_c4 labC4;      //Activity (employment) status
     @NullInitialised @Enumerated(EnumType.STRING) private Les_c5 labC5;        //Activity status with unemployment distinguished from inactivity
     @Lag(field="labC5") @Transient private Les_c5 labC5L1;                   //Lag(1) of five-category activity status
@@ -764,13 +764,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
         //Lagged variables
         yEmpPersGrossMonthL1 = getYEmpPersGrossMonth();
-        yEmpPersGrossMonthL2 = yEmpPersGrossMonthInitialL1 != null ? yEmpPersGrossMonthInitialL1 : getYEmpPersGrossMonth();
+        yEmpPersGrossMonthL2 = initialIncomeLag(yEmpPersGrossMonthInitialL1, getYEmpPersGrossMonth());
         yMiscPersGrossMonthL1 = getYMiscPersGrossMonth();
         yMiscPersGrossMonthL2 = getYMiscPersGrossMonth();
         yCapitalPersMonthL1 = getYCapitalPersMonth();
-        yCapitalPersMonthL2 = yCapitalPersMonthInitialL1 != null ? yCapitalPersMonthInitialL1 : getYCapitalPersMonth();
+        yCapitalPersMonthL2 = initialIncomeLag(yCapitalPersMonthInitialL1, getYCapitalPersMonth());
         yPensPersGrossMonthL1 = getYPensPersGrossMonth();
-        yPensPersGrossMonthL2 = yPensPersGrossMonthInitialL1 != null ? yPensPersGrossMonthInitialL1 : getYPensPersGrossMonth();
+        yPensPersGrossMonthL2 = initialIncomeLag(yPensPersGrossMonthInitialL1, getYPensPersGrossMonth());
         yNonBenParentsGrossMonthL1 = yNonBenParentsGrossMonth;
         demParentsKnownFlagL1 = demParentsKnownFlag;
         if (demEnterPartnerFlag != null)
@@ -809,6 +809,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             privatePension.setWealthPensPpContRate(wealthPensPpContRate);
             privatePension.setWealthPensAccessFlag(yPensPersGrossMonth > 0.05);
         }
+    }
+
+    private static Double initialIncomeLag(Double value, Double fallback) {
+        return value != null && Double.isFinite(value) && value != -9.0 ? value : fallback;
     }
 
     //This method assign people to age groups used to define types in the SBAM matching procedure

@@ -1720,76 +1720,140 @@ replace dagpns_sp=-9 if idpartner<0
 
 
 /*******************************Flag for adult children***********************/
-//add parental ages & retirement status
-preserve
-keep if dgn == 0
-keep swv idhh idperson dag dagpns les_c4
-rename idperson idmother
-rename dag dagmother
-rename dagpns dagpnsmother
-rename les_c4 les_c4mother
-save "$dir_data/temp_mother_dag", replace
+/*
+Adult child classification
+
+Decision 24/10/25: An individual is classified as an adult child if they:
+
+    - Are at least ${age_leave_parental_home} - 1 years old (17 under
+      the current parameterisation, to accommodate the transition);
+    - Are no older than 45;
+    - Are not in a partnership;
+    - Live with at least one identified parent;
+    - Have at least one co-resident parent who is more than 15 years older;
+    - Have at least one co-resident parent who is not classified as retired
+      or as having reached statutory retirement age.
+
+Parental age, economic activity and statutory retirement-age information
+are merged from the records of co-resident mothers and fathers.
+
+Where a parent is identified but the required parental age or economic
+activity information is unavailable, the adult child flag is set to -9
+for individuals meeting the minimum age requirement.
+*/
+
+* Merge in parental age and activity status information 
+preserve 
+
+	keep if dgn == 0
+	keep swv idhh idperson dag les_c4 dagpns
+	
+	rename idperson idmother
+	rename dag dagmother
+	rename les_c4 les_c4_mother
+	rename dagpns dagpns_mother
+
+	save "$dir_data/temp_mother_info", replace
+
 restore, preserve
-keep if dgn == 1
-keep swv idhh idperson dag dagpns les_c4
-rename idperson idfather
-rename dag dagfather
-rename dagpns dagpnsfather
-rename les_c4 les_c4father
-save "$dir_data/temp_father_dag", replace 
+
+	keep if dgn == 1
+	keep swv idhh idperson dag les_c4 dagpns
+	
+	rename idperson idfather
+	rename dag dagfather
+	rename les_c4 les_c4_father
+	rename dagpns dagpns_father
+
+	save "$dir_data/temp_father_info", replace 
+
 restore
 
-merge m:1 swv idhh idmother using "$dir_data/temp_mother_dag"
-keep if _merge == 1 | _merge == 3
-drop _merge
-merge m:1 swv idhh idfather using "$dir_data/temp_father_dag"
+merge m:1 swv idhh idmother using "$dir_data/temp_mother_info"
 keep if _merge == 1 | _merge == 3
 drop _merge
 
+merge m:1 swv idhh idfather using "$dir_data/temp_father_info"
+keep if _merge == 1 | _merge == 3
+drop _merge
 
-/*Individual is considered as adult child if 
-- they have at least one parent in the household (i.e. non-missing parental age) 
-- aged 18+
-- do not have a partner living in the same household 
-- is at least 15 years younger than either of their parents
-- neither of their parents is of the state retirement age in that particular year & neither is retired   
-*/
-cap gen  adultchildflag = 0
 
-replace  adultchildflag = 1 if (idmother > 0 | idfather > 0) ///
-    & dag >= ${age_leave_parental_home} & dag<=${age_force_retire} & idpartner <= 0  /*added upper age filter as the one used in LS model */
+gen adultchildflag = 0 
 
+lab var adultchildflag "DEMOGRAPHIC: Adult child flag"
+
+
+* Adult children live with at least one parent, are at least 18 years old and 
+* do not have a partner (have as 17 for the transition below)
 replace adultchildflag = 1 if (!missing(dagmother) | !missing(dagfather)) ///
-	& dag >= ${age_leave_parental_home} & idpartner <= 0		
+	& dag >= (${age_leave_parental_home} - 1) & idpartner <= 0	
+
+* Not an adult child if both parents are retired and/or at statutory retirement
+* age 
+replace adultchildflag = 0 if dagpns_mother == 1 & dagpns_father == . 
+replace adultchildflag = 0 if dagpns_mother == . & dagpns_father == 1 
+replace adultchildflag = 0 if dagpns_mother == 1 & dagpns_father == 1 
+
+replace adultchildflag = 0 if les_c4_mother == 4 & les_c4_father == . 
+replace adultchildflag = 0 if les_c4_mother == . & les_c4_father == 4 
+replace adultchildflag = 0 if les_c4_mother == 4 & les_c4_father == 4 
+
+replace adultchildflag = 0 if les_c4_mother == 4 & dagpns_father == 1 
+replace adultchildflag = 0 if les_c4_father == 4 & dagpns_mother == 1 
+
+* Not an adult child if (both) parents are less than 15 years older than the 
+* coresiding child
+replace adultchildflag = 0 if dagfather - dag <= 15 & dagmother == . 
+replace adultchildflag = 0 if dagfather == .  & dagmother - dag <= 15 
+replace adultchildflag = 0 if dagfather - dag <= 15 & dagmother - dag <= 15 
+
+* Age cap of 45
+replace adultchildflag = 0 if dag > ${adult_child_age_cap} //(21 real changes made)
+
+* Account for cases missing information
+replace adultchildflag = -9 if idmother>0 & (dagmother==. | dagmother<0 | les_c4_mother==. | les_c4_mother<0) & dag >= (${age_leave_parental_home} - 1)
+replace adultchildflag = -9 if idfather>0 & (dagfather==. | dagfather<0 | les_c4_father==. | les_c4_father<0) & dag >= (${age_leave_parental_home} - 1)
+		
+* Check consistency 	
+fre adultchildflag
+tab stm adultchildflag , r
+
+tab dag adultchildflag if dag > 30 
+
+tab dag if adultchildflag == 1 & swv > 2010
+
+
+/************************ EXIT THE PARENTAL HOME ******************************/
+/* 
+Only populated if eligible for transition. 1 means that the individual exits the 
+parental home. 
+Leaving the parental home corresponds with the defintion of adult child; 
+an individual can leave the parental home they move out of the hh or if they 
+become the "responsible adult".  
+*/
+sort idperson swv
+xtset idperson swv
+
+gen dlftphm = -9 
+ 
+replace dlftphm = 0 if l.adultchildflag == 1  & adultchildflag != -9 & ///
+	idperson == l.idperson & swv == l.swv + 1
 	
+replace dlftphm = 0 if dag == ${age_leave_parental_home} & adultchildflag == 1 
 	
-/* Exclude if both parents retired or at statutory retirement age */
-replace  adultchildflag = 0 if dagpnsmother == 1 & dagpnsfather == .
-replace  adultchildflag = 0 if dagpnsmother == . & dagpnsfather == 1
-replace  adultchildflag = 0 if dagpnsmother == 1 & dagpnsfather == 1
+replace dlftphm = 1 if adultchildflag == 0 & l.adultchildflag == 1 & ///
+	idperson == l.idperson  & swv == l.swv + 1
+	
+* Correct age fo adult child flag 
+replace adultchildflag = 0 if dag == ${age_leave_parental_home} - 1
 
-replace  adultchildflag = 0 if les_c4mother == 4 & les_c4father == .
-replace  adultchildflag = 0 if les_c4mother == . & les_c4father == 4
-replace  adultchildflag = 0 if les_c4mother == 4 & les_c4father == 4
+fre dlftphm
 
-replace  adultchildflag = 0 if les_c4mother == 4 & dagpnsfather == 1
-replace  adultchildflag = 0 if les_c4father == 4 & dagpnsmother == 1
-
-/* Exclude if both parents < 15 years older than child */
-replace  adultchildflag = 0 if (dagfather-dag)<=15 & dagmother == .
-replace  adultchildflag = 0 if dagfather == . & (dagmother-dag) <= 15 
-replace  adultchildflag = 0 if (dagfather-dag) <= 15 & (dagmother-dag)<= 15
-
-//fre  adultchildflag
-
-/*Account for cases missing information
-replace adultchildflag = -9 if idmother>0 & ///
-	(dagmother==. | dagmother<0 | les_c4mother==. | les_c4mother<0) & dag >= (${age_leave_parental_home} - 1) & dag<=${age_force_retire}
-replace adultchildflag = -9 if idfather>0 & ///
-	(dagfather==. | dagfather<0 | les_c4father==. | les_c4father<0) & dag >= (${age_leave_parental_home} - 1) & dag<=${age_force_retire}
-fre adultchildflag*/
-//2.7% have missing info on one of their parents, not worth dropping them 
-
+* Don't allow variabe to capture those aging out but not actively leaving i.e. 
+* mother of father in the same house	
+replace dlftphm = -9 if dlftphm == 1 & (idmother>0 | idfather>0) 
+//Reclassified as -9: 1,192 (31.0% of initially identified exits).
+fre dlftphm
 
 
 /************************Household composition*********************************/
@@ -1953,30 +2017,6 @@ replace lesnr_c2 = 2 if les_c3==2 | les_c3==3
 lab var lesnr_c2 "Not retired work status"
 lab define lesnr_c2 1 "in work" 2 "not in work"
 lab val lesnr_c2 lesnr_c2 
-
-
-/************************Exited parental home*********************************/
-/*Generated from fnspid and/or mnspid. 
-Only populated if eligable for transition.
-1 means that individual no longer lives with a parent (fnspid & mnspid is equal to missing)
-when in the previous wave they lived with a parent  (fnspid or mnspid not equal to missing).
-NOTE: Leaving the parental home was synchronised with the definition of adult child; 
-an individual can leave the parental home unless they are a "responsible adult" (their both parents retired). 
-*/
-sort idperson swv 
-gen dlftphm = -9 
-replace dlftphm = 0 if adultchildflag[_n-1] == 1  & idperson == idperson[_n-1] & swv == swv[_n-1] + 1
-replace dlftphm = 0 if dag == ${age_leave_parental_home} & adultchildflag == 1 
-replace dlftphm = 1 if adultchildflag == 0 & adultchildflag[_n-1] == 1 & idperson == idperson[_n-1]  & swv == swv[_n-1] + 1
-lab var dlftphm "DEMOGRAPHIC: Exit the Parental Home"
-/*
-tab dlftphm swv, col
-tab dlftphm stm, col
-tab dlftphm dun 
-tab dlftphm adultchildflag 
-*/
-* Correct age for adult child flag 
-replace adultchildflag = 0 if dag == ${age_leave_parental_home} - 1
 
 
 /*********************************Left education*******************************/
@@ -3768,7 +3808,7 @@ save "$dir_data\ukhls_pooled_all_obs_02.dta", replace
 /*********************** Run employment history do-files to produce liwwh *******************************/
 * 01_Intdate.do: set up cross-wave file of interview dates 
 * ==> needed to link previous wave interview date to each respondent*/
-*do "${dir_do_emphist}/00_Master_emphist.do"  
+do "${dir_do_emphist}/00_Master_emphist.do"  
 
 use "$dir_data\ukhls_pooled_all_obs_02.dta", clear 
 
@@ -3810,10 +3850,10 @@ temp_dhe.dta
 temp_dlltsd.dta   
 temp_donorsN.dta  
 temp_dot01.dta    
-temp_father_dag.dta
+temp_mother_info.dta
+temp_father_info.dta
 temp_lesc3.dta    
 temp_lhw_donors.dta
-temp_mother_dag.dta
 temp_parent_dchpd.dta
 temp_uknbrn.dta   
 temp_wages_donors.dta

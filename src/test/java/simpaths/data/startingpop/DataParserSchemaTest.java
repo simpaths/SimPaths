@@ -13,6 +13,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class DataParserSchemaTest {
 
     @Test
+    void suppliedNewPopulationColumnsArePreserved() throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:h2:mem:new_population_columns;DB_CLOSE_DELAY=-1", "sa", "");
+             Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE population (eduHighestParentC3 INT, demEnterPartnerFlag INT, "
+                    + "yEmpPersGrossMonthL1 DOUBLE, yCapitalPersMonthL1 DOUBLE, yPensPersGrossMonthL1 DOUBLE)");
+            statement.execute("INSERT INTO population VALUES (2, 1, 1.5, 2.5, 3.5)");
+            String projection = DataParser.inputColumnProjection(connection, "population",
+                    List.of("eduHighestParentC3", "demEnterPartnerFlag", "yEmpPersGrossMonthL1",
+                            "yCapitalPersMonthL1", "yPensPersGrossMonthL1"));
+            try (ResultSet result = statement.executeQuery("SELECT " + projection + " FROM population")) {
+                result.next();
+                assertEquals(2, result.getInt("eduHighestParentC3"));
+                assertEquals(1, result.getInt("demEnterPartnerFlag"));
+                assertEquals(1.5, result.getDouble("yEmpPersGrossMonthL1"));
+                assertEquals(2.5, result.getDouble("yCapitalPersMonthL1"));
+                assertEquals(3.5, result.getDouble("yPensPersGrossMonthL1"));
+            }
+        }
+    }
+
+    @Test
     void updatedInitialPopulationNamesAreProjectedIntoTheCurrentSchema() throws Exception {
         try (Connection connection = DriverManager.getConnection("jdbc:h2:mem:initial_population_schema;DB_CLOSE_DELAY=-1", "sa", "");
              Statement statement = connection.createStatement()) {

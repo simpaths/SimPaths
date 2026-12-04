@@ -471,6 +471,10 @@ drop na chk chk2 chk3 chk4
 count if drgn1 == -9 
 replace dropObs = 1 if drgn1 == -9
 
+*Missing gender 
+count if dgn == -9 
+replace dropObs = 1 if dgn == -9
+
 *Missing age 
 count if dag == -9
 replace dropObs = 1 if dag == -9
@@ -526,6 +530,10 @@ replace dropObs = 1 if lesdf_c4 == -9 & idpartner != -9
 count if dhhtp_c4 == -9
 replace dropObs = 1 if dhhtp_c4 == -9
 
+*Missing parental info 
+count if adultchildflag == -9 
+replace dropObs = 1 if adultchildflag == -9 
+
 *Income 
 count if ypnbihs_dv == -9 & dag >= ${age_becomes_responsible} 
 count if yplgrs_dv == -9 & dag >= ${age_becomes_responsible}  
@@ -543,15 +551,14 @@ bys stm idhh: egen dropHH = max(dropObs)
 tab dropHH, mis 
 
 /*	
-.	tab dropHH,	mis 
+. tab dropHH, mis 
 
-	dropHH	Freq.	Percent	Cum.
-				
-	1	73,505	10.46	10.46
-	.	629,328	89.54	100.00
-				
-	Total	702,833	100.00
-
+     dropHH |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     80,121       11.40       11.40
+          . |    622,712       88.60      100.00
+------------+-----------------------------------
+      Total |    702,833      100.00
 */
 drop if stm<0 
 

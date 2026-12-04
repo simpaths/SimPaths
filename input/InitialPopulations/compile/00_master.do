@@ -8,7 +8,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *						WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          26 Nov 2026 DP 
+* LAST UPDATE:          3 Dec 2026 DP 
 ***************************************************************************************
 *   -----------------------------------------------------------------------------
 *    Assumptions imposed to align the initial populations with simulation rules 
@@ -101,7 +101,7 @@ set matsize 1000
 *************************************************************************************/
 
 * Path to input processing folder 
-global path "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing"
+global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
 
 * Working directory
 *global dir_work "C:\MyFiles\99 DEV ENV\JAS-MINE\data work\initial_populations"
@@ -121,15 +121,15 @@ global dir_graphs "${dir_work}/graphs"
 
 * Directory containing UKHLS data
 *global dir_ukhls_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\ukhls"
-global dir_ukhls_data "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
+global dir_ukhls_data "D:\DP\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
 
 * Directory containing BHPS data
 *global dir_bhps_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\bhps"
-global dir_bhps_data  "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
+global dir_bhps_data  "D:\DP\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
 
 * Directory containing WAS data
 *global dir_was_data "J:\01 DATA\UK\was\wave8\stata\stata13_se"
-global dir_was_data "D:\Dasha\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
+global dir_was_data "D:\DP\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
 
 * Directory containing processed employment history data
 global dir_data_emphist "${dir_data}/emphist"
@@ -183,7 +183,6 @@ global firstSimYear = 2010
 global lastSimYear = 2024
 global wealthStartYear = 2015
 global wealthEndYear = 2021
-
 
 /*******************************************************************************
 * DEFINE PARAMETERS & PROCESS IF CONDITIONS 
@@ -254,8 +253,9 @@ matrix careHourlyWageRates = ( ///
 /**************************************************************************************
 * ROUTE TO WORKER FILES 
 **************************************************************************************/
-local run_start_date "`c(current_date)'"
-local run_start_time "`c(current_time)'"
+global run_start_date "`c(current_date)'"
+global run_start_time "`c(current_time)'"
+/*
 /* */
 * prepare simulated and observed data 
 do "${dir_do}/01_prepare_UKHLS_pooled_data.do"
@@ -268,25 +268,37 @@ do "${dir_do}/04_social_care_provided.do"
 do "${dir_do}/05_create_benefit_units.do"
 * reweight data and slice into yearly segments
 do "${dir_do}/06_reweight_and_slice.do"
+
 * impute wealth data for selected years
+/*
 do "${dir_do}/07_was_wealth_data.do"
 forvalues year = $wealthStartYear / $wealthEndYear {
 	global yearWealth = `year'
 	do "${dir_do}/08_wealth_to_ukhls.do"
-}  
+} 
+*/
+
+do "${dir_do}/07_was_wealth_data.do"
+forvalues year = $firstSimYear / $lastSimYear {
+	global yearWealth = `year'
+	do "${dir_do}/08_wealth_to_ukhls.do"
+}
+
 * check data and slice into initial populations
 do "${dir_do}/09_finalise_input_data.do"
 * descriptives for initial populations and full sample (optional) 
 *do "${dir_do}/10_check_yearly_data.do"
+*/
 do "${dir_do}/99_training_data.do"
 
-local run_end_date "`c(current_date)'"
-local run_end_time "`c(current_time)'"
+
+global run_end_date "`c(current_date)'"
+global run_end_time "`c(current_time)'"
 
 display " "
 display "=========================================="
-display "RUN STARTED:  `run_start_date' `run_start_time'"
-display "RUN FINISHED: `run_end_date' `run_end_time'"
+display "RUN STARTED:  $run_start_date $run_start_time"
+display "RUN FINISHED: $run_end_date $run_end_time"
 display "=========================================="
 
 
