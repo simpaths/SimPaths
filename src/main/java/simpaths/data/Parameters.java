@@ -311,7 +311,7 @@ public class Parameters {
     public static int maxAge;										// maximum age possible in simulation
     public static final int AGE_TO_BECOME_RESPONSIBLE = 18;			// Age become reference person of own benefit unit
     public static final int MIN_AGE_LEAVE_PH = 18;                  // Minimum age for a person to leave the parental home
-    public static int MAX_AGE_ADULT_CHILD;                          // Maximum age for a person to remain an adult child in the parental home
+    public static final int MAX_AGE_ADULT_CHILD = 45;                // Maximum age for a person to remain an adult child in the parental home
     // after this age a person stop considering leaving p.h. and stops being an a.c.
     public static final int MIN_AGE_TO_PROVIDE_CARE = 16;           // Minimum age to provide social care
     public static final int MIN_AGE_TO_LEAVE_EDUCATION = 16;		// Minimum age for a person to leave (full-demYear) education
@@ -1018,7 +1018,6 @@ public class Parameters {
         System.out.flush();
 
         maxAge = maxAgeModel;
-        MAX_AGE_ADULT_CHILD = maxAge;
         startYear = startYearModel;
         endYear = endYearModel;
 

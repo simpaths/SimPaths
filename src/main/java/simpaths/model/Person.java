@@ -1217,12 +1217,23 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     private void considerLeavingHome() {
 
         //Age eligibility: only those within the age range to leave the parental home are considered
-        if (demAge < Parameters.MIN_AGE_LEAVE_PH || demAge > Parameters.MAX_AGE_ADULT_CHILD) {
+        if (demAge < Parameters.MIN_AGE_LEAVE_PH) {
+            return;
+        }
+        if (demAge > Parameters.MAX_AGE_ADULT_CHILD) {
+            demAdultChildFlag = Indicator.False;
             return;
         }
 
         //Above the age to leave home, only those still living with their parents are considered (people can move out, but not move back in)
         if (demAge > Parameters.MIN_AGE_LEAVE_PH && !Indicator.True.equals(demAdultChildFlag)) {
+            return;
+        }
+
+        // Match the initial-population definition: once all known parents have retired
+        // or reached statutory retirement age, the person is no longer an adult child.
+        if (areParentsRetiredOrAtStatutoryRetirementAge()) {
+            demAdultChildFlag = Indicator.False;
             return;
         }
 
@@ -1246,6 +1257,42 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             demAdultChildFlag = Indicator.False;
             setupNewHousehold(); //If person leaves home, they set up a new household
         }
+    }
+
+    private boolean areParentsRetiredOrAtStatutoryRetirementAge() {
+        boolean hasKnownParent = false;
+        for (Long parentId : new Long[]{idMother, idFather}) {
+            if (parentId == null) {
+                continue;
+            }
+            hasKnownParent = true;
+            Person parent = findParent(parentId);
+            if (parent == null || !isRetiredOrAtStatutoryRetirementAge(parent)) {
+                return false;
+            }
+        }
+        return hasKnownParent;
+    }
+
+    private Person findParent(Long parentId) {
+        Household household = benefitUnit == null ? null : benefitUnit.getHousehold();
+        if (household == null) {
+            return null;
+        }
+        for (BenefitUnit unit : household.getBenefitUnits()) {
+            for (Person person : unit.getMembers()) {
+                if (parentId.equals(person.getId())) {
+                    return person;
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean isRetiredOrAtStatutoryRetirementAge(Person person) {
+        int statutoryRetirementAge = (int) Parameters.getTimeSeriesValue(
+                getYear(), person.getDemMaleFlag().toString(), TimeSeriesVariable.FixedRetirementAge);
+        return Les_c4.Retired.equals(person.getLabC4()) || person.getDemAge() >= statutoryRetirementAge;
     }
 
 
