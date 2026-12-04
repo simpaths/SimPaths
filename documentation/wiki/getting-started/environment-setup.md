@@ -122,13 +122,13 @@ The first-time setup step is what turns the repository from "compiled" into "run
 For a clean first headless setup, the most explicit route is:
 
 ```bash
-java -jar singlerun.jar -Setup -c UK -s 2019 -g false --rewrite-policy-schedule
+java -jar singlerun.jar -Setup -c UK -s 2021 -g false --rewrite-policy-schedule
 ```
 
 Once that succeeds, a run-only check is straightforward:
 
 ```bash
-java -jar singlerun.jar -Run -c UK -s 2019 -g false
+java -jar singlerun.jar -Run -c UK -s 2021 -g false
 ```
 
 If the policy schedule is already prepared, the repeated-run setup command is:

@@ -53,7 +53,7 @@ mvn clean package
 <div markdown="1">
 
 ```bash
-java -jar singlerun.jar -Setup -c UK -s 2019 -g false --rewrite-policy-schedule
+java -jar singlerun.jar -Setup -c UK -s 2021 -g false --rewrite-policy-schedule
 ```
 
 If `input/UKMOD/UKMODpolicySchedule.xlsx` already exists and matches your donor files, you can omit `--rewrite-policy-schedule`.
@@ -77,7 +77,7 @@ This setup phase does not run the simulation itself. It prepares the model by:
 <div markdown="1">
 
 ```bash
-java -jar singlerun.jar -Run -c UK -s 2019 -g false
+java -jar singlerun.jar -Run -c UK -s 2021 -g false
 ```
 
 In headless mode, the process runs to completion and then exits.
@@ -132,7 +132,7 @@ java -jar singlerun.jar
 
 In GUI mode, SimPaths opens the start-up dialog and then launches the JAS-mine shell. This is useful for interactive exploration, but it is less explicit than the headless route for a first installation check.
 
-For a fresh clone using the bundled training data, follow [First GUI run with bundled training data](../user-guide/gui.md#2-first-gui-run-with-bundled-training-data). It shows the exact start-up options, country, and 2019 start year required to build the local database before starting the simulation.
+For a fresh clone using the bundled training data, follow [First GUI run with bundled training data](../user-guide/gui.md#2-first-gui-run-with-bundled-training-data). It shows the exact start-up options, country, and 2021 start year required to build the local database before starting the simulation.
 
 </section>
 

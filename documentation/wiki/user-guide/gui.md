@@ -41,14 +41,14 @@ Leave **Load new input data for starting populations** and **Select tax and bene
 
 ### 2.3 Select the start year
 
-Select **2019**, then click **next**.
+Select **2021**, then click **next**.
 
-![2019 selected in the simulation start-year dialog](../figures/GUI/First-run%20start%20year.png)
+![2021 selected in the simulation start-year dialog](../figures/GUI/First-run%20start%20year.png)
 
-The 2019 start year is important when using the bundled training data because those data were generated for 2019. If no year is selected, SimPaths uses the default start year of 2011, for which the training database has no household table.
+The 2021 start year is important when using the bundled training data because those data were generated for 2021. If no year is selected, SimPaths uses the default start year of 2011, for which the training database has no household table.
 
 !!! warning "Do not use the default 2011 start year with training data"
-    If setup is skipped or 2019 is not selected, building the model can fail with `Table "HOUSEHOLD_UK_2011" not found`. Return to the start-up dialogs, select the setup options above, and choose 2019.
+    If setup is skipped or 2021 is not selected, building the model can fail with `Table "HOUSEHOLD_UK_2011" not found`. Return to the start-up dialogs, select the setup options above, and choose 2021.
 
 ### 2.4 Build the input database
 
