@@ -79,6 +79,7 @@ public class Parameters {
 		"idfather", 			//id of father
 		"idmother", 			//id of mother
 		"idpartner", 			//id of partner
+        "tu_bu_uk_HeadID",      //id of benefit unit head
 		"dag", 					//age
 		"dct", 					//country
 		"deh", 					//highest education level
@@ -423,7 +424,6 @@ public class Parameters {
     private static int populationProjectionsMaxYear;
     private static int populationProjectionsMinYear;
     private static int populationProjectionsMaxAge;
-    private static MultiKeyCoefficientMap benefitUnitVariableNames;
 
     //RMSE for linear regressions
     private static MultiKeyCoefficientMap coefficientMapRMSE;
@@ -1038,7 +1038,7 @@ public class Parameters {
         projectionsLowEdu = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "align_educLevel.xlsx", "Low", 1);
 
         //Partnership type frequencies
-        partnershipTypesFrequency = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "partnershipTypes2.xlsx", countryString, 2);
+        partnershipTypesFrequency = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "/alignment_files/partnershipTypes2.xlsx", countryString, 2);
         partnershipTypesFrequencyByGenderAndRegion = new LinkedHashMap<Gender, MultiKeyMap<Region, Double>>();	//Create a map of maps to store the frequencies
 
         //Mortality rates
@@ -2105,17 +2105,9 @@ public class Parameters {
     public static LinkedHashMap<Country, String> countryBenefitUnitNames = new LinkedHashMap<>();
 
 
-    public static void setCountryBenefitUnitName() {
-
-        //Benefit unit variable has different name in each country. This method loads the correct name of the benefit unit variable from Excel file system_bu_names.xlsx in the input folder.
-        benefitUnitVariableNames = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "system_bu_names.xlsx", "Names", 1, 1);
-    }
-
     //-----------------------------------------------------------------------------------------------------
     // Access methods
     //-----------------------------------------------------------------------------------------------------
-
-    public static MultiKeyCoefficientMap getBenefitUnitVariableNames() { return benefitUnitVariableNames; }
 
     public static MultinomialRegression<Education> getRegEducationLevel() {return regEducationLevel;}
 
