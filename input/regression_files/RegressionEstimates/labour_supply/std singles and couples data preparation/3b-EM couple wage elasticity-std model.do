@@ -70,10 +70,15 @@ drop _merge
 su hhcon sim_hhcon
 replace hhcon=sim_hhcon  //make hhcon=simulated hhcon
 assert sim_hhcon==hhcon
+//replace income-based regressors 
+replace hhcon_100 = hhcon/100
+replace hhcon2_10000 = hhcon_100^2
+replace lei_hhcon_100 = leisure*hhcon_100
+replace sp_lei_hhcon_100 = sp_leisure*hhcon_100
+
 drop sim_yem sim_yse  //there is no such vbls for female partners in uk_couples.dta
 *replace sp_yem=sim_yem
 *replace sp_yse=sim_yse
-replace sp_ils_dispy=sim_ils_dispy //new
 
 drop sim_*
 gen sim_flag=10  //indicate that this is with simulated female partners wage
@@ -94,9 +99,14 @@ drop _merge
 su hhcon sim_hhcon
 replace hhcon=sim_hhcon  //make hhcon=simulated hhcon
 assert sim_hhcon==hhcon
+//replace income-based regressors 
+replace hhcon_100 = hhcon/100
+replace hhcon2_10000 = hhcon_100^2
+replace lei_hhcon_100 = leisure*hhcon_100
+replace sp_lei_hhcon_100 = sp_leisure*hhcon_100
+
 replace yem=sim_yem
 replace yse=sim_yse
-replace ils_dispy=sim_ils_dispy //new
 
 drop sim_*
 gen sim_flag=11   //indicate that this is with simulated male partners wage

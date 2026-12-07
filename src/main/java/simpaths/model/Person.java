@@ -1146,8 +1146,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         if (!Parameters.flagUnemployment)
             return;
 
-        // J1 is estimated for people old enough to seek work, no longer in
-        // education, and no older than the force-retirement age.
+        // J1 is estimated for people old enough to seek work and no longer in
+        // education. Keep the simulation's flexible-labour-supply upper bound
+        // here rather than the do-file's age_force_retire sample cutoff: the
+        // model deliberately allows retired people to work.
         if (demAge < Parameters.MIN_AGE_FLEXIBLE_LABOUR_SUPPLY
                 || demAge > Parameters.MAX_AGE_FLEXIBLE_LABOUR_SUPPLY
                 || Education.InEducation.equals(eduHighestC4))
@@ -3963,7 +3965,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 return getUnemploymentRateByGenderEducationAgeYear(getDemMaleFlag(), getEduHighestC4(), getDemAge(), getYear());
             }
             case unemploymentRate -> {
-                return getDoubleValue(Variables.UnemploymentRate);
+                // J1 uses the national UK unemployment-rate index constructed
+                // in 14_reg_unemployment.do, not the legacy U1a-U1d series.
+                return Parameters.getNationalUnemploymentRate(getYear());
             }
             case Year -> {
                 return (Parameters.isFixTimeTrend && getYear() >= Parameters.timeTrendStopsIn) ? (double) Parameters.timeTrendStopsIn : (double) getYear();

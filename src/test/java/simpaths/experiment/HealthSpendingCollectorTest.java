@@ -176,7 +176,7 @@ class HealthSpendingCollectorTest {
         assertTrue(readme.contains("HealthSpendingStatistics.csv"));
         assertTrue(readme.contains("HealthSpendingByAge.csv"));
         assertTrue(readme.contains("HealthStatistics.csv"));
-        assertTrue(readme.contains("input/age_by_sex_health_cost_profile.xlsx"));
+        assertTrue(readme.contains("input/model_parameters/age_by_sex_health_cost_profile.xlsx"));
         assertTrue(readme.contains("Ages 102+ remain distinct rows but use the age-101 cost"));
         assertTrue(readme.contains("`2028` labels 2028-29"));
         assertTrue(readme.contains("annual, not equivalised, and in real-2015 pounds"));
