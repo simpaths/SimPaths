@@ -8,12 +8,12 @@
 foreach var in idhh idperson idpartner idfather idmother dct drgn1 dwt dnc02 dnc dgn dgnsp dag dagsq dhe dhesp dcpst ///
     ded deh_c3 deh_c4 der dehsp_c3 dehsp_c4 dehm_c3 dehf_c3 dehmf_c3 dcpen dcpyy dcpex ///
     dlltsd dlltsd01 dlrtrd drtren dlftphm dhhtp_c4 dhhtp_c8 dhm dhm_ghq ///
-    jbhrs jshrs j2hrs jbstat les_c3 les_c4 lessp_c3 lessp_c4 lesdf_c4 ydses_c5 scghq2_dv ///
+    jbhrs jshrs j2hrs jbstat les_c3 les_c4 les_c5 lessp_c3 lessp_c4 lessp_c5 lesdf_c4 ydses_c5 scghq2_dv ///
     ypnbihs_dv yptciihs_dv yplgrs_dv swv sedex ssscp sprfm sedag stm dagsp lhw l1_lhw ///
     pno ppno hgbioad1 hgbioad2 der obs_earnings_hourly l1_obs_earnings_hourly ///
     dhh_owned econ_benefits econ_benefits_nonuc econ_benefits_uc ///
     scghq2_dv_miss_flag dchpd dagpns dagpns_sp CPI lesnr_c2 dlltsd01 dlltsd_sp dlltsd01_sp ///
-    ypnoab flag* dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls dot dot01 unemp new_rel {
+    ypnoab flag* dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls dot dot01 unemp unemp01 new_rel ybunb parents_known parents_ypnb {
         qui recode `var' (-9/-1=.)
 }
 
@@ -189,22 +189,41 @@ gen L_Ydses_c5_Q3 = (L1.ydses_c5 == 3) if !missing(L1.ydses_c5)
 gen L_Ydses_c5_Q4 = (L1.ydses_c5 == 4) if !missing(L1.ydses_c5)
 gen L_Ydses_c5_Q5 = (L1.ydses_c5 == 5) if !missing(L1.ydses_c5)
 
-gen yHhQuintilesMonthC5 = ydses_c5
+gen yBuQuintilesMonthC5 = ydses_c5
 
-gen yHhQuintilesMonthC5Q1 = (ydses_c5 == 1) if !missing(ydses_c5)
-gen yHhQuintilesMonthC5Q2 = (ydses_c5 == 2) if !missing(ydses_c5)
-gen yHhQuintilesMonthC5Q3 = (ydses_c5 == 3) if !missing(ydses_c5)
-gen yHhQuintilesMonthC5Q4 = (ydses_c5 == 4) if !missing(ydses_c5)
-gen yHhQuintilesMonthC5Q5 = (ydses_c5 == 5) if !missing(ydses_c5)
+gen yBuQuintilesMonthC5Q1 = (ydses_c5 == 1) if !missing(ydses_c5)
+gen yBuQuintilesMonthC5Q2 = (ydses_c5 == 2) if !missing(ydses_c5)
+gen yBuQuintilesMonthC5Q3 = (ydses_c5 == 3) if !missing(ydses_c5)
+gen yBuQuintilesMonthC5Q4 = (ydses_c5 == 4) if !missing(ydses_c5)
+gen yBuQuintilesMonthC5Q5 = (ydses_c5 == 5) if !missing(ydses_c5)
 
-gen yHhQuintilesMonthC5L1 = L1.ydses_c5
+gen yBuQuintilesMonthC5L1 = L1.ydses_c5
 
-gen yHhQuintilesMonthC5Q1L1 = (L1.ydses_c5 == 1) if !missing(L1.ydses_c5)
-gen yHhQuintilesMonthC5Q2L1 = (L1.ydses_c5 == 2) if !missing(L1.ydses_c5)
-gen yHhQuintilesMonthC5Q3L1 = (L1.ydses_c5 == 3) if !missing(L1.ydses_c5)
-gen yHhQuintilesMonthC5Q4L1 = (L1.ydses_c5 == 4) if !missing(L1.ydses_c5)
-gen yHhQuintilesMonthC5Q5L1 = (L1.ydses_c5 == 5) if !missing(L1.ydses_c5)
+gen yBuQuintilesMonthC5Q1L1 = (L1.ydses_c5 == 1) if !missing(L1.ydses_c5)
+gen yBuQuintilesMonthC5Q2L1 = (L1.ydses_c5 == 2) if !missing(L1.ydses_c5)
+gen yBuQuintilesMonthC5Q3L1 = (L1.ydses_c5 == 3) if !missing(L1.ydses_c5)
+gen yBuQuintilesMonthC5Q4L1 = (L1.ydses_c5 == 4) if !missing(L1.ydses_c5)
+gen yBuQuintilesMonthC5Q5L1 = (L1.ydses_c5 == 5) if !missing(L1.ydses_c5)
 
+* parental income quintiles 
+gen yNonBenParentsGrossMonthL1=l.parents_ypnb
+bysort swv: egen yNonBenParentsGrossMonthQL1 = xtile(yNonBenParentsGrossMonthL1), nq(5)
+tabulate yNonBenParentsGrossMonthQL1, generate(yNonBenParentsGrossMonthQL1)
+
+rename yNonBenParentsGrossMonthQL11 yNonBenParentsGrossMonthQ1L1  
+rename yNonBenParentsGrossMonthQL12 yNonBenParentsGrossMonthQ2L1
+rename yNonBenParentsGrossMonthQL13 yNonBenParentsGrossMonthQ3L1
+rename yNonBenParentsGrossMonthQL14 yNonBenParentsGrossMonthQ4L1
+rename yNonBenParentsGrossMonthQL15 yNonBenParentsGrossMonthQ5L1
+
+*interaction with dummy for parents known 
+xtset idperson swv
+gen demParentsKnownFlagL1 = L.parents_known
+
+forvalues n=1(1)5{
+gen demParentsKnownFlag_yQ`n'L1=demParentsKnownFlagL1*yNonBenParentsGrossMonthQ`n'L1
+replace demParentsKnownFlag_yQ`n'L1=0 if demParentsKnownFlagL1==0 
+}
 
 /*--------------------------------------------------*/
 /* Continuous income variables                      */
@@ -394,6 +413,45 @@ gen labStatusC4RetiredL1     = (L1.les_c4 == 4) if !missing(L1.les_c4)
 
 
 /*--------------------------------------------------
+Own labour status C5
+--------------------------------------------------*/
+gen labStatusC5 = les_c5
+gen labStatusC5L1 = L1.les_c5
+
+gen labStatusC5Employed   = (les_c5 == 1) if !missing(les_c5)
+gen labStatusC5Student    = (les_c5 == 2) if !missing(les_c5)
+gen labStatusC5Inactive   = (les_c5 == 3) if !missing(les_c5)
+gen labStatusC5Retired    = (les_c5 == 4) if !missing(les_c5)
+gen labStatusC5Unemployed = (les_c5 == 5) if !missing(les_c5)
+
+gen labStatusC5EmployedL1   = (L1.les_c5 == 1) if !missing(L1.les_c5)
+gen labStatusC5StudentL1    = (L1.les_c5 == 2) if !missing(L1.les_c5)
+gen labStatusC5InactiveL1   = (L1.les_c5 == 3) if !missing(L1.les_c5)
+gen labStatusC5RetiredL1    = (L1.les_c5 == 4) if !missing(L1.les_c5)
+gen labStatusC5UnemployedL1 = (L1.les_c5 == 5) if !missing(L1.les_c5)
+
+
+/*--------------------------------------------------
+Partner labour status C5
+--------------------------------------------------*/
+
+gen labStatusPartnerC5 = lessp_c5
+gen labStatusPartnerC5L1 = L1.lessp_c5
+
+gen labStatusPartnerC5Employed    = (lessp_c5 == 1) if !missing(lessp_c5)
+gen labStatusPartnerC5Student     = (lessp_c5 == 2) if !missing(lessp_c5)
+gen labStatusPartnerC5Inactive    = (lessp_c5 == 3) if !missing(lessp_c5)
+gen labStatusPartnerC5Retired     = (lessp_c5 == 4) if !missing(lessp_c5)
+gen labStatusPartnerC5Unemployed  = (lessp_c5 == 5) if !missing(lessp_c5)
+
+gen labStatusPartnerC5EmployedL1    = (L1.lessp_c5 == 1) if !missing(L1.lessp_c5)
+gen labStatusPartnerC5StudentL1     = (L1.lessp_c5 == 2) if !missing(L1.lessp_c5)
+gen labStatusPartnerC5InactiveL1    = (L1.lessp_c5 == 3) if !missing(L1.lessp_c5)
+gen labStatusPartnerC5RetiredL1     = (L1.lessp_c5 == 4) if !missing(L1.lessp_c5)
+gen labStatusPartnerC5UnemployedL1  = (L1.lessp_c5 == 5) if !missing(L1.lessp_c5)
+
+
+/*--------------------------------------------------
 Joint labour status
 --------------------------------------------------*/
 gen Lesdf_c4 = lesdf_c4
@@ -430,6 +488,17 @@ gen labStatusC4Student_MaleL1     = L1.labStatusC4Student_Male
 gen labStatusC4NotEmployed_MaleL1 = L1.labStatusC4NotEmployed_Male
 gen labStatusC4Retired_MaleL1     = L1.labStatusC4Retired_Male
 
+gen labStatusC5Employed_Male    = Dgn * labStatusC5Employed
+gen labStatusC5Student_Male     = Dgn * labStatusC5Student
+gen labStatusC5Inactive_Male    = Dgn * labStatusC5Inactive
+gen labStatusC5Retired_Male     = Dgn * labStatusC5Retired
+gen labStatusC5Unemployed_Male  = Dgn * labStatusC5Unemployed
+
+gen labStatusC5Employed_MaleL1    = L1.labStatusC5Employed
+gen labStatusC5Student_MaleL1     = L1.labStatusC5Student
+gen labStatusC5Inactive_MaleL1    = L1.labStatusC5Inactive
+gen labStatusC5Retired_MaleL1     = L1.labStatusC5Retired
+gen labStatusC5Unemployed_MaleL1  = L1.labStatusC5Unemployed
 
 *==================================================
 * Education dummies
@@ -817,6 +886,18 @@ gen demDChild0to2L1 = (L1.dnc02 > 0) if !missing(L1.dnc02)
 /* INTERACTIONS          */
 /*==================================================*/
 
+
+/*--------------------------------------------------*/
+/* Demographics & Gender                                     */
+/*--------------------------------------------------*/
+gen demAge_demMaleFlag = demAge * demMaleFlag
+
+gen demNChildL1_demMaleFlag = demNChildL1 * demMaleFlag
+
+gen demNChild0to2L1_demMaleFlag = demNChild0to2L1 * demMaleFlag
+
+gen demPartneredL1_demMaleFlag = demPartnerStatusPartneredL1 * demMaleFlag
+
 /*--------------------------------------------------*/
 /* Education × demographics                         */
 /*--------------------------------------------------*/
@@ -830,6 +911,10 @@ gen Ded_Dgn = Ded * Dgn if !missing(Ded, Dgn)
 gen eduSampleFlag_demMaleFlag = eduSampleFlag * demMaleFlag if !missing(eduSampleFlag, demMaleFlag)
 
 gen eduSampleFlag_Male = eduSampleFlag * demMaleFlag if !missing(eduSampleFlag, demMaleFlag)
+
+gen eduHighestC4Medium_demMaleFlag = eduHighestC4Medium * demMaleFlag
+
+gen eduHighestC4Low_demMaleFlag = eduHighestC4Low * demMaleFlag
 
 
 /*--------------------------------------------------*/
@@ -864,13 +949,13 @@ forvalues i = 1/5 {
     gen Ded_Ydses_c5_Q`i'_L1 = Ded * L1.Ydses_c5_Q`i' if !missing(Ded, L1.Ydses_c5_Q`i')
 }
 
-gen eduSampleFlag_Q2L1 = eduSampleFlag * yHhQuintilesMonthC5Q2L1 if !missing(eduSampleFlag, yHhQuintilesMonthC5Q2L1)
+gen eduSampleFlag_Q2L1 = eduSampleFlag * yBuQuintilesMonthC5Q2L1 if !missing(eduSampleFlag, yBuQuintilesMonthC5Q2L1)
 
-gen eduSampleFlag_Q3L1 = eduSampleFlag * yHhQuintilesMonthC5Q3L1 if !missing(eduSampleFlag, yHhQuintilesMonthC5Q3L1)
+gen eduSampleFlag_Q3L1 = eduSampleFlag * yBuQuintilesMonthC5Q3L1 if !missing(eduSampleFlag, yBuQuintilesMonthC5Q3L1)
 
-gen eduSampleFlag_Q4L1 = eduSampleFlag * yHhQuintilesMonthC5Q4L1 if !missing(eduSampleFlag, yHhQuintilesMonthC5Q4L1)
+gen eduSampleFlag_Q4L1 = eduSampleFlag * yBuQuintilesMonthC5Q4L1 if !missing(eduSampleFlag, yBuQuintilesMonthC5Q4L1)
 
-gen eduSampleFlag_Q5L1 = eduSampleFlag * yHhQuintilesMonthC5Q5L1 if !missing(eduSampleFlag, yHhQuintilesMonthC5Q5L1)
+gen eduSampleFlag_Q5L1 = eduSampleFlag * yBuQuintilesMonthC5Q5L1 if !missing(eduSampleFlag, yBuQuintilesMonthC5Q5L1)
 
 
 /*--------------------------------------------------*/
@@ -912,6 +997,11 @@ gen Ded_Dhe = Dhe * Ded if !missing(Dhe, Ded)
 gen Reached_Retirement_Age_Les = Reached_Retirement_Age * L1.Les_c3_NotEmployed if !missing(Reached_Retirement_Age, L1.Les_c3_NotEmployed)
 
 gen demPensAgeFlag_NotEmployedL1 = demPensAgeFlag * labStatusC3NotEmployedL1 if !missing(demPensAgeFlag, labStatusC3NotEmployedL1)
+
+gen demPensAgeFlag_UnemployedL1 = demPensAgeFlag * labStatusC5UnemployedL1 if !missing(demPensAgeFlag, labStatusC5UnemployedL1)
+
+gen demPensAgeFlag_InactiveL1 = demPensAgeFlag * labStatusC5InactiveL1 if !missing(demPensAgeFlag, labStatusC5InactiveL1)
+
 
 
 /*--------------------------------------------------*/
@@ -1359,7 +1449,8 @@ gen Dhm = dhm
 gen Dhm_L1 = L1.Dhm if !missing(L1.Dhm)
 
 gen Dhmghq = dhm_ghq
-gen Dhmghq_L1 = L1.Dhmghq if !missing(L1.Dhmghq)
+gen Dhmghq_L1 = L1.Dhmghq if !missing(L1.Dhmghq)
+
 
 gen Dls = dls
 gen Dls_L1 = L1.Dls if !missing(L1.Dls)

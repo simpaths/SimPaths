@@ -4,7 +4,7 @@
 * OBJECT: 			Heckman regressions
 * AUTHORS:			Patryk Bronka, Daria Popova, Justin van de Ven, 
 * 					Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		19 May 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP) 
 ********************************************************************************
 ********************************************************************************
 * NOTES: 			Strategy:
@@ -44,7 +44,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "This file contains regression estimates from the first stage of the Heckman selection model used to estimates wages."
 putexcel A2 = "Authors:", bold
 putexcel B2 = "Patryk Bronka, Justin Van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett"
-putexcel A3 = "Last edit: 19 May 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP) "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -68,7 +68,7 @@ putexcel A1 = "Description:"
 putexcel B1 = "This file contains regression estimates used to calculate potential wages for males and females in the simulation."
 putexcel A2 = "Authors:", bold
 putexcel B2 = "Patryk Bronka, Justin Van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett"
-putexcel A3 = "Last edit: 19 May 2026 (DP) "
+putexcel A3 = "Last edit: 16 Nov 2026 (DP) "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -217,8 +217,10 @@ $ethnicity
 
 #delimit ;
 global seln_eqn
-labStatusC3StudentL1 
-labStatusC3NotEmployedL1 
+labStatusC5StudentL1 
+labStatusC5InactiveL1
+labStatusC5RetiredL1 
+labStatusC5UnemployedL1 
 demAge 
 demAgeSq 
 eduHighestC4Medium
@@ -305,8 +307,10 @@ $ethnicity
 
 #delimit ;
 global seln_eqn
-labStatusC3StudentL1 
-labStatusC3NotEmployedL1 
+labStatusC5StudentL1 
+labStatusC5InactiveL1
+labStatusC5RetiredL1 
+labStatusC5UnemployedL1 
 demAge 
 demAgeSq 
 eduHighestC4Medium

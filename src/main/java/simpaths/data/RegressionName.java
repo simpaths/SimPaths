@@ -87,6 +87,8 @@ public enum RegressionName {
     WealthFinancialFW2c(RegressionType.Linear),
     WealthFinancialFW2d(RegressionType.Linear),
 
+    UnemploymentJ1(RegressionType.Probit),
+    // Legacy names retained for compatibility with saved regression metadata.
     UnemploymentU1a(RegressionType.Probit),
     UnemploymentU1b(RegressionType.Probit),
     UnemploymentU1c(RegressionType.Probit),

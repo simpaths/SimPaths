@@ -4,9 +4,9 @@
 * DESCRIPTION:          This file creates initial population variables in the UKHLS pooled sample
 ***************************************************************************************
 * COUNTRY:              UK
-* DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave n]
+* DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          15 Jan 2026 DP
+* LAST UPDATE:          18 Nov 2026 DP
 * NOTES:				Called from 00_master.do - see master file for further details
 *						Use -9 for missing values 
 *
@@ -115,10 +115,10 @@ lab define dgn 1 "men" 0 "women"
 lab val dgn dgn 
 
 // Impute missing values using lagged/lead values up to 13 previous waves
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dgn = l`i'.dgn if dgn==-9  & (l`i'.dgn !=-9) & idperson==l`i'.idperson
     }
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dgn = f`i'.dgn if dgn==-9 & (f`i'.dgn !=-9) & idperson==f`i'.idperson
     }
 //fre dgn
@@ -147,10 +147,10 @@ gen dag= age_dv
 sort idperson swv 
 
 // Impute missing values using lagged/lead values up to 13 previous waves
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dag = l`i'.dag+`i' if dag==-9 & (l`i'.dag !=-9) & idperson==l`i'.idperson
     }
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dag = f`i'.dag-`i' if dag==-9 & (f`i'.dag !=-9) & idperson==f`i'.idperson
     }
 //fre dag
@@ -241,10 +241,10 @@ lab values dgnsp dgn
 
 sort idperson swv 
 // Impute missing values using lagged values of dgnsp up to 13 previous waves
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dgnsp = l`i'.dgnsp if dgnsp==-9 & (l`i'.dgnsp!=-9) & idpartner == l`i'.idpartner
     }
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dgnsp = f`i'.dgnsp if dgnsp==-9 & (f`i'.dgnsp!=-9) & idpartner == f`i'.idpartner
     }
 //fre dgnsp if idpartner>0 
@@ -267,10 +267,10 @@ drop _merge
 
 sort idperson swv 
 // Impute missing values using lagged values of dagsp  up to 13 previous waves
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dagsp = l`i'.dagsp if dagsp ==-9 & (l`i'.dagsp !=-9) & idpartner == l`i'.idpartner
     }
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dagsp = f`i'.dagsp if dagsp ==-9 & (f`i'.dagsp !=-9) & idpartner == f`i'.idpartner
     }
 //fre dagsp if idpartner>0 
@@ -569,7 +569,7 @@ in the UK is typically around 21 to 23 years old.
 sort idperson swv 
 xtset idperson swv
 gen ded = 0 
-replace ded = 1 if jbstat==7 & l.jbstat==. & dag <= 23 //currently in education and were not participating in the previous wave and aged<=23 years 
+replace ded = 1 if jbstat==7 & l.jbstat==. & dag <= $max_ded_age //currently in education and were not participating in the previous wave and aged<=23 years 
 replace ded = 1 if jbstat==7 & l.ded == 1   //currently in education and were in education in the previous wave   
 replace ded = 1 if dag < ${age_leave_school}  //Everyone under 16 should be in education - this inludes some obs where jbstat!=7
 la val ded dummy
@@ -592,8 +592,8 @@ sort idperson swv
 
 count if ded == 1 & ded[_n-1] == 0 & idperson == idperson[_n-1] 	//  2,049 obs 
 
-* Age in estimation limited to 16-29
-//tab dag ded 
+
+
 
 
 /*********************************Activity status*****************************/
@@ -609,7 +609,248 @@ replace les_c3 = 2 if dag <= ${age_leave_school}
 //People below age to leave home are not at risk of work so set activity status to not employed if not a student
 replace les_c3 = 3 if dag < ${age_becomes_responsible} & les_c3 != 2
 //fre les_c3
-replace les_c3 = -9 if les_c3 == . //(69,043 real changes made)
+replace les_c3 = -9 if les_c3 == . 
+tab les_c3 ded 
+ 
+
+/*********************** Activity status variable with retirement *************/
+* les_c4 adds retired status to les_c3.
+clonevar les_c4 = les_c3
+replace les_c4 = 4 if jbstat == 4
+
+lab var les_c4 "LABOUR MARKET: Activity status"
+lab define les_c4 1 "Employed or self-employed" 2 "Student" ///
+                  3 "Not employed" 4 "Retired"
+lab val les_c4 les_c4
+//fre les_c4
+
+/*
+Conditions imposed for consistency with SimPaths:
+    - Cannot retire below a given age.
+    - Retirement is not an absorbing state.
+    - No maximum retirement age restriction.
+    - Transitions from retirement to inactivity or student status are not allowed.
+    - Transitions from retirement to employment and unemployment are determined
+      by the LS module and unemployment probit (J1), respectively.
+*/
+
+tab2 les_c3 les_c4
+
+* Impose consistency across les_c3 and les_c4.
+replace les_c3 = 3 if les_c4 == 4
+
+* Rule out retirement before a certain age.
+gen flag_no_retire_young = (dag < ${age_can_retire} & les_c4 == 4)
+
+lab var flag_no_retire_young ///
+    "FLAG: Made non-employed because stated to retire before the age of 50"
+
+replace les_c4 = 3 if dag < ${age_can_retire} & les_c4 == 4
+
+/*
+* Make retirement an absorbing state (OLD ASSUMPTION).
+sort idperson swv
+
+gen flag_retire_absorb = 0 if les_c4 == 4
+replace flag_retire_absorb = 0 if idperson == idperson[_n-1] & ///
+    flag_retire_absorb[_n-1] == 0
+
+replace flag_retire_absorb = 1 if les_c4 != 4 & flag_retire_absorb == 0
+replace flag_retire_absorb = 0 if flag_retire_absorb == .
+
+lab var flag_retire_absorb ///
+    "FLAG: Changed activity status due to retirement absorbing assumption"
+
+replace les_c4 = 4 if idperson == idperson[_n-1] & les_c4[_n-1] == 4 & ///
+    les_c4 != 4
+*/
+
+/*
+* Force retirement above a certain age (OLD ASSUMPTION).
+gen flag_retire_force = 0
+replace flag_retire_force = 1 if dag >= ${age_force_retire} & les_c4 != 4
+
+lab var flag_retire_force ///
+    "FLAG: Forced into retirement due to age (after absorbing assumption)"
+
+replace les_c3 = 3 if dag >= ${age_force_retire}
+replace les_c4 = 4 if dag >= ${age_force_retire}
+*/
+
+* Make les_c3 consistent with changes made to les_c4.
+replace les_c3 = 3 if les_c4 == 4
+
+* Check consistency.
+tab2 les_c3 les_c4, row
+
+replace les_c4 = -9 if les_c4 == .
+
+/*
+fre les_c4
+tab les_c4 swv, col
+bys swv: sum les_c4
+*/
+tab les_c4 ded
+
+/******************************Unemployment dummy***************************/
+gen unemp = (jbstat == 3)
+replace unemp = -9 if les_c3 == -9
+replace unemp = -9 if dag < $age_seek_employment 
+
+lab var unemp "Unemployed dummy"
+
+/* 
+fre unemp
+tab unemp swv, col 
+bys swv: sum unemp
+*/
+
+* CHANGE: Retirement does not rule out unemployment.
+* Retired individuals can transition to unemployment through probit J1.
+
+/* OLD RULE: Removed because retirement is no longer absorbing.
+gen flag_unemp_to_retire = (les_c4 == 4 & unemp == 1)
+
+lab var flag_unemp_to_retire ///
+    "FLAG: Replaced unemployed with 0 due to retirement status enforcement"
+
+replace unemp = 0 if les_c4 == 4 & unemp == 1
+*/
+
+* Check consistency 
+tab les_c3 unemp 
+tab les_c4 unemp
+
+
+/***********************ILO unemployment indicator***************************/
+/*The ILO definition of unemployment requires a person to meet three criteria simultaneously: 
+1. Not in employment: did not work for pay or profit during the reference week.
+2. Actively seeking work: took specific steps to find employment or establish a business during the previous four weeks (or one month).
+3. Available for work: could start working, generally within the reference week or the following two weeks.
+
+fre jbhas //did paid work last week
+fre jboff //no work last week but has paid job
+fre julk4wk //looked for work last 4 weeks
+fre jubgn //able to start work within 2 weeks
+*/
+
+* ILO unemployment: basic criteria
+gen unemp_ilo = .
+replace unemp_ilo = 1 if jbhas==2 & jboff==2 & julk4wk==1 & jubgn==1
+
+replace unemp_ilo = 0 if jbhas==1 | jboff==1 | (jbhas==2 & jboff==2 & julk4wk==2) ///
+    | (jbhas==2 & jboff==2 & julk4wk==1 & jubgn==2)
+label var unemp_ilo "ILO unemployment (approximation)"
+
+* Check if in receipt of unemployment benefits  
+/*pbnft4 -- Income types received: Job Seekers Allowance (Unemployment) and/or Income Support
+*/
+gen unempben1 = (pbnft4 == 1) if !missing(pbnft4)
+
+* Second check: unemployment benefit income based on ficode (income is computed in 01_prepare_ukhls_pooled_data)
+gen unempben2 = (inc_unemp > 0) if !missing(inc_unemp)
+
+* Combined unemployment indicator 
+gen unemp01 = (unemp_ilo == 1 | unempben1 == 1 | unempben2 == 1)
+
+replace unemp01 = -9 if les_c4 == -9 
+replace unemp01 = -9 if dag < $age_seek_employment 
+
+label var unemp01 "Unemployed (ILO or receives JSA)"
+
+* Flag inconsistencies with employment status
+gen flag_unemp01_employed = (les_c4 == 1 & unemp01 == 1)
+label var flag_unemp01_employed ///
+    "FLAG: Unemployed classification conflicts with employment"
+fre flag_unemp01_employed
+replace unemp01 = 0 if les_c4 == 1 & unemp01 == 1
+
+* CHANGE: Retired individuals can be unemployed, and we prioritise unemployment status.
+* Remove the previous rule forcing unemployment to zero for retirees.
+* Their transitions to unemployment are determined by probit J1.
+
+/* OLD RULE: Removed because retirement is no longer absorbing.
+gen flag_unemp01_retired = (les_c4 == 4 & unemp01 == 1)
+label var flag_unemp01_retired ///
+    "FLAG: Unemployed classification conflicts with retirement"
+fre flag_unemp01_retired
+replace unemp01 = 0 if les_c4 == 4 & unemp01 == 1
+*/
+* New rule: If unemployed and retired ==> priorotise retirement.
+gen flag_unemp01_retired = (les_c4 == 4 & unemp01 == 1)
+label var flag_unemp01_retired ///
+    "FLAG: Unemployed classification conflicts with retirement"
+replace les_c4 = 3 if les_c4 == 4 & unemp01 == 1
+
+fre unemp unemp01
+fre flag_unemp01_employed
+fre flag_unemp01_retired
+tab les_c3 unemp01 
+tab les_c4 unemp01 
+tab unemp unemp01
+tab unemp unemp01, r nof
+
+
+/*********** Enforce retirement and activity-status transitions ***********/
+
+sort idperson swv
+
+* Identify individuals who were retired in the previous wave.
+gen lag_retired = (l1.les_c4 == 4) if !missing(l1.les_c4)
+
+* 1. Retired individuals cannot transition to student status.
+replace les_c3 = 3 if lag_retired == 1 & les_c3 == 2
+replace les_c4 = 3 if lag_retired == 1 & les_c4 == 2
+
+* Retired individuals cannot transition to inactivity.
+* Transitions to unemployment and employment remain allowed.
+replace les_c4 = 4 if lag_retired == 1 & unemp01 == 0 & les_c4 == 3
+replace les_c3 = 3 if les_c4 == 4
+
+* 2. Distinguish unemployment from inactivity using unemp01.
+* unemp01 = 1: unemployed.
+* unemp01 = 0: inactive, if not employed, student or retired.
+
+* Check transitions from previous retirement.
+tab lag_retired les_c4, row
+tab lag_retired les_c3, row
+
+* Check consistency between unemployment and activity status.
+tab les_c3 unemp01, row
+
+* Students are not at risk of work in the labour-supply model.
+* Therefore, they cannot be classified as unemployed.
+replace unemp01 = 0 if les_c4 == 2
+tab les_c3 unemp01, row
+tab les_c4 unemp01, row
+
+
+/*********************** Activity status variable with unemployment*************/
+* les_c5 adds unemployment status to les_c4.
+clonevar les_c5 = les_c4
+replace les_c5 = 5 if unemp01 == 1
+
+
+lab var les_c5 "LABOUR MARKET: Activity status (with unemployment)"
+lab define les_c5 1 "Employed or self-employed" 2 "Student" ///
+                  3 "Inactive" 4 "Retired" 5 "Unemployed"
+lab val les_c5 les_c5
+
+fre les_c5
+tab les_c4 les_c5, row
+tab les_c5 unemp01, row
+
+
+* reconside labour market status with initial education spell 
+* ==> Must be students if in initial education spell  
+replace les_c5=2 if les_c5==3 & ded==1 
+replace les_c4=2 if les_c4==3 & ded==1 
+replace les_c3=2 if les_c3==3 & ded==1 
+
+tab les_c5 ded , row
+tab les_c4 ded , row
+tab les_c3 ded , row
+
 
 
 /******************************** Student dummy *********************************/
@@ -626,6 +867,8 @@ tab les_c4 student
 gen non_student = (les_c3 != 2)
 replace non_student = . if les_c3 == -9		
 
+tab studentflag ded, r
+tab non_student ded, r
 
 /******************************Education status*******************************/
 /*Use hiqual variable, code negative values to missing
@@ -638,7 +881,7 @@ replace hiqual_dv = . if hiqual_dv < 0
 sort  idperson swv
 
 // Impute missing values using lagged values of up to 13 previous waves
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
 replace hiqual_dv = l`i'.hiqual_dv if missing(hiqual_dv) & !missing(l`i'.hiqual_dv) & jbstat != 7 
 }
 recode hiqual_dv (1 = 1 "High") ///
@@ -912,10 +1155,9 @@ fre dehf_c3 if dgn>0 & dag>0
 *Identify the highest parental education status 
 //recode dehm_c3 dehf_c3 (.=0) 
 cap drop dehmf_c3
-egen dehmf_c3 = rowmax(dehm_c3 dehf_c3)
+egen dehmf_c3 = rowmin(dehm_c3 dehf_c3) //note we need to use rowmin here because highest is 1 and lowest is 3
 lab var dehmf_c3 "highest parental education status"
 fre dehmf_c3
-//recode dehm_c3 dehf_c3 (0=.) 
 fre dehmf_c3 if dehm_c3==. 
 fre dehmf_c3 if dehf_c3==. 
 
@@ -953,7 +1195,7 @@ recode imp_dehmf_c3_recoded ///
 	(3 = 1) ///
 	, gen(imp_dehmf_c3)
 
-tab2 imp_dehmf_c3_recoded imp_dehmf_c3
+tab2 imp_dehmf_c3_recoded imp_dehmf_c3, m
 
 cap gen dehmf_c3_flag = missing(dehmf_c3) 
 lab var dehmf_c3_flag "=1 if dehmf_c3 is imputed"
@@ -963,7 +1205,6 @@ lab define dehmf_c3 1 "High" 2 "Medium" 3 "Low"
 bys dehmf_c3_flag: fre dehmf_c3
 drop dehmf_c3_recoded dgn2 dag2 drgn12 _Idgn2_1 _Iswv_* pred_probs* max_prob imp_dehmf_c3_recoded imp_dehmf_c3
 
- 
 
 /****************************Return to education*******************************/
 sort idperson swv
@@ -975,6 +1216,9 @@ replace der = 1 if jbstat==7 & l.jbstat !=7 & l.jbstat<.
 la val der dummy
 la var der "Return to education"
 //fre der
+
+tab studentflag der
+tab les_c5 der
 
 
 /*****************************Partnership status*******************************/
@@ -1005,8 +1249,7 @@ replace dcpst = 2 if dag < ${age_form_partnership}
 * Check consistency 
 tab dun dcpst
 
-
-/****************************** WIDOW STATUS **********************************/
+/****************************** Widow Status **********************************/
 fre mastat_dv /*mastat_dv -- De facto marital status
 	0  Child under 16
 	1  Single and never married/in	
@@ -1088,105 +1331,289 @@ gen dcpagdf = dag - dagsp if (dag > 0 & dagsp > 0) //Leave with negative values?
 la var dcpagdf "Partner's age difference"
 
 
+/******************************Civil servant status***************************/
+gen lcs=0
+// Use SIC 2007 condensed version
+replace lcs=1 if jbsic07_cc==84
+la var lcs "Civil Servant"
+lab val lcs dummy 
+//fre lcs 
 
-/***********************Activity status variable with retirement*************/
-*Les_c4 adds retired status to les_c3. 
-clonevar les_c4 = les_c3
-replace les_c4 = 4 if jbstat==4 
-lab var les_c4 "LABOUR MARKET: Activity status"
-lab define les_c4  1 "Employed or self-employed"  2 "Student"  3 "Not employed"  4 "Retired"
-lab val les_c4 les_c4
-//fre les_c4
+/***********************************Hours of work*****************************/
+// lhw is the sum of the below, but don't want to take -9 into account. Recode into missing value.
+recode jbhrs (-9/-1 . = .)
+recode jbot (-9/-1 . = .)
+recode jshrs (-9/-1 . = .)
+
+egen lhw=rowtotal(jbhrs jbot jshrs)
+replace lhw = ceil(lhw)
+replace lhw=. if missing(jbhrs) & missing(jbot) & missing(jshrs)
+
+
+la var lhw "Hours worked per week (capped at 126)"
+replace lhw = $max_lhw if lhw > $max_lhw & !missing(lhw) //ensure lhw doesn't go above weekly max 168 minus 6*7 hours of sleep.
+
+
+// Lag(1) of hours of work
+xtset // check if xtset correct
+gen l1_lhw = l1.lhw
+
+replace l1_lhw = lhw if l1.les_c4 == 1 & les_c4 == 1 & missing(l1_lhw) // replace lagged value with current value if employed last period and this period
+replace l1_lhw = lhw if les_c4 == 1 & missing(l1_lhw) // replace lagged value with current value if above not successful
+
+* UPDATED: Retired individuals remain at risk of work.
+* Set lagged hours to zero only if the previous activity status was student or not employed.
+* Retain reported lagged hours for individuals previously retired.
+replace l1_lhw = 0 if l1.les_c4 == 2 | l1.les_c4 == 3
+
+* UPDATED: Set missing lagged hours to zero only for current students and other non-employed individuals.
+* Do not automatically set lagged hours to zero for retired individuals.
+replace l1_lhw = 0 if (les_c4 == 2 | les_c4 == 3) & missing(l1_lhw)
+
+
+* Impose age restrictions
+* Cannot work when a child
+replace lhw = 0 if dag < ${age_seek_employment} 
+
+* Cannot work above a certain age
+replace lhw = 0 if dag >= ${age_force_retire}	
+
+
+* Check consistency - how many non-workers report positive hours?
+//bys les_c3: fre lhw
+bys les_c4: fre lhw
+
+sort idperson swv
 
 /*
-Conditions below are imposed for consistency with SimPaths: 
-	- Can not retire below a given age 
-	- Retirement is an absorbing state
-	- Force retirement above a given age
+Imposing consistency: We decided to assume the "non-working" response is true,
+this implies:
+	- zero hours => not working activity status 
+	- not working activity status => zero hours
+
+We also have many observations with missing information that require an 
+additional rule. 
+	- positive hours and missing activity => employed 
+	- working and missing hours => impute hours 
+
+Impute hours using surrounding observations for longitudinal consistency and 
+then use hot deck imputation by age group and sex. 
+
 */
-tab2 les_c3 les_c4
 
-* Impose consistency across les_c3 and les_c4
-replace les_c3 = 3 if les_c4 == 4  //(4 real changes made)
 
-* Rule out retirement before a certain age 
-gen flag_no_retire_young = (dag < ${age_can_retire} & les_c4 == 4) 
+* Consistency of zero hours cases
+tab les_c3 if lhw == 0
+tab les_c4 if lhw == 0
 
-lab var flag_no_retire_young ///
-	"FLAG: Made non-employed because stated to retire before the age of 50"
+sum lhw if les_c3 == 2
+sum lhw if les_c4 == 4
 
-replace les_c4 = 3 if dag < ${age_can_retire} & les_c4 == 4 	// (220 real changes made)
 
-* Make retirement an absorbing state - primarily eliminates returning to 
-* education among the retired 
-sort idperson swv 
+* Overwrite hours work if report not working and not pensioner
+gen flag_impose_zero_hours_ne = (lhw > 0 & lhw != . & (les_c5 == 3 | les_c5 ==5))
+*gen flag_impose_zero_hours_retire = (lhw > 0 & lhw != . & les_c4 == 4)
+gen flag_impose_zero_hours_student = (lhw > 0 & lhw != . & les_c3 == 2)
 
-gen flag_retire_absorb = 0 if les_c4 == 4
-replace flag_retire_absorb = 0 if idperson == idperson[_n-1] & ///
-	flag_retire_absorb[_n-1] == 0
-	
-replace flag_retire_absorb = 1 if les_c4 != 4 & flag_retire_absorb == 0 	
-replace flag_retire_absorb = 0 if flag_retire_absorb == . 
+lab var flag_impose_zero_hours_ne ///
+	"FLAG: Replaced +ive hours of work with 0 as report not-employed"
 
-lab var flag_retire_absorb ///
-	"FLAG: Changed activity status due to retirement absorbing assumption"
+* UPDATED: Retired individuals' positive reported hours are retained.
+*lab var flag_impose_zero_hours_retire ///
+*	"FLAG: Retired individual reports positive hours (retained)"
 
-replace les_c4 = 4 if idperson == idperson[_n-1] & les_c4[_n-1] == 4 & ///
-	les_c4 != 4  // (11,876 real changes made)
+lab var flag_impose_zero_hours_student ///
+	"FLAG: Replaced +ive hours of work with 0 as report student"
 
-* Force retirement above a certain age 
-gen flag_retire_force = 0 
-replace flag_retire_force = 1 if dag >= ${age_force_retire} & les_c4 != 4
-	// (2,738 real changes made)
+* UPDATED: Use les_c5 to distinguish retired individuals from other non-employed individuals.
+* Students and other non-employed individuals are assigned zero hours.
+* Positive reported hours for retired individuals are retained.
+replace lhw = 0 if (les_c5 == 3 | les_c5 ==5)
+replace lhw = 0 if les_c5 == 2
 
-lab var flag_retire_force ///
-	"FLAG: Forced into retirement due to age (after absorbign assumption)"
 
-replace les_c3 = 3 if dag >= ${age_force_retire}	//(5,069 real changes made)
-replace les_c4 = 4 if dag >= ${age_force_retire}	//(2,738 real changes made)
-	
-* Make les_c3 consistent with change made to les_c4
-replace les_c3 = 3 if les_c4 == 4 	// (5,905 real changes made)	
+* Overwrite activity status if report zero hours
+gen flag_not_work_hours = (lhw == 0 & les_c3 == 1)
 
-* Check consistency 
-tab2 les_c3 les_c4, row
+lab var flag_not_work_hours ///
+	"FLAG: Replaced activity status with non-employed as report 0 hours"
 
-replace les_c4 = -9 if les_c4 == . //(69,043 real changes made)
+replace les_c3 = 3 if lhw == 0 & les_c3 == 1
+replace les_c4 = 3 if lhw == 0 & les_c4 == 1
+replace les_c5 = 3 if lhw == 0 & les_c5 == 1
+
+* Consistency of missing hours cases
+tab les_c3 if lhw == .
+tab les_c4 if lhw == .
+tab les_c5 if lhw == .
+
+* Overwrite les_c* if report hours but missing activity status information
+gen flag_missing_act_hours = (lhw > 0 & lhw != . & les_c3 == -9)
+
+lab var flag_missing_act_hours ///
+"FLAG: Replaced missing activity status with working as report positive hours"
+
+replace les_c3 = 1 if lhw > 0 & lhw != . & les_c3 == -9
+replace les_c4 = 1 if lhw > 0 & lhw != . & les_c4 == -9	//& les_c3 == 1
+replace les_c5 = 1 if lhw > 0 & lhw != . & les_c5 == -9	//& les_c3 == 1
+
+* Investigate the characteristics of those missing hours and reporting to work
+gen x = (lhw == .)
+tab swv x if les_c4 == 1, row 
+
+tab dag if les_c4 == 1 & lhw == . // distributed across all ages 
+
 /*
-fre les_c4 	
-tab les_c4 swv, col
-bys swv: sum les_c4
-*/
- 
+Impute these missing hours because treating these observations as not
+employed would be creating a bias given the magnitude of the issue. 
 
+Below, first impose longitudinal consistency - use own adjacent values. 
+For the remaining observations use empirical hot deck imputation within strata. 
+(age group and gender)
+*/
+
+
+* Longitudinal consistency
+sort idperson swv
+
+* Backwards
+* Direct
+gen flag_missing_hours_act_adj = (lhw == . & les_c3 == 1 & ///
+	les_c3[_n-1] == 1 & lhw[_n-1] != . & idperson == idperson[_n-1] & ///
+	swv == swv[_n-1] + 1)
+
+* Fill
+replace flag_missing_hours_act_adj = 1 if lhw == . & les_c3 == 1 & ///
+	flag_missing_hours_act_adj[_n-1] == 1 & idperson == idperson[_n-1] & ///
+	swv == swv[_n-1] + 1
+
+replace lhw = lhw[_n-1] if lhw == . & les_c3 == 1 & les_c3[_n-1] == 1 & ///
+	lhw[_n-1] != . & idperson == idperson[_n-1] & swv == swv[_n-1] + 1
+
+count if lhw == . & les_c4 == 1	// 4,336
+
+
+* Forwards
+* Direct
+replace flag_missing_hours_act_adj = 1 if lhw == . & les_c3 == 1 & ///
+	les_c3[_n+1] == 1 & lhw[_n+1] != . & idperson == idperson[_n+1] & ///
+	swv == swv[_n+1] - 1
+
+* Fill
+* UPDATED: Corrected the wave reference to the next observation.
+replace flag_missing_hours_act_adj = 1 if lhw == . & les_c3 == 1 & ///
+	flag_missing_hours_act_adj[_n+1] == 1 & idperson == idperson[_n+1] & ///
+	swv == swv[_n+1] - 1
+
+replace lhw = lhw[_n+1] if lhw == . & les_c3 == 1 & les_c3[_n+1] == 1 & ///
+	lhw[_n+1] != . & idperson == idperson[_n+1] & swv == swv[_n+1] - 1
+
+lab var flag_missing_hours_act_adj ///
+"FLAG: Replaced missing hours with positive amount using info from adjacent cells as report working"
+
+count if lhw == . & les_c4 == 1	//  3,602 obs to impute
+
+
+* Imputation
+set seed 102345
+
+sort idperson swv
+
+* Observations to be imputed
+gen need_imp = (les_c4 == 1 & lhw == .)
+
+* Strata
+gen ageband = floor(dag/10)*10
+
+egen stratum = group(ageband dgn), label
+
+
+* Donor pool
+preserve
+
+keep if les_c4 == 1 & lhw > 0 & lhw != .
+keep lhw stratum idperson swv
+bys stratum (idperson swv): gen draw = _n
+bys stratum (idperson swv): gen n_donors = _N
+rename lhw donor_lhw
+drop idperson
+save "$dir_data/temp_lhw_donors", replace
+
+* Counts lookup (one row per stratum)
+keep stratum n_donors
+bys stratum: keep if _n == 1
+save "$dir_data/temp_donorsN", replace
+
+restore
+
+merge m:1 stratum using "$dir_data/temp_donorsN", nogen
+
+* Assign random donor
+gen draw = .
+
+sort stratum idperson swv
+
+bys stratum (idperson swv): replace draw = ceil(runiform()*n_donors[1]) if ///
+	need_imp == 1 & n_donors > 0
+
+merge m:1 stratum draw using "$dir_data/temp_lhw_donors", ///
+	keepusing(donor_lhw draw)
+
+drop if _m == 2 //1 obs w/t donor because their sex is undefined
+drop _m
+
+replace lhw = donor_lhw if need_imp == 1
+
+tab lhw if need_imp == 1
+
+rename need_imp flag_missing_hours_act_imp
+
+lab var flag_missing_hours_act_imp ///
+"FLAG: Replaced hours from missing to positive amount using hot deck imputation"
+
+* UPDATED: Retired individuals with missing hours are assumed to work zero hours.
+* Retired individuals with reported positive hours retain those hours.
+replace lhw = 0 if les_c4 == 4 & missing(lhw)
+
+* clean up
+drop x donor_lhw n_donors draw
+
+count if lhw == . & les_c3 == -9 // 83,395 obs
+replace les_c3 = -9 if lhw == . & les_c3 == 1
+replace les_c4 = -9 if lhw == . & les_c4 == 1
+replace les_c5 = -9 if lhw == . & les_c5 == 1
+
+replace lhw=. if les_c3 == -9
+
+/* Check consistency - how many workers do not report hours?*/
+tab les_c3 if lhw == .
+tab les_c3 if lhw > 0 & lhw != .
+tab les_c3 if lhw == 0
+
+tab les_c4 if lhw == .
+tab les_c4 if lhw > 0 & lhw != .
+tab les_c4 if lhw == 0
+
+tab les_c5 if lhw == .
+tab les_c5 if lhw > 0 & lhw != .
+tab les_c5 if lhw == 0
 
 /****************************Partner's activity status:***********************/
 preserve
-keep swv idperson idhh les_c3
+keep swv idperson idhh les_c3 les_c4 les_c5
 rename les_c3 lessp_c3
+rename les_c4 lessp_c4
+rename les_c5 lessp_c5
 rename idperson idpartner
 save "$dir_data/temp_lesc3", replace
 restore
 merge m:1 swv idpartner idhh using "$dir_data/temp_lesc3"
 keep if _merge == 1 | _merge == 3
 la var lessp_c3 "Partner's activity status"
-drop _merge
-//fre lessp_c3
+la var lessp_c4 "Partner's activity status (addintg retirement)"
+la var lessp_c5 "Partner's activity status (adding unemployment)"
 
-
-/**********************Partner's activity status adding retirement*************/
-preserve
-keep swv idperson idhh les_c4
-rename les_c4 lessp_c4
-rename idperson idpartner
-save "$dir_data/temp_lesc4", replace
-restore
-merge m:1 swv idpartner idhh using "$dir_data/temp_lesc4"
-keep if _merge == 1 | _merge == 3
-la var lessp_c4 "LABOUR MARKET: Partner's activity status"
-lab val lessp_c4 les_c4
 drop _merge
-//fre lessp_c4
 
 
 /***********************Own and Spousal Activity Status***********************/
@@ -1203,254 +1630,13 @@ la var lesdf_c4 "Own and spousal activity status"
 //fre lesdf_c4
 
 
-/******************************Civil servant status***************************/
-gen lcs=0
-// R.K. (11.05.2017) (we can use SIC 2007 condensed version- this is what Paola does for FRS UKMOD)
-replace lcs=1 if jbsic07_cc==84
-la var lcs "Civil Servant"
-lab val lcs dummy 
-//fre lcs 
-
-
-/***********************************Hours of work*****************************/
-//lhw is the sum of the below, but don't want to take -9 into account. Recode into missing value. 
-recode jbhrs (-9/-1 . = .) 
-recode jbot (-9/-1 . = .)
-recode jshrs (-9/-1 . = .)
-
-egen lhw=rowtotal(jbhrs jbot jshrs)
-replace lhw = ceil(lhw)
-replace lhw=. if missing(jbhrs) & missing(jbot) & missing(jshrs)
-
-
-la var lhw "Hours worked per week (capped at 126)"
-replace lhw = 126 if lhw > 126 & !missing(lhw) //ensure lhw doesn't go above weekly max 168 minus 6*7 hours of sleep.
-
-
-// Lag(1) of hours of work
-xtset // check if xtset correct 
-gen l1_lhw = l1.lhw
-
-replace l1_lhw = lhw if l1.les_c4 == 1 & les_c4 == 1 & missing(l1_lhw) // replace lagged value with current value if employed last period and this period
-replace l1_lhw = lhw if les_c4 == 1 & missing(l1_lhw) // replace lagged value with current value if above not successful 
-replace l1_lhw = 0 if l1.les_c4 != 1 // replace lagged value with zero if not compatible with lagged employment state
-replace l1_lhw = 0 if les_c4 != 1 & missing(l1_lhw) // replace with zero if not working and l1_lhw still missing
-
-* Impose age restrictions
-* Cannot work when a child
-replace lhw = 0 if dag < ${age_seek_employment} //(20 real changes made)
-
-* Cannot work above a certain age
-replace lhw = 0 if dag >= ${age_force_retire}	//(1,263 real changes made)
-
-* Check consistency - how many non-workers report positive hours? 
-bys les_c3: fre lhw 
-bys les_c4: fre lhw 
-	
-sort idperson swv	
-	
-/*
-Imposing consistency: We decided to assume the "non-working" response is true,
-this implies: 
-	- zero hours => not working activity status 
-	- not working activity status => zero hours
-
-We also have many observations with missing information that require an 
-additional rule. 
-	- positive hours and missing activity => employed 
-	- working and missing hours => impute hours 
-
-Impute hours using surrounding observations for longitudinal consistency and 
-then use hot deck imputation by age group and sex. 
-
-*/	
-	
-* Consistency of zero hours cases
-tab les_c3 if lhw == 0 	
-tab les_c4 if lhw == 0 	
-
-sum lhw if les_c3 == 2	
-sum lhw if les_c4 == 4	
-	
-* Overwrite hours work if report not working 
-gen flag_impose_zero_hours_ne = (lhw > 0 & lhw != . & les_c4 == 3)
-gen flag_impose_zero_hours_retire = (lhw > 0 & lhw != . & les_c4 == 4)
-gen flag_impose_zero_hours_student = (lhw > 0 & lhw != . & les_c3 == 2)
-
-lab var flag_impose_zero_hours_ne ///
-	"FLAG: Replaced +ive hours of work with 0 as report not-employed"
-lab var flag_impose_zero_hours_retire ///
-	"FLAG: Replaced +ive hours of work with 0 as report retired"
-lab var flag_impose_zero_hours_student ///
-	"FLAG: Replaced +ive hours of work with 0 as report student"
-
-replace lhw = 0 if les_c3 == 3	
-replace lhw = 0 if les_c3 == 2	
-
-* Overwrite activity status if report zero hours 
-gen flag_not_work_hours = (lhw  == 0 & les_c3 == 1)
-
-lab var flag_not_work_hours ///
-	"FLAG: Replaced activity status with non-employed as report 0 hours"
-
-replace les_c3 = 3 if lhw  == 0 & les_c3 == 1 
-replace les_c4 = 3 if lhw  == 0 & les_c4 == 1 
-
-* Consistency of missing hours cases 
-tab les_c3 if lhw == .
-tab les_c4 if lhw == . 
-		
-* Overwrite les_c* if report hours but missing activity status information
-gen flag_missing_act_hours = (lhw > 0 & lhw != . & les_c3 == -9)
-
-lab var flag_missing_act_hours ///
-"FLAG: Replaced missing activity status with working as report positive hours"
-
-replace les_c3 = 1 if lhw > 0 & lhw != . & les_c3 == -9
-replace les_c4 = 1 if lhw > 0 & lhw != . & les_c4 == -9	//& les_c3 == 1	
-		
-* Investigate the characteristics of those missing hours and reporting to work
-gen x = (lhw == .)
-tab swv x if les_c4 == 1, row // up to 10% missing in one of the waves but lower than 5% in others 
-
-tab dag if les_c4 == 1 & lhw == . // distributed across all ages <65 (16-74)
-
-/*
-Not as many missing values as in SILC. 
-Suggest to impute these missing hours because treating these observations as not
-employed would be creating a bias given the magnitude of the issue. 
-
-Below, first impose longitudinal consistency - use own adjacent values. 
-For the remaining observations use empirical hot deck imputation within strata. 
-(age group and gender)
-*/		
-		
-* Longitudinal consistency 
-sort idperson swv
-
-* Backwards
-* Direct 
-gen flag_missing_hours_act_adj = (lhw == . & les_c3 == 1 & ///
-	les_c3[_n-1] == 1 & lhw[_n-1] != . & idperson == idperson[_n-1] & ///
-	swv == swv[_n-1] + 1)
-
-* Fill 	
-replace flag_missing_hours_act_adj = 1 if lhw == . & les_c3 == 1 & ///
-	flag_missing_hours_act_adj[_n-1] == 1 & idperson == idperson[_n-1] & ///
-	swv == swv[_n-1] + 1	
-//(1,116 real changes made)
-replace lhw = lhw[_n-1] if lhw == . & les_c3 == 1 & les_c3[_n-1] == 1 & ///
-	lhw[_n-1] != . & idperson == idperson[_n-1] & swv == swv[_n-1] + 1
-//(7,326 real changes made)
-		
-count if lhw == . & les_c4 == 1  	//  4,336	
-
-* Forwards
-* Direct
-replace	flag_missing_hours_act_adj = 1 if lhw == . & les_c3 == 1 & ///
-	les_c3[_n+1] == 1 & lhw[_n+1] != . & idperson == idperson[_n+1] & ///
-	swv == swv[_n+1] - 1
-	//(1,261 real changes made)
-* Fill 	
-replace flag_missing_hours_act_adj = 1 if lhw == . & les_c3 == 1 & ///
-	flag_missing_hours_act_adj[_n+1] == 1   & idperson == idperson[_n+1] & ///
-	swv == swv[_n-1] - 1		
-//(3 real changes made)
-replace lhw = lhw[_n+1] if lhw == . & les_c3 == 1 & les_c3[_n+1] == 1 & ///
-	lhw[_n+1] != . & idperson == idperson[_n+1] & swv == swv[_n+1] - 1
-//(1,261 real changes made)
-		
-lab var flag_missing_hours_act_adj ///
-"FLAG: Replaced missing hours with positive amount using info from adjacent cells as report working "
-
-count if lhw == . & les_c4 == 1  	// 3,075 obs to impute 
-
-* Imputation 
-set seed 102345
-
-sort idperson swv
-
-* Observations to be imputed 
-gen need_imp = (les_c4 == 1 & lhw == .) 
- 
-* Strata
-gen ageband = floor(dag/10)*10
-
-egen stratum = group(ageband dgn), label   
-
-* Donor pool 
-preserve 
-
-keep if les_c4 == 1 & lhw > 0 & lhw != .
-keep lhw stratum idperson swv
-bys stratum (idperson swv): gen draw = _n
-bys stratum (idperson swv): gen n_donors  = _N
-rename lhw donor_lhw
-drop idperson
-save "$dir_data/temp_lhw_donors", replace
-
-* Counts lookup (one row per stratum)
-keep stratum n_donors
-bys stratum: keep if _n == 1
-save "$dir_data/temp_donorsN", replace
-
-restore
-
-merge m:1 stratum using "$dir_data/temp_donorsN", nogen
-
-* Assign random donor 
-gen draw = . 
-
-sort stratum idperson swv
-
-bys stratum (idperson swv): replace draw = ceil(runiform()*n_donors[1]) if ///
-	need_imp == 1 & n_donors > 0 
-
-merge m:1 stratum draw using "$dir_data/temp_lhw_donors", ///
-	keepusing(donor_lhw draw) 
-
-drop if _m == 2 //1 obs w/t donor because their sex is undefined 
-drop _m
-	
-replace lhw = donor_lhw if need_imp == 1 
-
-tab lhw if need_imp == 1
-		 		
-rename need_imp	flag_missing_hours_act_imp
-
-lab var flag_missing_hours_act_imp	///
-"FLAG: Replaced hours from missing to positive amount using hot deck imputation"	
-			
-drop x donor_lhw n_donor draw 			
-			
-count if lhw == . & les_c3 == -9 	// 69,409 obs
-
-/* Check consistency - how many workers do not report hours? 
-tab les_c3 if lhw == . 
-tab les_c3 if lhw > 0 & lhw != . 
-tab les_c3 if lhw == 0 
-
-tab les_c4 if lhw == . 
-tab les_c4 if lhw > 0 & lhw != .
-tab les_c4 if lhw == 0 
-
-tab les_c3 les_c4
-
-count if les_c3 == .
-count if les_c4 == .
-
-count if les_c3 == -9
-count if les_c4 == -9 
-count if les_c4 == -9  & lhw == . 	// 69,409
-*/
-
 /*****************************Number of children*******************************/
-/* 
-Note idmother and idfather are not just reported if the bioloigcal parent but 
+* Variable is overwritten in 05_create_benefit_units.do 
+
+/*Note idmother and idfather are not just reported if the bioloigcal parent but 
 also the step parent etc. 
 Doesn't account for the age of the mother, therefore permits teenage and old
-mothers. 
-*/
+mothers. */
 /*Number of children aged 0-2 (Checked against manually generating count of children 0-2 per HH - same numbers, 
 but nch02_dv distinguishes missing and 0)*/
 
@@ -1458,22 +1644,17 @@ gen dnc02 = nch02_dv
 recode dnc02 (-9 = 0)
 la var dnc02 "Number of children aged 0-2"
 
-/*Number of dependent children aged 0-18 (dependent doesn't include children who have spouse / child but live with parents)
-Gen flag for a dependent child aged 0-18, with at least one parent and classified as dependent child
+/*Number of dependent children aged 0-17 (dependent doesn't include children who have spouse / child but live with parents)
+Gen flag for a dependent child aged 0-17, with at least one parent and classified as dependent child
   pns1pid = Biological/step/adoptive parent 1: Cross-wave person identifier (PIDP). 
   pns2pid = Biological/step/adoptive parent 2: Cross-wave person identifier (PIDP). 
   If there is more than one parent, the parent with the lowest PNO is the first parent and the parent with the higher PNO is the second parent*/
   
-gen depChild = 1 if (age_dv >= 0 & age_dv < ${age_max_dep_child}) & (pns1pid > 0 | pns2pid > 0) & (depchl_dv == 1)
+gen depChild = 1 if (age_dv >= 0 & age_dv <= ${age_max_dep_child}) & (pns1pid > 0 | pns2pid > 0) & (depchl_dv == 1)
 bys swv idhh: egen dnc = sum(depChild)
 *drop depChild
 la var dnc "Number of dependent children 0-${age_max_dep_child}"
 
-/*
-No age consistency imposed here 
-count if dag > 42 & dgn == 0 & dnc02 > 0 & dnc02 != . //  2,265 cases 
-count if dag > 44 & dgn == 0 & dnc02 > 0 & dnc02 != . // 1,840 cases 
-*/
 
 /****************************Pension Age***************************************/
 /*cap gen bdt = mdy(1, 15, birthy) /*month of birth is available in special license only*/
@@ -1539,79 +1720,144 @@ replace dagpns_sp=-9 if idpartner<0
 
 
 /*******************************Flag for adult children***********************/
-//add parental ages & retirement status
-preserve
-keep if dgn == 0
-keep swv idhh idperson dag dagpns les_c4
-rename idperson idmother
-rename dag dagmother
-rename dagpns dagpnsmother
-rename les_c4 les_c4mother
-save "$dir_data/temp_mother_dag", replace
+/*
+Adult child classification
+
+Decision 24/10/25: An individual is classified as an adult child if they:
+
+    - Are at least ${age_leave_parental_home} - 1 years old (17 under
+      the current parameterisation, to accommodate the transition);
+    - Are no older than 45;
+    - Are not in a partnership;
+    - Live with at least one identified parent;
+    - Have at least one co-resident parent who is more than 15 years older;
+    - Have at least one co-resident parent who is not classified as retired
+      or as having reached statutory retirement age.
+
+Parental age, economic activity and statutory retirement-age information
+are merged from the records of co-resident mothers and fathers.
+
+Where a parent is identified but the required parental age or economic
+activity information is unavailable, the adult child flag is set to -9
+for individuals meeting the minimum age requirement.
+*/
+
+* Merge in parental age and activity status information 
+preserve 
+
+	keep if dgn == 0
+	keep swv idhh idperson dag les_c4 dagpns
+	
+	rename idperson idmother
+	rename dag dagmother
+	rename les_c4 les_c4_mother
+	rename dagpns dagpns_mother
+
+	save "$dir_data/temp_mother_info", replace
+
 restore, preserve
-keep if dgn == 1
-keep swv idhh idperson dag dagpns les_c4
-rename idperson idfather
-rename dag dagfather
-rename dagpns dagpnsfather
-rename les_c4 les_c4father
-save "$dir_data/temp_father_dag", replace 
+
+	keep if dgn == 1
+	keep swv idhh idperson dag les_c4 dagpns
+	
+	rename idperson idfather
+	rename dag dagfather
+	rename les_c4 les_c4_father
+	rename dagpns dagpns_father
+
+	save "$dir_data/temp_father_info", replace 
+
 restore
 
-merge m:1 swv idhh idmother using "$dir_data/temp_mother_dag"
-keep if _merge == 1 | _merge == 3
-drop _merge
-merge m:1 swv idhh idfather using "$dir_data/temp_father_dag"
+merge m:1 swv idhh idmother using "$dir_data/temp_mother_info"
 keep if _merge == 1 | _merge == 3
 drop _merge
 
+merge m:1 swv idhh idfather using "$dir_data/temp_father_info"
+keep if _merge == 1 | _merge == 3
+drop _merge
 
-/*Individual is considered as adult child if 
-- they have at least one parent in the household (i.e. non-missing parental age) 
-- aged 18+
-- do not have a partner living in the same household 
-- is at least 15 years younger than either of their parents
-- neither of their parents is of the state retirement age in that particular year & neither is retired   
-*/
-cap gen  adultchildflag = 0
 
-replace  adultchildflag = 1 if (idmother > 0 | idfather > 0) ///
-    & dag >= ${age_leave_parental_home} & dag<=${age_force_retire} & idpartner <= 0  /*added upper age filter as the one used in LS model */
+gen adultchildflag = 0 
 
+lab var adultchildflag "DEMOGRAPHIC: Adult child flag"
+
+
+* Adult children live with at least one parent, are at least 18 years old and 
+* do not have a partner (have as 17 for the transition below)
 replace adultchildflag = 1 if (!missing(dagmother) | !missing(dagfather)) ///
-	& dag >= ${age_leave_parental_home} & idpartner <= 0		
+	& dag >= (${age_leave_parental_home} - 1) & idpartner <= 0	
+
+* Not an adult child if both parents are retired and/or at statutory retirement
+* age 
+replace adultchildflag = 0 if dagpns_mother == 1 & dagpns_father == . 
+replace adultchildflag = 0 if dagpns_mother == . & dagpns_father == 1 
+replace adultchildflag = 0 if dagpns_mother == 1 & dagpns_father == 1 
+
+replace adultchildflag = 0 if les_c4_mother == 4 & les_c4_father == . 
+replace adultchildflag = 0 if les_c4_mother == . & les_c4_father == 4 
+replace adultchildflag = 0 if les_c4_mother == 4 & les_c4_father == 4 
+
+replace adultchildflag = 0 if les_c4_mother == 4 & dagpns_father == 1 
+replace adultchildflag = 0 if les_c4_father == 4 & dagpns_mother == 1 
+
+* Not an adult child if (both) parents are less than 15 years older than the 
+* coresiding child
+replace adultchildflag = 0 if dagfather - dag <= 15 & dagmother == . 
+replace adultchildflag = 0 if dagfather == .  & dagmother - dag <= 15 
+replace adultchildflag = 0 if dagfather - dag <= 15 & dagmother - dag <= 15 
+
+* Age cap of 45
+replace adultchildflag = 0 if dag > ${adult_child_age_cap} //(21 real changes made)
+
+* Account for cases missing information
+replace adultchildflag = -9 if idmother>0 & (dagmother==. | dagmother<0 | les_c4_mother==. | les_c4_mother<0) & dag >= (${age_leave_parental_home} - 1)
+replace adultchildflag = -9 if idfather>0 & (dagfather==. | dagfather<0 | les_c4_father==. | les_c4_father<0) & dag >= (${age_leave_parental_home} - 1)
+		
+* Check consistency 	
+fre adultchildflag
+tab stm adultchildflag , r
+
+tab dag adultchildflag if dag > 30 
+
+tab dag if adultchildflag == 1 & swv > 2010
+
+
+/************************ EXIT THE PARENTAL HOME ******************************/
+/* 
+Only populated if eligible for transition. 1 means that the individual exits the 
+parental home. 
+Leaving the parental home corresponds with the defintion of adult child; 
+an individual can leave the parental home they move out of the hh or if they 
+become the "responsible adult".  
+*/
+sort idperson swv
+xtset idperson swv
+
+gen dlftphm = -9 
+ 
+replace dlftphm = 0 if l.adultchildflag == 1  & adultchildflag != -9 & ///
+	idperson == l.idperson & swv == l.swv + 1
 	
+replace dlftphm = 0 if dag == ${age_leave_parental_home} & adultchildflag == 1 
 	
-/* Exclude if both parents retired or at statutory retirement age */
-replace  adultchildflag = 0 if dagpnsmother == 1 & dagpnsfather == .
-replace  adultchildflag = 0 if dagpnsmother == . & dagpnsfather == 1
-replace  adultchildflag = 0 if dagpnsmother == 1 & dagpnsfather == 1
+replace dlftphm = 1 if adultchildflag == 0 & l.adultchildflag == 1 & ///
+	idperson == l.idperson  & swv == l.swv + 1
+	
+* Correct age fo adult child flag 
+replace adultchildflag = 0 if dag == ${age_leave_parental_home} - 1
 
-replace  adultchildflag = 0 if les_c4mother == 4 & les_c4father == .
-replace  adultchildflag = 0 if les_c4mother == . & les_c4father == 4
-replace  adultchildflag = 0 if les_c4mother == 4 & les_c4father == 4
+fre dlftphm
 
-replace  adultchildflag = 0 if les_c4mother == 4 & dagpnsfather == 1
-replace  adultchildflag = 0 if les_c4father == 4 & dagpnsmother == 1
-
-/* Exclude if both parents < 15 years older than child */
-replace  adultchildflag = 0 if (dagfather-dag)<=15 & dagmother == .
-replace  adultchildflag = 0 if dagfather == . & (dagmother-dag) <= 15 
-replace  adultchildflag = 0 if (dagfather-dag) <= 15 & (dagmother-dag)<= 15
-
-//fre  adultchildflag
-
-/*Account for cases missing information
-replace adultchildflag = -9 if idmother>0 & ///
-	(dagmother==. | dagmother<0 | les_c4mother==. | les_c4mother<0) & dag >= (${age_leave_parental_home} - 1) & dag<=${age_force_retire}
-replace adultchildflag = -9 if idfather>0 & ///
-	(dagfather==. | dagfather<0 | les_c4father==. | les_c4father<0) & dag >= (${age_leave_parental_home} - 1) & dag<=${age_force_retire}
-fre adultchildflag*/
-//2.7% have missing info on one of their parents, not sure if it is worth dropping them 
-
+* Don't allow variabe to capture those aging out but not actively leaving i.e. 
+* mother of father in the same house	
+replace dlftphm = -9 if dlftphm == 1 & (idmother>0 | idfather>0) 
+//Reclassified as -9: 1,192 (31.0% of initially identified exits).
+fre dlftphm
 
 
 /************************Household composition*********************************/
+* Variable construction move to 05_create_benefit_units.do
 cap gen dhhtp_c4 = -9
 replace dhhtp_c4 = 1 if dcpst == 1 & dnc == 0 //Couple, no children
 replace dhhtp_c4 = 2 if dcpst == 1 & dnc > 0 & !missing(dnc) //Couple, children
@@ -1623,7 +1869,6 @@ replace dhhtp_c4 = 4 if (dcpst == 2) & dnc > 0 & !missing(dnc) & dhhtp_c4 != 3 /
 la def dhhtp_c4_lb 1"Couple with no children" 2"Couple with children" 3"Single with no children" 4"Single with children"
 la values dhhtp_c4 dhhtp_c4_lb
 la var dhhtp_c4 "Household composition"
-//fre dhhtp_c4
 
 
 * With economic activity 
@@ -1649,12 +1894,6 @@ lab def dhhtp_c8 	1 "Couple with no children, spouse employed" ///
 lab val dhhtp_c8 dhhtp_c8	
 
 lab var dhhtp_c8 "Household composition with economic activity info"
-
-fre dhhtp_c8 // 3.03% single parents
-/*
-tab dhhtp_c8 year, col 	
-bys swv: sum dhhtp_c8 
-*/
 
 
 /************************Long-term sick or disabled***************************/
@@ -1706,20 +1945,12 @@ la var dlltsd01 "DEMOGRAPHIC: LT sick/disabled or receives disability benefits"
 //fre dlltsd01
 //tab2 dlltsd01 dlltsd
 
-
-* Check consistency with les_c3
-tab dlltsd les_c3 
-tab dlltsd les_c4
-tab dlltsd01 les_c3 
-tab dlltsd01 les_c4
-
-
-* Impose consistency 
+* Impose consistency with les_c3
 replace dlltsd = -9 if les_c3 == -9 
 replace dlltsd01 = -9 if les_c3 == -9 
 
 * Check consistency with les_c4
-* Assume mutual exclusivity, retirement and disabled
+/* OLD assumption: Assume mutual exclusivity, retirement and disabled
 gen flag_disabled_to_retire = (les_c4 == 4 & dlltsd01 == 1)
 
 lab var flag_disabled_to_retire ///
@@ -1727,18 +1958,15 @@ lab var flag_disabled_to_retire ///
 
 replace dlltsd = 0 if les_c4 == 4	// (1,596 real changes made)
 replace dlltsd01 = 0 if les_c4 == 4	// (21,372 real changes made)
-	
-/*
-tab les_c3 les_c4
-	
-fre dlltsd01 
-tab dlltsd01 swv, col 
-bys swv: sum dlltsd
-
-tab les_c3 dlltsd01 
-tab les_c4 dlltsd01
 */
-
+	
+* Check consistency with les_c3
+tab dlltsd les_c3 
+tab dlltsd les_c4
+tab dlltsd les_c5
+tab dlltsd01 les_c3 
+tab dlltsd01 les_c4
+tab dlltsd01 les_c5
 
 /*******************Long-term sick or disabled - spouse ***********************/
 preserve
@@ -1758,17 +1986,21 @@ drop _merge
 
 
 /*******************************Retired***************************************/
+*records whether someone has ever retired. 
+*Once it becomes 1, it stays 1. 
+*This is an absorbing historical indicator, not an activity status.
 gen dlrtrd = 0
 replace dlrtrd = 1 if jbstat == 4
 sort idperson swv 
 // Impute missing values using lagged values up to 13 previous waves
-forvalues i = 1/13 {
+forvalues i = 1/$UKHLSmax_lag {
     replace dlrtrd = 1 if dlrtrd==0 & l`i'.jbstat == 4
 	}
-la var dlrtrd "DEMOGRAPHIC : Retired"
+la var dlrtrd "DEMOGRAPHIC : Ever Retired"
 
 
 /*************************Enter retirement*************************************/
+
 sort idperson swv 
 cap gen drtren = -9
 replace drtren = 0 if l.dlrtrd==0
@@ -1778,37 +2010,13 @@ la var drtren "DEMOGRAPHIC: Enter retirement"
 //fre drtren
 
 
-/************************************Not Retired***********************/
+/************************************Non-Retired Status***********************/
 gen lesnr_c2 = -9 
 replace lesnr_c2 = 1 if les_c3==1  
 replace lesnr_c2 = 2 if les_c3==2 | les_c3==3  
 lab var lesnr_c2 "Not retired work status"
 lab define lesnr_c2 1 "in work" 2 "not in work"
 lab val lesnr_c2 lesnr_c2 
-
-
-/************************Exited parental home*********************************/
-/*Generated from fnspid and/or mnspid. 
-Only populated if eligable for transition.
-1 means that individual no longer lives with a parent (fnspid & mnspid is equal to missing)
-when in the previous wave they lived with a parent  (fnspid or mnspid not equal to missing).
-NOTE: Leaving the parental home was synchronised with the definition of adult child; 
-an individual can leave the parental home unless they are a "responsible adult" (their both parents retired). 
-*/
-sort idperson swv 
-gen dlftphm = -9 
-replace dlftphm = 0 if adultchildflag[_n-1] == 1  & idperson == idperson[_n-1] & swv == swv[_n-1] + 1
-replace dlftphm = 0 if dag == ${age_leave_parental_home} & adultchildflag == 1 
-replace dlftphm = 1 if adultchildflag == 0 & adultchildflag[_n-1] == 1 & idperson == idperson[_n-1]  & swv == swv[_n-1] + 1
-lab var dlftphm "DEMOGRAPHIC: Exit the Parental Home"
-/*
-tab dlftphm swv, col
-tab dlftphm stm, col
-tab dlftphm dun 
-tab dlftphm adultchildflag 
-*/
-* Correct age for adult child flag 
-replace adultchildflag = 0 if dag == ${age_leave_parental_home} - 1
 
 
 /*********************************Left education*******************************/
@@ -1827,6 +2035,7 @@ la val ssscp dummy
 la var ssscp "Same-sex partnership"
 //fre ssscp
 
+
 /****************************Year prior to exiting partnership*****************/
 cap gen scpexpy = 0
 replace scpexpy = 1 if f.dcpex==1 
@@ -1836,7 +2045,8 @@ la var scpexpy "Year prior to exiting partnership"
 //fre scpexpy
 
 
-/*****************************Women aged 18 - 44*******************************/
+
+/*****************************Women in fertility range **************************/
 gen sprfm = 0
 replace sprfm = 1 if dgn==0 &  dag >= 18 & dag <= ${age_have_child_max}
 lab val sprfm dummy
@@ -2018,7 +2228,8 @@ gen give_birth = (dchpd > 0 & dchpd < 4)
 
 
 /*****************************In educational age range*************************/
-cap gen sedag = 1 if dvage >= 16 & dvage <= 29
+
+cap gen sedag = 1 if dvage >= $age_leave_school & dvage < $age_force_leave_spell1_edu
 replace sedag = 0 if missing(sedag)
 la val sedag dummy
 la var sedag "Educ age range"
@@ -2089,21 +2300,24 @@ la var dcpyy "Years in partnership"
 
 
 /**************************OECD equivalence scale*****************************/
-//Temporary number of children 0-13 and 14-18 to create household OECD equivalence scale
-gen depChild_013 = 1 if (dag >= 0 & dag <= 13) & (pns1pid > 0 | pns2pid > 0) & (depchl_dv == 1)
-gen depChild_1418 = 1 if (dag >= 14 & dag <= 18) & (pns1pid > 0 | pns2pid > 0) & (depchl_dv == 1)
-bys swv idhh: egen dnc013 = sum(depChild_013)
-bys swv idhh: egen dnc1418 = sum(depChild_1418)
+// Count dependent children aged 0-13 and 14-18
+gen depChild_013 = 1 if (dag >= 0 & dag <= 13) & ///
+    (pns1pid > 0 | pns2pid > 0) & (depchl_dv == 1)
+
+gen depChild_1418 = 1 if (dag >= 14 & dag <= 18) & ///
+    (pns1pid > 0 | pns2pid > 0) & (depchl_dv == 1)
+
+bys swv idhh: egen dnc013 = total(depChild_013)
+bys swv idhh: egen dnc1418 = total(depChild_1418)
+
 drop depChild_013 depChild_1418
 
-//Modified OECD equivalence scale
-gen moecd_eq = . 
-replace moecd_eq = 1.5 if dhhtp_c4 == 1
-replace moecd_eq = 0.3*dnc013 + 0.5*dnc1418 + 1.5 if dhhtp_c4 == 2
-replace moecd_eq = 1 if dhhtp_c4 == 3
-replace moecd_eq = 0.3*dnc013 + 0.5*dnc1418 + 1 if dhhtp_c4 == 4
+// Modified OECD equivalence scale
+gen moecd_eq = .
+replace moecd_eq = 1.5 + 0.3*dnc013 + 0.5*dnc1418 if dcpst == 1
+replace moecd_eq = 1.0 + 0.3*dnc013 + 0.5*dnc1418 if dcpst == 2
 
-//Drop children variables used to calculate moecd_eq as no longer needed
+// Drop children variables used to calculate moecd_eq
 drop dnc013 dnc1418
 
 
@@ -2132,66 +2346,83 @@ assert yplgrs>=0
 replace yplgrs = yplgrs/CPI
 sum yplgrs
 
-* missing labour income 
-gen flag_missing_lbr_income = (yplgrs== . & les_c3==1)
-lab var flag_missing_lbr_income ///
-	"FLAG: missing info for labour income"
-	
 * Compute hourly earnings 
 xtset idperson swv
 sort idperson swv 
 
 replace lhw = . if lhw == -9 
 
+* UPDATED: Include retired individuals with positive hours as working.
+* Retired individuals with zero hours are not treated as working.
+gen work_wage = (les_c4 == 1 | (les_c4 == 4 & lhw > 0))
+
+* UPDATED: Identify missing labour income among all working individuals,
+* including retired individuals with positive hours.
+gen flag_missing_lbr_income = (yplgrs == . & work_wage == 1)
+lab var flag_missing_lbr_income ///
+    "FLAG: missing info for labour income"
+
 gen obs_earnings_hourly = .
 
-replace obs_earnings_hourly = yplgrs/(lhw*4.33) if les_c4 == 1
+* UPDATED: Calculate hourly earnings for employed and retired individuals
+* with positive hours.
+replace obs_earnings_hourly = yplgrs/(lhw*4.33) if work_wage == 1
 
 lab var obs_earnings_hourly ///
-	"Observed hourly wages, emp and self-emp"
-sum obs_earnings_hourly if les_c3 ==1 & obs_earnings_hourly>0 
+    "Observed hourly wages, emp and self-emp"
+
+sum obs_earnings_hourly if work_wage == 1 & obs_earnings_hourly > 0
 
 * Impose consistency  
-replace obs_earnings_hourly = 0 if les_c3 == 2 | les_c3 == 3 
+* UPDATED: Retired individuals with positive hours retain their calculated
+* hourly earnings. Retired individuals with zero hours have zero earnings.
+replace obs_earnings_hourly = 0 if les_c3 == 2 | ///
+    (les_c3 == 3 & les_c4 != 4)
     // Individuals not in employment (inactive or unemployed):
     // hourly earnings set to zero by definition
-
-/* At this point, remaining missing wages occur only among those
- recorded as employed or with missing activity (les_c3 == -9),
+* UPDATED: Retired individuals with zero hours have zero hourly earnings.
+replace obs_earnings_hourly = 0 if les_c4 == 4 & lhw == 0
+	
+	
+/* At this point, remaining missing wages occur among those
+ recorded as working or with missing activity (les_c3 == -9),
 and/or due to panel structure issues (first/last observation) */
 
-count if obs_earnings_hourly == .		
+count if obs_earnings_hourly == .        
     // Total number of missing hourly wage observations
 
-count if obs_earnings_hourly == . & idperson != idperson[_n+1] 	
+count if obs_earnings_hourly == . & idperson != idperson[_n+1]
     // (1) Last observation in the individual's panel:
     // no adjacent year available to construct or impute wages
 
-count if obs_earnings_hourly == . & idperson == idperson[_n+1] & les_c3 == -9  
+count if obs_earnings_hourly == . & idperson == idperson[_n+1] & les_c3 == -9
     // (2) Missing or inconsistent labour market status information:
     // employment reported as missing, so wages cannot be constructed
 
+* UPDATED: Include retired individuals with positive hours in this check.
 count if obs_earnings_hourly == . & idperson == idperson[_n+1] & ///
-    les_c3 == 1 & swv != swv[_n+1] - 1
+    work_wage == 1 & swv != swv[_n+1] - 1
     // (3) Panel gap:
     // individual observed in multiple waves, but adjacent year is missing
 
 // All missing-wage cases accounted for by panel structure or missing activity
 
-count if obs_earnings_hourly == 0 & les_c3 == 1 	
-    // Zero hourly wages among individuals recorded as employed
+* UPDATED: Include retired individuals with positive hours in zero-wage checks.
+count if obs_earnings_hourly == 0 & work_wage == 1
+    // Zero hourly wages among individuals recorded as working
 
-count if obs_earnings_hourly == 0 & les_c3 == 1 & idperson == idperson[_n+1]
+count if obs_earnings_hourly == 0 & work_wage == 1 & ///
+    idperson == idperson[_n+1]
     // Zero wages where a next-year observation exists for the same individual
 
-count if obs_earnings_hourly == 0 & les_c3 == 1 & ///
+count if obs_earnings_hourly == 0 & work_wage == 1 & ///
     idperson == idperson[_n+1] & ///
     flag_missing_lbr_income[_n+1] == 1
     // (4) Next year labour income information is missing:
     // zero wage likely reflects reporting or data availability issue,
     // rather than true zero earnings
 
-count if obs_earnings_hourly == 0 & les_c3 == 1 & ///
+count if obs_earnings_hourly == 0 & work_wage == 1 & ///
     idperson == idperson[_n+1] & ///
     yplgrs[_n+1] == 0 & ///
     flag_missing_lbr_income[_n+1] == 0
@@ -2218,11 +2449,13 @@ How to address each case:
 - use hot deck imputation
 */ 
 
-* Reset zero wages among employed to missing
-replace obs_earnings_hourly = . if obs_earnings_hourly == 0 & les_c3 == 1 
+* Reset zero wages among working individuals to missing
+* UPDATED: Include retired individuals with positive hours.
+replace obs_earnings_hourly = . if obs_earnings_hourly == 0 & work_wage == 1
 
 * Flag observations eligible for imputation
-gen x = 1 if les_c3 == 1 & obs_earnings_hourly == . 
+* UPDATED: Include retired individuals with positive hours.
+gen x = (work_wage == 1 & obs_earnings_hourly == .)
 
 * Ensure correct panel ordering
 xtset idperson swv
@@ -2233,60 +2466,74 @@ sort idperson swv
 because hourly wages are already adjusted for inflation and survey waves do not correspond cleanly to calendar years, 
 making it unclear how to define meaningful real wage growth between observations*/
 
-* 1. Use previous wave wage (same individual, employed in both waves)
+* 1. Use previous wave wage (same individual, working in both waves)
+* UPDATED: Include retired individuals with positive hours and require consecutive waves.
 replace obs_earnings_hourly = obs_earnings_hourly[_n-1] ///
     if idperson == idperson[_n-1] & ///
-       les_c3 == 1 & les_c3[_n-1] == 1 & ///
-       obs_earnings_hourly == . 
-	   //(6,798 real changes made)
+       swv == swv[_n-1] + 1 & ///
+       work_wage == 1 & work_wage[_n-1] == 1 & ///
+       obs_earnings_hourly == .
+       //(6,798 real changes made in original specification)
 
-* 2. Use next wave wage (same individual, employed in both waves)
+* 2. Use next wave wage (same individual, working in both waves)
+* UPDATED: Include retired individuals with positive hours and require consecutive waves.
 replace obs_earnings_hourly = obs_earnings_hourly[_n+1] ///
     if idperson == idperson[_n+1] & ///
-       les_c3 == 1 & les_c3[_n+1] == 1 & ///
-       obs_earnings_hourly == . 
-	   //(1,077 real changes made)
+       swv == swv[_n+1] - 1 & ///
+       work_wage == 1 & work_wage[_n+1] == 1 & ///
+       obs_earnings_hourly == .
+       //(1,077 real changes made in original specification)
 
 * 3. Use current-wave earnings and hours (fallback)
-replace obs_earnings_hourly = yplgrs/lhw*4.33 ///
+* UPDATED: Include retired individuals with positive hours.
+* UPDATED: Corrected the denominator to calculate earnings per hour.
+replace obs_earnings_hourly = yplgrs/(lhw*4.33) ///
     if obs_earnings_hourly == . & ///
-       les_c3 == 1 & ///
-       yplgrs != 0 & ///
-       lhw > 0 
-	   //(0 real changes made)
+       work_wage == 1 & ///
+       yplgrs > 0 & ///
+       lhw > 0
+       //(0 real changes made in original specification)
 
 * Flag successful panel-based imputations
-gen flag_wage_imp_panel = (x == 1 & obs_earnings_hourly != . )
+gen flag_wage_imp_panel = (x == 1 & obs_earnings_hourly != .)
 
 label var flag_wage_imp_panel ///
     "FLAG: wage imputed using surrounding panel information (no wage growth adjustment)"
 
-count if obs_earnings_hourly == .		
-count if obs_earnings_hourly == . & idperson != idperson[_n+1] 	 
+count if obs_earnings_hourly == .
+count if obs_earnings_hourly == . & idperson != idperson[_n+1]
 count if obs_earnings_hourly == . & idperson == idperson[_n+1] & ///
-	les_c3 == -9  
+    les_c3 == -9
 count if obs_earnings_hourly == . & idperson == idperson[_n+1] & ///
-	les_c3 == 1 & swv != swv[_n+1] - 1 		
-	
-count if obs_earnings_hourly == . & les_c3 == 1 & yplgrs[_n+1] == 0 & ///
-	flag_missing_lbr_income[_n+1] == 1 & idperson == idperson[_n+1] 
-count if obs_earnings_hourly == . & les_c3 == 1 & yplgrs[_n+1] == 0 & ///
-	flag_missing_lbr_income[_n+1] == 0 & idperson == idperson[_n+1]	
-	
-count if obs_earnings_hourl == 0 & les_c3 == 1	// 0
-count if obs_earnings_hourl == . & les_c3 == 1	// 1,983
-	
-* Use hot deck imputation for the remaining missing observations among the 
-* working
+    work_wage == 1 & swv != swv[_n+1] - 1
 
-gen flag_wage_hotdeck = (les_c3 == 1 & missing(obs_earnings_hourly))
+count if obs_earnings_hourly == . & work_wage == 1 & ///
+    yplgrs[_n+1] == 0 & ///
+    flag_missing_lbr_income[_n+1] == 1 & ///
+    idperson == idperson[_n+1]
+
+count if obs_earnings_hourly == . & work_wage == 1 & ///
+    yplgrs[_n+1] == 0 & ///
+    flag_missing_lbr_income[_n+1] == 0 & ///
+    idperson == idperson[_n+1]
+
+* UPDATED: Corrected the variable name and included retired workers.
+count if obs_earnings_hourly == 0 & work_wage == 1
+count if obs_earnings_hourly == . & work_wage == 1
+
+* Use hot deck imputation for the remaining missing observations among the working
+
+* UPDATED: Include retired individuals with positive hours.
+gen flag_wage_hotdeck = (work_wage == 1 & missing(obs_earnings_hourly))
 lab var flag_wage_hotdeck "FLAG: wage imputed using hotdeck imputation"
 
 * Strata
 cap drop ageband 
 gen ageband = floor(dag/10)*10
-replace ageband = 60 if ageband == 70  
-	// group 70+ year olds with 60+ to ensure matches 
+
+* UPDATED: Group everyone aged 70 or older with the 60+ age group.
+replace ageband = 60 if ageband >= 70 & ageband < .
+    // group 70+ year olds with 60+ to ensure matches 
 
 cap drop stratum 
 egen stratum = group(ageband drgn1 dgn swv)/*, label (stratum, replace)*/  
@@ -2294,10 +2541,11 @@ egen stratum = group(ageband drgn1 dgn swv)/*, label (stratum, replace)*/
 * Define donor pool
 preserve
 
-keep if les_c3 == 1 & obs_earnings_hourly != . 
-keep obs_earnings_hourly stratum idperson swv 
+* UPDATED: Include retired individuals with positive hours in the donor pool.
+keep if work_wage == 1 & obs_earnings_hourly != .
+keep obs_earnings_hourly stratum idperson swv
 bys stratum (idperson swv): gen draw = _n
-bys stratum (idperson swv): gen n_donors  = _N
+bys stratum (idperson swv): gen n_donors = _N
 rename obs_earnings_hourly donor_wages
 drop idperson swv
 save "$dir_data/temp_wages_donors", replace
@@ -2312,42 +2560,52 @@ restore
 merge m:1 stratum using "$dir_data/temp_donorsN", nogen
 
 * Assign random donor 
-gen draw = . 
+gen draw = .
 
 sort stratum idperson swv
 
 by stratum (idperson swv): replace draw = ceil(runiform()*n_donors[1]) if ///
-	flag_wage_hotdeck == 1 & n_donors > 0 
+    flag_wage_hotdeck == 1 & n_donors > 0
 
-* Attach donor	
+* Attach donor
 merge m:1 stratum draw using "$dir_data/temp_wages_donors", ///
-	keepusing(donor_wages draw) 
+    keepusing(donor_wages draw)
 
-drop if _m == 2 
+drop if _m == 2
 drop _m
-	
-replace obs_earnings_hourly = donor_wage if flag_wage_hotdeck == 1 
 
-drop donor_wage ageband stratum dra n_donor
+* UPDATED: Corrected donor variable name.
+replace obs_earnings_hourly = donor_wages if flag_wage_hotdeck == 1
 
-count if obs_earnings_hourly == . & les_c3 == 1 //just 3 obs of working with missing wage left 
+* UPDATED: Corrected variable names in drop statement.
+drop donor_wages ageband stratum draw n_donors
 
-* Lagged wage 
-xtset idperson swv 
+* UPDATED: Count remaining missing wages among all working individuals,
+* including retired individuals with positive hours.
+count if obs_earnings_hourly == . & work_wage == 1
+
+* Lagged wage
+xtset idperson swv
 
 gen l1_obs_earnings_hourly = .
 
-replace l1_obs_earnings_hourly = l.obs_earnings_hourly 
+replace l1_obs_earnings_hourly = l.obs_earnings_hourly
 lab var l1_obs_earnings_hourly ///
-	"Observed hourly wages, emp and self-emp, t-1"
+    "Observed hourly wages, emp and self-emp, t-1"
 
-sum obs_earnings_hourly if les_c3 == 1
-sum obs_earnings_hourly if les_c3 == 2
-sum obs_earnings_hourly if les_c3 == 3
-sum obs_earnings_hourly if les_c3 == -9
-sum obs_earnings_hourly if les_c3 == .
 
- 
+* Summary statistics
+sum obs_earnings_hourly if les_c5 == 1
+sum obs_earnings_hourly if les_c5 == 2
+sum obs_earnings_hourly if les_c5 == 3
+sum obs_earnings_hourly if les_c5 == 4
+sum obs_earnings_hourly if les_c5 == 5
+sum obs_earnings_hourly if les_c5 == -9
+sum obs_earnings_hourly if les_c5 == .
+
+tab les_c5 if obs_earnings_hourly == 0
+tab les_c5 if obs_earnings_hourly > 0
+
 
 /********************************Income variables***************************************/
 /*All income variables are adjusted for inflation and transformed using the inverse hyperbolic sine transformation. 
@@ -2365,30 +2623,34 @@ assert yplgrs>=0
 gen yplgrs_dv = asinh(yplgrs)
 la var yplgrs_dv "Gross personal employment income"
 
-sum yplgrs_dv if les_c3 == 1
-sum yplgrs_dv if les_c3 == 2
-sum yplgrs_dv if les_c3 == 3
-sum yplgrs_dv if les_c3 == -9
-sum yplgrs_dv if les_c3 == .
+sum yplgrs_dv if les_c5 == 1
+sum yplgrs_dv if les_c5 == 2
+sum yplgrs_dv if les_c5 == 3
+sum yplgrs_dv if les_c5 == 4
+sum yplgrs_dv if les_c5 == 5
+sum yplgrs_dv if les_c5 == -9
+sum yplgrs_dv if les_c5 == .
 
 
 count if  yplgrs_dv==.
-//  75,877
+//  83,406
 
-fre les_c4 if yplgrs_dv==.
+fre les_c5 if yplgrs_dv==.
 /*
 les_c4 -- LABOUR MARKET: Activity status
 ----------------------------------------------------------------------------------
                                      |      Freq.    Percent      Valid       Cum.
 -------------------------------------+--------------------------------------------
-Valid   -9                           |      75874     100.00     100.00     100.00
+Valid   -9                           |      83403     100.00     100.00     100.00
         1  Employed or self-employed |          3       0.00       0.00     100.00
-        Total                        |      75877     100.00     100.00           
+        Total                        |      83406     100.00     100.00           
 ----------------------------------------------------------------------------------
+
+
 */
 
-assert yplgrs_dv==0 if les_c4!=1 & les_c4>0
-assert obs_earnings_hourly==0 if les_c4!=1 & les_c4>0
+assert yplgrs_dv==0 if les_c5==2 | les_c5==3 | les_c5==5
+assert obs_earnings_hourly==0 if les_c5==2 | les_c5==3 | les_c5==5
 
 /**********************Gross personal non-benefit income *********************************/
 /*Note: This is supposed to mirror UKMOD market income 
@@ -2459,21 +2721,23 @@ merge m:1 swv idpartner idhh using "$dir_data\temp_ypnb"
 keep if _merge == 1 | _merge == 3
 drop _merge
 //adjust for inflation 
-replace ypnbsp = ypnbsp/CPI
+//replace ypnbsp = ypnbsp/CPI ==> not needed as already deflated 
 
 //Inverse hyperbolic sine transformation:
 gen ypnbihs_dv_sp = asinh(ypnbsp)
 
-/************************************Household income ********************************************/
-//Household income is sum of individual income and partner's income if coupled
-//If single, household income is equal to individual income
-egen yhhnb = rowtotal(ypnb ypnbsp) if dhhtp_c4 == 1 | dhhtp_c4 == 2 
-replace yhhnb = ypnb if dhhtp_c4 == 3 | dhhtp_c4 == 4 
-//equivalise and adjust for inflation:
-replace yhhnb = (yhhnb/moecd_eq)/CPI
 
-//Inverse hyperbolic sine transformation:
-gen yhhnb_asinh = asinh(yhhnb)
+/************************************Benefit Unit income  ********************************************/
+// Benefit unit income is sum of individual income and partner's income if partnered
+// If single, household income is equal to individual income
+egen ybunb = rowtotal(ypnb ypnbsp) if dcpst == 1
+replace ybunb = ypnb if dcpst == 2
+
+// Equivalise and adjust for inflation:
+replace ybunb = (ybunb/moecd_eq) //Both incomes are already in 2015 prices.
+
+// Inverse hyperbolic sine transformation:
+gen ybunb_asinh = asinh(ybunb)
 
 
 /********************************Disposable income ************************************************/
@@ -2492,13 +2756,14 @@ Missing .     |     253176     100.00
 fre temp_yplgrs if fimnnet_dv==.
 /*
 temp_yplgrs
--------------------------------------------------------
-          |      Freq.    Percent      Valid       Cum.
-----------+--------------------------------------------
-Valid   0 |     177763      70.21     100.00     100.00
-Missing . |      75413      29.79                      
-Total     |     253176     100.00                      
--------------------------------------------------------
+				
+	Freq.	Percent	Valid	Cum.
+				
+Valid   0	170296	67.26	100.00	100.00
+Missing .	82880	32.74		          
+Total	253176	100.00		          
+				
+
 */
 
 sort hidp
@@ -2541,32 +2806,36 @@ drop hhinc2 res2 chk
 drop hhinc res mis nmis
 
 
-/*****************************Household income Quintiles ***************************************/
-/*Problem: if many observations in yhhnb_asinh have exactly the same value, xtile would group them into a single quintile, 
+/***********************************Benefit Unit income Quintiles ************************************************/
+/*Problem: if many observations in ybunb_asinh have exactly the same value, xtile would group them into a single quintile, 
 causing one or more quintiles to have very few observations. 
 This results in 2nd quintile being extremely small compared to the first quintile, which probably has many similar values 
-Adding a very small random amount to yhhnb_asinh can help differentiate tied values enough to distribute them more evenly 
+Adding a very small random amount to ybunb_asinh can help differentiate tied values enough to distribute them more evenly 
 across quintiles without distorting the data meaningfully.
 */
-//sum yhhnb_asinh
-gen yhhnb_asinh_jittered = yhhnb_asinh + runiform() * 1e-5
+//sum ybunb_asinh
+*gen ybunb_asinh_jittered = ybunb_asinh + runiform() * 1e-5
 
 cap drop ydses*
-forvalues stm=2009/2024 {
-xtile ydses_c5_`stm' = yhhnb_asinh_jittered if depChild != 1 & stm==`stm', nq(5)
-bys idhh: egen ydses_c5_tmp_`stm' = max(ydses_c5_`stm') if stm==`stm'
-replace ydses_c5_`stm' = ydses_c5_tmp_`stm' if missing(ydses_c5_`stm')
-drop ydses_c5_tmp_`stm'
-} 
-egen ydses_c5 = rowtotal(ydses_c5_2009 ydses_c5_2010 ydses_c5_2011 ydses_c5_2012 ydses_c5_2013 ydses_c5_2014 ydses_c5_2015 ydses_c5_2016 ydses_c5_2017 ydses_c5_2018 ydses_c5_2019 ///
-ydses_c5_2020 ydses_c5_2021 ydses_c5_2022 ydses_c5_2023 ydses_c5_2024)
-recode ydses_c5 (0=-9) 
-drop ydses_c5_2*
-la var ydses_c5 "Household income quintiles"
 
-//bys stm: fre ydses_c5
+levelsof stm if !missing(stm) & stm>0, local(years)
+
+local ydses_vars
+
+foreach yr of local years {
+    xtile ydses_c5_`yr' = ybunb_asinh if dag >= ${age_becomes_responsible} & stm == `yr', nq(5)
+    bys idhh: egen ydses_c5_tmp_`yr' = max(ydses_c5_`yr') if stm == `yr'
+    replace ydses_c5_`yr' = ydses_c5_tmp_`yr' if missing(ydses_c5_`yr')
+    drop ydses_c5_tmp_`yr'
+    local ydses_vars `ydses_vars' ydses_c5_`yr'
+}
+
+egen ydses_c5 = rowtotal(`ydses_vars')
+recode ydses_c5 (0 = -9)
+la var ydses_c5 "Benefit unit income quintiles"
+
+drop ydses_c5_* 
 //fre ydses_c5
-
 
 /********************Difference between own and spouse's gross personal non-benefit income*********************/
 //gen ynbcpdf_dv = asinh(sinh(ypnbihs_dv) - sinh(ypnbihs_dv_sp))
@@ -2576,6 +2845,124 @@ recode ynbcpdf_dv (.=-999) if idpartner <0
 recode ynbcpdf_dv (.=-999) 
 la var ynbcpdf_dv "Difference between own and spouse's gross personal non-benefit income"
 //sum ynbcpdf_dv 
+
+
+/*****************Parents' income: use ypnbihs_dv: eq to market income in UKMOD********************************/
+
+preserve
+keep idhh swv idperson ypnbihs_dv
+rename idperson parent_id
+rename ypnbihs_dv parent_ypnb
+
+* Check that each parent is unique
+isid idhh swv parent_id
+
+* Create temporary file
+tempfile parent_income
+save `parent_income'
+
+restore
+
+* CHECK THE TEMPORARY PARENT INCOME FILE
+
+preserve
+use `parent_income', clear
+describe
+duplicates list idhh swv parent_id
+restore
+
+* Mother income
+
+preserve
+
+keep idhh swv idperson idmother
+rename idmother parent_id //idperson remains the CHILD's ID
+// Match child to mother
+merge m:1 idhh swv parent_id using `parent_income', ///
+    keepusing(parent_ypnb)
+// Check matching
+tab _merge
+// Keep all children, including those whose mother was not matched
+keep if _merge == 1 | _merge == 3
+drop _merge
+
+// Rename mother's income
+rename parent_ypnb mother_ypnb
+
+// Keep only variables needed for final merge
+keep idhh swv idperson mother_ypnb
+
+// Check that each child is unique
+isid idhh swv idperson
+
+// Save temporary mother file
+tempfile mother_income
+save `mother_income'
+
+restore
+
+* Father income
+
+preserve
+keep idhh swv idperson idfather
+rename idfather parent_id //idperson remains the CHILD's ID
+// Match child to father
+merge m:1 idhh swv parent_id using `parent_income', ///
+    keepusing(parent_ypnb)
+// Check matching
+tab _merge
+
+// Keep all children, including those whose father was not matched
+keep if _merge == 1 | _merge == 3
+drop _merge
+
+// Rename father's income
+rename parent_ypnb father_ypnb
+
+// Keep only variables needed for final merge
+keep idhh swv idperson father_ypnb
+// Check that each child is unique
+isid idhh swv idperson
+
+// Save temporary father file
+tempfile father_income
+save `father_income'
+
+restore
+
+* Merge mother's income back to original data 
+merge 1:1 idhh swv idperson using `mother_income', ///
+    keepusing(mother_ypnb)
+tab _merge
+drop _merge
+
+* Merge father's income back to original data
+merge 1:1 idhh swv idperson using `father_income', ///
+    keepusing(father_ypnb)
+
+tab _merge
+drop _merge
+
+gen mother_lvl = sinh(mother_ypnb)
+gen father_lvl = sinh(father_ypnb)
+egen parents_lvl = rowtotal(mother_lvl father_lvl), missing
+gen parents_ypnb = asinh(parents_lvl)
+
+replace parents_ypnb=. if mother_ypnb==. & father_ypnb==.
+
+
+*generate if parents are in hh
+ssc install rangestat
+gen parent_id = idfather
+rangestat (count) father_match=idperson, by(swv idhh) interval(idperson parent_id parent_id)
+gen father_in_hh = father_match > 0 & idfather>0
+
+replace parent_id = idmother
+rangestat (count) mother_match=idperson, by(swv idhh) interval(idperson parent_id parent_id)
+gen mother_in_hh = mother_match > 0 & idmother>0
+
+gen parents_known = father_in_hh | mother_in_hh
+
 
 /**************************Gross-to-net ratio*********************************************/  
 gen gross_net_ratio = fimngrs_dv/fimnnet_dv 
@@ -2621,7 +3008,7 @@ lab var  ypnoab "Gross personal private pension income"
 /******************************Home ownership dummy***************************/
 *Dhh_owned is the definition used in the initial population and in the model predicting house ownership 
 *in the homeownership process of the simulation.
-bys swv: fre hsownd
+//bys swv: fre hsownd
 gen dhh_owned=0 
 replace dhh_owned=1 if hsownd>=1 & hsownd<=3 
 lab var dhh_owned "Home ownership dummy"
@@ -2652,38 +3039,6 @@ replace bdi = 1 if bendis`var' == 1
 }
 la val bdi dummy
 la var bdi "Disability benefits"
-
-
-/******************************Unemployment dummy***************************/
-gen unemp = (jbstat==3)
-replace unemp = -9 if les_c3 == -9
-replace unemp = -9 if dag < $age_seek_employment 
-
-lab var unemp "Unemployed dummy"
-
-replace unemp = -9 if les_c3 == -9 
-/* 
-fre unemp
-tab unemp swv, col 
-bys swv: sum unemp
-*/
-
-* Check consistency 
-tab unemp les_c3 
-tab unemp les_c4 
-
-* Impose consistency with retirement 
-gen flag_unemp_to_retire = (les_c4 == 4  & unemp == 1)
-
-lab var flag_unemp_to_retire ///
-	"FLAG: Replaced unemployed with 0 due to retirement status enforcement"
-
-replace unemp = 0 if les_c4 == 4 & unemp == 1 	// (440 real changes made)
-/*
-tab unemp dlltsd01
-tab unemp les_c3 
-tab unemp les_c4 
-*/
 
 
 /***************************** UC and Non-UC receipt ***********************/
@@ -2728,7 +3083,7 @@ lab var financial_distress "DEMOGRAPHIC: Financial Distress"
 // Impute financial distress when missing
 preserve
 drop if dgn < 0 | dag < 0 | dhe < 0 | drgn1 < 0 | unemp < 0 
-eststo predict_financial_distress: logit financial_distress c.dag i.dgn i.drgn1 i.swv i.dhe c.dls i.unemp i.dhh_owned c.yhhnb_asinh, vce(robust)
+eststo predict_financial_distress: logit financial_distress c.dag i.dgn i.drgn1 i.swv i.dhe c.dls i.unemp i.dhh_owned c.ybunb_asinh, vce(robust)
 restore
 estimates restore predict_financial_distress
 predict financial_distress_prediction
@@ -2748,7 +3103,7 @@ if sedcsmpl = . then sedcsmpl = 0;
 /* sample: being observed in education in all preceding periods t-1,t-2,t-n”?, where n is the number of observations of a particular individual we have*/
 sort idperson swv 
 cap gen sedcsmpl=0
-replace sedcsmpl = 1 if (dag>=16 & dag<=29) & l.ded==1 /*was in continious education in the previous wave  */
+replace sedcsmpl = 1 if (dag>=$age_leave_school & dag<$age_force_leave_spell1_edu) & l.ded==1 /*was in continious education in the previous wave  */
 lab var sedcsmpl "SYSTEM: Continuous education sample"
 lab define sedcsmpl  1 "Aged 16-29 and were in continuous education"	
 lab values sedcsmpl sedcsmpl
@@ -2757,7 +3112,7 @@ lab values sedcsmpl sedcsmpl
 /**********************Return to education sample*****************************/
 //Generated from age_dv and drtren 
 gen sedrsmpl =0 
-replace sedrsmpl = 1 if (dag>=16 & dag<=35 & ded==0) 
+replace sedrsmpl = 1 if (dag>=$age_leave_school & dag<=35 & ded==0) 
 lab var sedrsmpl "SYSTEM : Return to education sample"
 lab define  sedrsmpl  1 "Aged 16-35 and not in continuous education"
 lab values sedrsmpl sedrsmpl
@@ -3073,73 +3428,8 @@ lab var dehsp_c4 "Education status partner"
 	
 keep if _merge == 1 | _merge == 3
 drop _merge
-/*
-fre dehsp_c3 if idpartner > 0 
-tab dehsp_c3 swv, col
-bys swv: sum dehsp_c3 if dehsp_c3 > 0 
 
-fre dehsp_c4 if idpartner > 0 
-tab dehsp_c4 swv, col
-bys swv: sum dehsp_c4 if dehsp_c4 > 0 
-*/
 sort idperson swv 
-
-
-
-
-/*************************** CONSISTENCY CHECKS *******************************/
-* Economic activity 
-tab les_c3 les_c4 
-tab dag if les_c3 == 2 
-count if les_c3 == . 
-count if les_c4 == . 
-
-tab les_c3 ded
-tab les_c4 ded
-
-tab les_c3 der
-tab les_c4 der
-
-tab les_c3 non_student 
-tab les_c4 non_student 
-
-tab ded der 
-tab ded non_student 
-
-sum lhw if les_c3 == 1
-sum lhw if les_c3 != 1
-sum lhw if les_c4 == 1
-sum lhw if les_c4 != 1
-
-tab les_c3 dlltsd01
-tab les_c4 dlltsd01
-
-tab les_c3 dlrtrd
-tab les_c4 dlrtrd
-
-tab les_c3 sedex
-tab les_c4 sedex
-
-tab les_c3 unemp 
-tab les_c4 unemp 
-
-
-* Partnership 
-tab dun dcpst
-
-gen temp_idp_pop = (idpartner> -9)
-
-tab dun temp_idp_pop 
-tab dcpst temp_idp_pop 
-
-* Fertility 
-
-
-* Education 
-tab ded deh_c3
-tab ded deh_c4 
-
-tab deh_c3 deh_c4
 
 
 /**************************** SENSE CHECK PLOTS *******************************/
@@ -3188,7 +3478,7 @@ putexcel A8 = ("Report being retired too young")
 putexcel A9 = matrix(names) B9 = matrix(freq) C9 = matrix(percent) 
 putexcel D9 = ("16-49")
 
-* Forced to remain retired 
+/* Forced to remain retired 
 tab flag_retire_absorb if dag >= 50, matcell(freq) matrow(names)
 
 scalar total = r(N)
@@ -3211,9 +3501,10 @@ putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A15 = ("Forced into retirement")
 putexcel A16 = matrix(names) B16 = matrix(freq) C16 = matrix(percent) 
 putexcel D16 = ("75+")
+*/
 
 *  Replaced > 0 hours of work with 0 as report not-employed
-tab flag_impose_zero_hours_ne if dag >= 16 & dag < 75, matcell(freq) ///
+tab flag_impose_zero_hours_ne if dag >= 16, matcell(freq) ///
 	matrow(names)
 
 scalar total = r(N)
@@ -3223,9 +3514,9 @@ matrix percent = (freq/total)*100
 putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A18 = ("Replaced >0 hours of work with 0 as report not-employed")
 putexcel A19 = matrix(names) B19 = matrix(freq) C19 = matrix(percent) 
-putexcel D19 = ("16-75")
+putexcel D19 = ("16+")
 
-*  Replaced > 0 hours of work with 0 as report retired
+/*  Replaced > 0 hours of work with 0 as report retired
 tab flag_impose_zero_hours_retire if dag >= 16 & dag < 75, matcell(freq) ///
 	matrow(names)
 
@@ -3237,9 +3528,10 @@ putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A21 = ("Replaced >0 hours of work with 0 as report retired")
 putexcel A22 = matrix(names) B22 = matrix(freq) C22 = matrix(percent) 
 putexcel D22 = ("16-75")
+*/
 
 *  Replaced > 0 hours of work with 0 as report student
-tab flag_impose_zero_hours_student if dag >= 16 & dag < 75, matcell(freq) ///
+tab flag_impose_zero_hours_student if dag >= 16, matcell(freq) ///
 	matrow(names)
 
 scalar total = r(N)
@@ -3249,10 +3541,10 @@ matrix percent = (freq/total)*100
 putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A24 = ("Replaced >0 hours of work with 0 as report student")
 putexcel A25 = matrix(names) B25 = matrix(freq) C25 = matrix(percent) 
-putexcel D25 = ("16-75")
+putexcel D25 = ("16+")
 
 * Replaced activity status as report 0 hours
-tab flag_not_work_hours if dag >= 16 & dag < 75, matcell(freq) matrow(names)
+tab flag_not_work_hours if dag >= 16, matcell(freq) matrow(names)
 
 scalar total = r(N)
 
@@ -3261,10 +3553,10 @@ matrix percent = (freq/total)*100
 putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A27 = ("Replaced activity status as report 0 hours")
 putexcel A28 = matrix(names) B28 = matrix(freq) C28 = matrix(percent) 
-putexcel D28 = ("16-75")
+putexcel D28 = ("16+")
 
 * Replaced activity status from missing to working as report >0 hours
-tab flag_missing_act_hours if dag >= 16 & dag < 75, matcell(freq) matrow(names)
+tab flag_missing_act_hours if dag >= 16, matcell(freq) matrow(names)
 
 scalar total = r(N)
 
@@ -3274,10 +3566,10 @@ putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A30 = ///
 	("Replaced activity status from missing to working as report >0 hours")
 putexcel A31 = matrix(names) B31 = matrix(freq) C31 = matrix(percent) 
-putexcel D31 = ("16-75")
+putexcel D31 = ("16+")
 
 * Replaced missing hours with >0 amount using adjacent cells as report working
-tab flag_missing_hours_act_adj if dag >= 16 & dag < 75, matcell(freq) ///
+tab flag_missing_hours_act_adj if dag >= 16, matcell(freq) ///
 	matrow(names)
 
 scalar total = r(N)
@@ -3288,10 +3580,10 @@ putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A33 = ///
 ("Replaced missing hours with >0 amount using adjacent cells as report working")
 putexcel A34 = matrix(names) B34 = matrix(freq) C34 = matrix(percent) 
-putexcel D34 = ("16-75")
+putexcel D34 = ("16+")
 
 * Replaced hours from missing to >0 amount using hot deck imputation
-tab flag_missing_hours_act_imp if dag >= 16 & dag < 75, matcell(freq) ///
+tab flag_missing_hours_act_imp if dag >= 16, matcell(freq) ///
 	matrow(names)
 
 scalar total = r(N)
@@ -3302,9 +3594,9 @@ putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A36 = ///
 	("Replaced hours from missing to >0 amount using hot deck imputation")
 putexcel A37 = matrix(names) B37 = matrix(freq) C37 = matrix(percent) 
-putexcel D37 = ("16-75")
+putexcel D37 = ("16+")
 
-* Replaced disabled status with 0 due to retirement status
+/* Replaced disabled status with 0 due to retirement status
 tab flag_disabled_to_retire if dag >= 50, matcell(freq) matrow(names)
 
 scalar total = r(N)
@@ -3315,8 +3607,9 @@ putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
 putexcel A39 = ("Replaced disabled status with 0 due to retirement status")
 putexcel A40 = matrix(names) B40 = matrix(freq) C40 = matrix(percent) 
 putexcel D40 = ("50+")
+*/
 
-* Replaced unemployed with 0 due to retirement status enforcement
+/* Replaced unemployed with 0 due to retirement status enforcement
 tab flag_unemp_to_retire if dag >= 50, matcell(freq) matrow(names)
 
 scalar total = r(N)
@@ -3328,6 +3621,7 @@ putexcel A42 = ///
 	("Replaced unemployed with 0 due to retirement status enforcement")
 putexcel A43 = matrix(names) B43 = matrix(freq) C43 = matrix(percent) 
 putexcel D43 = ("50+")
+*/
 
 * Old mother to new born 
 tab flag_old_mother if dag >= 50 & dgn == 0, matcell(freq) ///
@@ -3419,29 +3713,55 @@ putexcel A63 = ("Wage imputed using hot deck imputation")
 putexcel A64 = matrix(names) B64 = matrix(freq) C64 = matrix(percent) 
 putexcel D64 = ("Employed")
 
+
+* New unemployment indicator conflicts with employment status
+tab flag_unemp01_employed if dag >= $age_seek_employment, ///
+    matcell(freq) matrow(names)
+
+scalar total = r(N)
+matrix percent = (freq/total)*100
+
+putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
+putexcel A66 = ("ILO unemployment classification conflicts with employment status")
+putexcel A67 = matrix(names) B67 = matrix(freq) C67 = matrix(percent)
+putexcel D67 = ("16+")
+
+
+* New unemployment indicator conflicts with retirement status
+tab flag_unemp01_retired if dag >= $age_seek_employment, ///
+    matcell(freq) matrow(names)
+
+scalar total = r(N)
+matrix percent = (freq/total)*100
+
+putexcel set "$dir_work/flag_descriptives", sheet("UK") modify
+putexcel A69 = ("ILO unemployment classification conflicts with retirement status")
+putexcel A70 = matrix(names) B70 = matrix(freq) C70 = matrix(percent)
+putexcel D70 = ("16+")
+
  
 /***************************Keep required variables***************************/
-keep ivfio idhh idperson idpartner idfather idmother dct drgn1 dwt dnc02 dnc dgn dgnsp dag dagsq dhe dhesp dcpst  ///
-	ded deh_c3 der dehsp_c3 dehm_c3 dehf_c3 deh_c4 dehsp_c4 dehmf_c3 dcpen dcpyy dcpex widow dcpagdf dlltsd dlltsd01 dlrtrd drtren dlftphm dhhtp_c4 dhhtp_c8 dhm dhm_ghq ///
+keep ivfio idhh idperson idpartner idfather idmother dct drgn1 dwt  dgn dgnsp dag dagsq dhe dhesp dcpst  ///
+	ded deh_c3 der dehsp_c3 dehm_c3 dehf_c3 deh_c4 dehsp_c4 dehmf_c3 dcpen dcpyy dcpex widow dcpagdf dlltsd dlltsd01 dlrtrd drtren dlftphm  dhm dhm_ghq ///
 	dimlwt disclwt dimxwt dhhwt ///
-	jbhrs jshrs j2hrs jbstat les_c3 les_c4 lessp_c3 lessp_c4 lesdf_c4 ydses_c5 month scghq2_dv ydisp ///
-	ypnbihs_dv yptciihs_dv yplgrs_dv ynbcpdf_dv ypncp ypncp_lvl ypnoab ypnoab_lvl swv sedex ssscp sprfm sedag stm dagsp lhw l1_lhw pno ppno hgbioad1 hgbioad2 der adultchildflag ///
+	jbhrs jshrs j2hrs jbstat les_c3 les_c4  les_c5 lessp_c3 lessp_c4 lessp_c5 lesdf_c4 ydses_c5 month scghq2_dv ydisp ///
+	ypnbihs_dv yptciihs_dv yplgrs_dv ynbcpdf_dv ypncp ypncp_lvl ypnoab ypnoab_lvl ybunb_asinh swv sedex ssscp sprfm sedag stm dagsp lhw l1_lhw pno ppno hgbioad1 hgbioad2 der adultchildflag ///
     econ_benefits econ_benefits_nonuc econ_benefits_uc ///
 	sedcsmpl sedrsmpl scedsmpl obs_earnings_hourly l1_obs_earnings_hourly ///
 	dhh_owned dukfr dchpd dagpns dagpns_sp CPI lesnr_c2 dlltsd_sp dlltsd01_sp  flag* scghq2_dv_miss_flag ///
-	Int_Date dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls dot dot01 unemp financial_distress new_rel
+	Int_Date dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls dot dot01 unemp unemp01 financial_distress new_rel ybunb parents_ypnb parents_known dnc02 dnc dhhtp_c4 dhhtp_c8 
 
 sort swv idhh idperson 
 
 
 /**************************Recode missing values*******************************/
-foreach var in idhh idperson idpartner idfather idmother dct drgn1 dwt dnc02 dnc dgn dgnsp dag dagsq dhe dhesp dcpst ///
-	ded deh_c3 deh_c4 der dehsp_c3  dehsp_c4 dehm_c3 dehf_c3 dehmf_c3 dcpen dcpyy dcpex widow dlltsd dlltsd01 dlrtrd drtren dlftphm dhhtp_c4 dhhtp_c8 dhm dhm_ghq ///
-	jbhrs jshrs j2hrs jbstat les_c3 les_c4 lessp_c3 lessp_c4 lesdf_c4 ydses_c5 scghq2_dv ///
+foreach var in idhh idperson idpartner idfather idmother dct drgn1 dwt dgn dgnsp dag dagsq dhe dhesp dcpst ///
+	ded deh_c3 deh_c4 der dehsp_c3  dehsp_c4 dehm_c3 dehf_c3 dehmf_c3 dcpen dcpyy dcpex widow dlltsd dlltsd01 dlrtrd drtren dlftphm dhm dhm_ghq ///
+	jbhrs jshrs j2hrs jbstat les_c3 les_c4  les_c5 lessp_c3 lessp_c4 lessp_c5 lesdf_c4 ydses_c5 scghq2_dv ///
 	ypnbihs_dv yptciihs_dv yplgrs_dv swv sedex ssscp sprfm sedag stm dagsp lhw l1_lhw pno ppno hgbioad1 hgbioad2 der obs_earnings_hourly l1_obs_earnings_hourly ///
 	dhh_owned econ_benefits econ_benefits_nonuc econ_benefits_uc ///
-	scghq2_dv_miss_flag dchpd dagpns dagpns_sp CPI lesnr_c2 dlltsd_sp dlltsd01_sp ypncp ypncp_lvl ypnoab ypnoab_lvl flag* dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls ///
-	dot dot01 unemp new_rel {
+	scghq2_dv_miss_flag dchpd dagpns dagpns_sp CPI lesnr_c2 dlltsd_sp dlltsd01_sp ypncp ypncp_lvl ypnoab ypnoab_lvl ybunb_asinh flag* dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls ///
+	dot dot01 unemp unemp01 new_rel ybunb parents_ypnb parents_known dnc02 dnc dhhtp_c4 dhhtp_c8  {
 		qui recode `var' (-9/-1=-9) (.=-9) 
 }
 
@@ -3530,11 +3850,10 @@ temp_dhe.dta
 temp_dlltsd.dta   
 temp_donorsN.dta  
 temp_dot01.dta    
-temp_father_dag.dta
+temp_mother_info.dta
+temp_father_info.dta
 temp_lesc3.dta    
-temp_lesc4.dta    
 temp_lhw_donors.dta
-temp_mother_dag.dta
 temp_parent_dchpd.dta
 temp_uknbrn.dta   
 temp_wages_donors.dta

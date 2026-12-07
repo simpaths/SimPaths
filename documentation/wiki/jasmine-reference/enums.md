@@ -13,7 +13,7 @@ Gender category = Gender.Female;
 boolean isFemale = category == Gender.Female;
 ```
 
-This uses the existing enum; it does not create a new definition or describe every attribute of the `Person` entity. See the [Gender source](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/enums/Gender.java) for its complete implementation.
+This uses the existing enum; it does not create a new definition or describe every attribute of the `Person` entity. See the [Gender source](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/enums/Gender.java) for its complete implementation.
 
 ## Persistence and regression coding
 

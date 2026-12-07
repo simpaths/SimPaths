@@ -6,7 +6,7 @@ Use a single run to inspect one configured simulation, explore the graphical int
 
 Complete [Environment Setup](../getting-started/environment-setup.md) and [Running Your First Simulation](../getting-started/first-simulation.md). Run the commands below from the repository root, where `input/` and the executable JAR files are located.
 
-The bundled training population uses 2019. It is suitable for learning and testing, not for substantive research. Research runs require authorised [input data](../getting-started/data/index.md) and a compatible start year.
+The bundled training population uses 2021. It is suitable for learning and testing, not for substantive research. Research runs require authorised [input data](../getting-started/data/index.md) and a compatible start year.
 
 ## Run without the graphical interface
 
@@ -19,7 +19,7 @@ mvn clean package
 For a first run with the bundled UK training data, prepare the inputs:
 
 ```bash
-java -jar singlerun.jar -Setup -c UK -s 2019 -g false --rewrite-policy-schedule
+java -jar singlerun.jar -Setup -c UK -s 2021 -g false --rewrite-policy-schedule
 ```
 
 The `--rewrite-policy-schedule` option rebuilds the policy schedule from the available donor files. Do not use it to overwrite a research scenario's custom schedule unintentionally.
@@ -29,7 +29,7 @@ The run-only path reads the saved country/year metadata. Its `-s` argument does 
 Then run the simulation:
 
 ```bash
-java -jar singlerun.jar -Run -c UK -s 2019 -g false
+java -jar singlerun.jar -Run -c UK -s 2021 -g false
 ```
 
 `-Setup` prepares inputs and exits; `-Run` runs without setup. They cannot be used together. With neither option, the entry point performs setup and then runs.
@@ -58,4 +58,4 @@ Read the console for completion or exceptions, then inspect the newly created ru
 
 If the run reports a missing population table, check that setup and simulation use the same country and year. If donor files or a policy year are missing, check [Tax-Benefit Donors (UK)](../getting-started/data/tax-benefit-donors-uk.md) before rebuilding.
 
-These commands follow [SimPathsStart](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsStart.java). For an older release, use that release's `--help` output.
+These commands follow [SimPathsStart](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsStart.java). For an older release, use that release's `--help` output.

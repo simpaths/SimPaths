@@ -223,6 +223,9 @@ public class ManagerRegressions {
             case UnemploymentU1d -> {
                 return Parameters.getRegUnemploymentFemaleNonGraduateU1d();
             }
+            case UnemploymentJ1 -> {
+                return Parameters.getRegUnemploymentJ1();
+            }
             default -> {
                 throw new RuntimeException("unrecognised regression (1)");
             }

@@ -4,7 +4,7 @@
 * OBJECT: 			Final Probit & Generalised Logit Models - Weighted
 * AUTHORS:			Patryk Bronka, Daria Popova, Justin van de Ven, 
 * 					Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP)
+* LAST UPDATE:		16 Nov 2026 (DP)
 * COUNTRY: 			UK  
 * 
 * NOTES: 	                   
@@ -32,7 +32,7 @@ putexcel B1 = "Model parameters governing projection of education status"
 putexcel A2 = "Authors:"
 putexcel B2 = "Patryk Bronka, Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett" 	
 putexcel A3 = "Last edit:"
-putexcel B3 = "15 April 2026 (DP)"
+putexcel B3 = "16 Nov 2026 (DP)"
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -75,6 +75,8 @@ do "${dir_do}/variable_update.do"
 * Run Stata programs to produce Excel file 
 do "${dir_do}/programs.do" 
 
+**********************************************************************************
+
 
 /****************** E1a: PROBABILITY OF REMAINING IN EDUCATION ****************/
 display "${e1a_if_condition}"	
@@ -91,13 +93,14 @@ process_regression, domain("education") process("E1a") sheet("E1a_orig") ///
 	gofrow(3) goflabel("E1a - Remain in education") ///
 	ifcond("${e1a_if_condition}") probit	
 	*/
+	
 probit Dst ///
     demMaleFlag demAge demAgeSq eduSampleFlagL1  ///
 	eduHighestParentC3MediumL1 eduHighestParentC3LowL1  ///
-	yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+	demParentsKnownFlag_yQ1L1 demParentsKnownFlag_yQ2L1 demParentsKnownFlag_yQ3L1 demParentsKnownFlag_yQ4L1 demParentsKnownFlag_yQ5L1 ///
 	$regions demYearTransformed demYear2020 demYear2021 $ethnicity ///
 	if ${e1a_if_condition} [pw=${weight}], vce(robust)	
-
+		
 process_regression, domain("education") process("E1a") sheet("E1a") ///
 	title("Process E1a: Prob. remain in education") ///
 	gofrow(3) goflabel("E1a - Remain in education") ///
@@ -110,7 +113,8 @@ display "${e1b_if_condition}"
 /*
 probit der i.Dgn Dag Dag_sq li.Dcpst_Partnered ///
 	li.Deh_c4_High li.Deh_c4_Low li.Dehmf_c3_Medium li.Dehmf_c3_Low ///
-	li.Les_c3_NotEmployed li.Les_c3_Employed l.Dnc l.Dnc02 ///
+	li.Les_c3_NotEmployed li.Les_c3_Employed ///
+	l.Dnc l.Dnc02 ///
 	$regions Year_transformed Y2020 Y2021 $ethnicity ///
 	if ${e1b_if_condition} [pw=${weight}], vce(robust)
 
@@ -123,7 +127,7 @@ probit der ///
     demMaleFlag demAge demAgeSq  demPartnerStatusPartneredL1 ///
 	eduHighestC4HighL1 eduHighestC4LowL1 ///
 	eduHighestParentC3MediumL1 eduHighestParentC3LowL1 ///
-	labStatusC3NotEmployedL1 labStatusC3EmployedL1 ///
+	labStatusC5InactiveL1 labStatusC5UnemployedL1  ///
 	demNChildL1 demNChild0to2L1 ///
 	$regions demYearTransformed demYear2020 demYear2021 $ethnicity ///
 	if ${e1b_if_condition} [pw=${weight}], vce(robust)

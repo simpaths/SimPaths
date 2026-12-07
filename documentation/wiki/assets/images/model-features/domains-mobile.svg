@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sp-motion-diagram sp-motion-diagram--domains-mobile sp-feature-diagram--mobile" viewBox="0 0 360 500" role="img" aria-labelledby="domains-mobile-title-mobile domains-mobile-desc-mobile">
+  <title id="domains-mobile-title-mobile">Connected life domains and feedback through time</title>
+  <desc id="domains-mobile-desc-mobile">People start with different circumstances. Arrows show selected model dependencies, not an exhaustive module sequence or identified causal effects. Blue links show how education, family and health inform employment processes. Green links show how earnings and family composition inform income and wealth. Dashed plum links identify two previous-year inputs: employment status informs education re-entry, and income position informs health. The solid links are not restricted to current-year inputs. Outcomes in one year therefore become part of the circumstances used in later years. All labels, relationships and the colour key remain visible throughout the animation.</desc>
+  <defs>
+    <marker id="domains-mobile-arrow-context-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L6 3.5L1 6" fill="none" stroke="#69736d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="domains-mobile-arrow-employment-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L6 3.5L1 6" fill="none" stroke="#5268a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="domains-mobile-arrow-income-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L6 3.5L1 6" fill="none" stroke="#30644e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="domains-mobile-arrow-time-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L6 3.5L1 6" fill="none" stroke="#79516d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="domains-mobile-arrow-policy-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L6 3.5L1 6" fill="none" stroke="#c33730" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <style>
+.sp-motion-diagram--domains-mobile text {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#25362f;}
+.sp-motion-diagram--domains-mobile .label {font-size:18px;font-weight:550;letter-spacing:-.2px;}
+.sp-motion-diagram--domains-mobile .note {font-size:16px;fill:#626c66;}
+.sp-motion-diagram--domains-mobile .scope {font-size:16px;fill:#626c66;}
+.sp-motion-diagram--domains-mobile .axis-label {font-size:15px;fill:#626c66;}
+.sp-motion-diagram--domains-mobile .baseline {fill:none;stroke:var(--diagram-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.sp-motion-diagram--domains-mobile .feedback {stroke-dasharray:5 5;transition:stroke-width .6s;}
+.sp-motion-diagram--domains-mobile .feedback.is-emphasized {stroke-width:2.7;}
+.sp-motion-diagram--domains-mobile .trace {fill:none;stroke:var(--diagram-accent);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.25s ease;}
+.sp-motion-diagram--domains-mobile .trace.is-tracing {stroke-dashoffset:0;}
+.sp-motion-diagram--domains-mobile .node {fill:white;stroke:var(--diagram-accent);stroke-width:1.7;transition:fill .6s,stroke .6s;}
+.sp-motion-diagram--domains-mobile .state.is-emphasized .node {fill:var(--diagram-tint);stroke:var(--diagram-accent);}
+.sp-motion-diagram--domains-mobile { --diagram-accent:#69736d; --diagram-tint:#edf0ed; }
+.sp-motion-diagram--domains-mobile .tone-context { --diagram-accent:#69736d; --diagram-tint:#edf0ed; }
+.sp-motion-diagram--domains-mobile .tone-employment { --diagram-accent:#5268a5; --diagram-tint:#e9edf6; }
+.sp-motion-diagram--domains-mobile .tone-income { --diagram-accent:#30644e; --diagram-tint:#e5eee8; }
+.sp-motion-diagram--domains-mobile .tone-time { --diagram-accent:#79516d; --diagram-tint:#eee7ec; }
+.sp-motion-diagram--domains-mobile .tone-policy { --diagram-accent:#c33730; --diagram-tint:#f6e6e3; }
+.sp-motion-diagram--domains-mobile text.tone-text { fill:#25362f; }
+.sp-motion-diagram--domains-mobile text.label--accent { fill:var(--diagram-accent); }
+
+@media(prefers-reduced-motion:reduce){.sp-motion-diagram--domains-mobile * {transition:none!important;}}
+</style>
+  <text x="180" y="24" class="note" text-anchor="middle">People start with different circumstances</text>
+  <text x="180" y="48" class="scope" text-anchor="middle">Selected model relationships</text>
+  <text x="281" y="88" class="note tone-time tone-text label--accent" text-anchor="middle">Prior-year</text>
+  <text x="281" y="109" class="note tone-time tone-text label--accent" text-anchor="middle">employment</text>
+  <text x="280" y="235" class="note tone-time tone-text label--accent" text-anchor="middle">Prior-year</text>
+  <text x="280" y="256" class="note tone-time tone-text label--accent" text-anchor="middle">income</text>
+  <text x="105" y="251" class="axis-label tone-income tone-text" text-anchor="middle">Family</text>
+  <text x="105" y="271" class="axis-label tone-income tone-text" text-anchor="middle">composition</text>
+  <text x="258" y="289" class="axis-label tone-income tone-text" text-anchor="middle">Earnings</text>
+  <text x="180" y="382" class="note" text-anchor="middle">This year's outcomes</text>
+  <text x="180" y="403" class="note" text-anchor="middle">inform later years</text>
+  <path class="baseline tone-employment" d="M88 433h23" />
+  <text x="120" y="437" class="axis-label" text-anchor="start">Inputs to work</text>
+  <path class="baseline tone-income" d="M88 456h23" />
+  <text x="120" y="460" class="axis-label" text-anchor="start">Links to income &amp; wealth</text>
+  <path class="baseline tone-time" d="M88 479h23" stroke-dasharray="5 5" />
+  <text x="120" y="483" class="axis-label" text-anchor="start">Previous-year inputs</text>
+  <g aria-hidden="true">
+    <path class="baseline tone-employment" marker-end="url(#domains-mobile-arrow-employment-mobile)" d="M180 120V227" />
+    <path class="baseline tone-employment" marker-end="url(#domains-mobile-arrow-employment-mobile)" d="M63 175C104 210 135 229 170 234" />
+    <path class="baseline tone-employment" marker-end="url(#domains-mobile-arrow-employment-mobile)" d="M297 175C256 210 225 229 190 234" />
+    <path class="baseline tone-income" marker-end="url(#domains-mobile-arrow-income-mobile)" d="M54 180C18 265 90 315 170 315" />
+    <path class="baseline tone-income" marker-end="url(#domains-mobile-arrow-income-mobile)" d="M189 243C226 263 226 295 190 311" />
+    <path class="baseline tone-time feedback" data-emphasize="2" marker-end="url(#domains-mobile-arrow-time-mobile)" d="M186 229C250 195 250 119 190 110" />
+    <path class="baseline tone-time feedback" data-emphasize="2" marker-end="url(#domains-mobile-arrow-time-mobile)" d="M190 315C350 315 350 185 316 173" />
+  </g>
+  <g aria-hidden="true">
+    <path class="trace tone-employment" d="M180 120V227" pathLength="1" data-trace="1 2" />
+    <path class="trace tone-employment" d="M63 175C104 210 135 229 170 234" pathLength="1" data-trace="1 2" />
+    <path class="trace tone-employment" d="M297 175C256 210 225 229 190 234" pathLength="1" data-trace="1 2" />
+    <path class="trace tone-income" d="M54 180C18 265 90 315 170 315" pathLength="1" data-trace="1 2" />
+    <path class="trace tone-income" d="M189 243C226 263 226 295 190 311" pathLength="1" data-trace="1 2" />
+  </g>
+  <g class="state tone-employment is-emphasized" data-emphasize="0 2">
+    <circle class="node" cx="180" cy="110" r="9" />
+    <circle cx="180" cy="110" r="3" fill="var(--diagram-accent)" />
+    <text x="180" y="85" class="label tone-employment tone-text" text-anchor="middle">Education</text>
+  </g>
+  <g class="state tone-employment is-emphasized" data-emphasize="0 2">
+    <circle class="node" cx="54" cy="170" r="9" />
+    <circle cx="54" cy="170" r="3" fill="var(--diagram-accent)" />
+    <text x="54" y="145" class="label tone-employment tone-text" text-anchor="middle">Family</text>
+  </g>
+  <g class="state tone-employment is-emphasized" data-emphasize="0 2">
+    <circle class="node" cx="306" cy="170" r="9" />
+    <circle cx="306" cy="170" r="3" fill="var(--diagram-accent)" />
+    <text x="306" y="145" class="label tone-employment tone-text" text-anchor="middle">Health</text>
+  </g>
+  <g class="state tone-employment" data-emphasize="1 2">
+    <circle class="node" cx="180" cy="237" r="9" />
+    <circle cx="180" cy="237" r="3" fill="var(--diagram-accent)" />
+    <text x="180" y="272" class="label tone-employment tone-text label--accent" text-anchor="middle">Work</text>
+  </g>
+  <g class="state tone-income" data-emphasize="2">
+    <circle class="node" cx="180" cy="315" r="9" />
+    <circle cx="180" cy="315" r="3" fill="var(--diagram-accent)" />
+    <text x="180" y="351" class="label tone-income tone-text label--accent" text-anchor="middle">Income &amp; wealth</text>
+  </g>
+</svg>

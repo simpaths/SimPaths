@@ -47,10 +47,10 @@ The current SimPaths development release is compiled for Java 25 in `pom.xml`, s
 
 ## Clone the repository { #2-clone-the-repository }
 
-Clone SimPaths and move into the repository root:
+Clone the `develop` branch used by this guide and move into the repository root:
 
 ```bash
-git clone https://github.com/simpaths/SimPaths.git
+git clone --branch develop https://github.com/simpaths/SimPaths.git
 cd SimPaths
 ```
 
@@ -92,8 +92,10 @@ If this step fails, fix the Java or Maven setup first. There is no point debuggi
 Before a real run, SimPaths expects the `input/` directory to contain:
 
 - `InitialPopulations/` for starting population CSV files
-- `UKMODoutput/` for donor tax-benefit input files
-- Excel workbooks such as `UKMODpolicySchedule.xlsx`, `DatabaseCountryYear.xlsx`, and the `align_*.xlsx`, `reg_*.xlsx`, `scenario_*.xlsx`, and `projections_*.xlsx` parameter files
+- `UKMOD/UKMODoutput/` for donor tax-benefit input files
+- `UKMOD/UKMODpolicySchedule.xlsx` for the policy schedule
+- `alignment_files/`, `regression_files/`, `scenario/` and `projections/` for the corresponding parameter workbooks
+- root-level workbooks such as `DatabaseCountryYear.xlsx` and `economic_time_series.xlsx`
 
 The key point here is that SimPaths does **not** run directly from the raw CSV and UKMOD files. During setup, the code rebuilds the local H2 database `input/input.mv.db` from those sources by calling `Parameters.databaseSetup()`.
 
@@ -120,28 +122,28 @@ The first-time setup step is what turns the repository from "compiled" into "run
 For a clean first headless setup, the most explicit route is:
 
 ```bash
-java -jar singlerun.jar -Setup -c UK -s 2019 -g false --rewrite-policy-schedule
+java -jar singlerun.jar -Setup -c UK -s 2021 -g false --rewrite-policy-schedule
 ```
 
 Once that succeeds, a run-only check is straightforward:
 
 ```bash
-java -jar singlerun.jar -Run -c UK -s 2019 -g false
+java -jar singlerun.jar -Run -c UK -s 2021 -g false
 ```
 
-If you prefer the repeated-run path, the equivalent setup command is:
+If the policy schedule is already prepared, the repeated-run setup command is:
 
 ```bash
-java -jar multirun.jar -DBSetup -config config/default.yml
+java -jar multirun.jar -DBSetup -config default.yml
 ```
 
 </div>
 <aside class="setup-guide__note" aria-label="Setup details" markdown="1">
 
-Setup does four important things:
+The single-run setup above does four things:
 
-1. writes or refreshes `DatabaseCountryYear.xlsx`
-2. validates or rebuilds `UKMODpolicySchedule.xlsx`
+1. writes or refreshes `input/DatabaseCountryYear.xlsx`
+2. rebuilds `input/UKMOD/UKMODpolicySchedule.xlsx` because `--rewrite-policy-schedule` was supplied; without that flag, an existing schedule is required
 3. rebuilds the starting-population database under `input/input.mv.db`
 4. rebuilds the donor tax-benefit database from `input/UKMOD/UKMODoutput/`
 

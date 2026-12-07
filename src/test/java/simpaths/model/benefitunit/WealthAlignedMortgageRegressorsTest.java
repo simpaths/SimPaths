@@ -2,10 +2,13 @@ package simpaths.model.benefitunit;
 
 import org.apache.commons.math3.util.FastMath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import simpaths.data.Parameters;
 import simpaths.model.BenefitUnit;
 import simpaths.model.Person;
 import simpaths.model.enums.Gender;
+import simpaths.model.enums.Les_c5;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +49,27 @@ class WealthAlignedMortgageRegressorsTest {
 
         assertEquals(150.0,
                 WealthModule.mortgagePrivateIncomeMonthlyForRanking(benefitUnit), 1.0e-10);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Les_c5.class)
+    void labourStatusRegressorsCountOnlyEmployedAdultsAsEarners(Les_c5 status) {
+        BenefitUnit benefitUnit = singleAdultUnit(100L, 40, 100.0, 0.0, 0.0, 1.0);
+        benefitUnit.getFemale().setLabC5(status);
+        boolean employed = status == Les_c5.EmployedOrSelfEmployed;
+
+        assertEquals(employed ? 1.0 : 0.0, benefitUnit.getDoubleValue(BenefitUnit.Variables.Employed));
+        assertEquals(employed ? 1.0 : 0.0, benefitUnit.getDoubleValue(BenefitUnit.Variables.SingleEarner));
+        assertEquals(employed ? 1.0 : 0.0, benefitUnit.getDoubleValue(BenefitUnit.Variables.ReferencePersonEmployed));
+        assertEquals(status == Les_c5.Student ? 1.0 : 0.0,
+                benefitUnit.getDoubleValue(BenefitUnit.Variables.ReferenceAdultStudent));
+
+        addAdult(benefitUnit, 102L, Gender.Male, 40, 100.0, 0.0, 0.0, 1.0);
+        benefitUnit.getMale().setLabC5(Les_c5.EmployedOrSelfEmployed);
+
+        assertEquals(1.0, benefitUnit.getDoubleValue(BenefitUnit.Variables.Employed));
+        assertEquals(employed ? 0.0 : 1.0, benefitUnit.getDoubleValue(BenefitUnit.Variables.SingleEarner));
+        assertEquals(employed ? 1.0 : 0.0, benefitUnit.getDoubleValue(BenefitUnit.Variables.DualEarner));
     }
 
     private static BenefitUnit singleAdultUnit(

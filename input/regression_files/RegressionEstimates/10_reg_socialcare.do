@@ -2,7 +2,7 @@
 * PROJECT:  		SimPaths UK
 * SECTION:			SOCIAL CARE RECEIPT
 * AUTHORS:			Justin van de Ven, Matteo Richiardi, Daria Popova, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP)
 * COUNTRY: 			UK  
 *
 *   NOTES: 		
@@ -69,7 +69,7 @@ putexcel B1 = "Model parameters for social care module"
 putexcel A2 = "Authors:"
 putexcel B2 = "Justin van de Ven, Ashley Burdett, Matteo Richiardi, Daria Popova"
 putexcel A3 = "Last edit:"
-putexcel B3 = "15 April 2026 (DP)"
+putexcel B3 = "16 Nov 2026 (DP)"
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -200,7 +200,7 @@ probit careReceivedFlag ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	demPartnerStatusPartnered ///	
 	eduHighestC4Medium eduHighestC4Low ///
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
 	demYear2020 demYear2021 $regions  $ethnicity /// 
   if ${s2b_if_condition} [pw=${weight}], vce(r)
 
@@ -244,7 +244,7 @@ mlogit CareMarket ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	demPartnerStatusPartnered ///		
 	eduHighestC4Medium eduHighestC4Low  ///	
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
     demYear2020 demYear2021 $regions  $ethnicity /// 
   if ${s2c_if_condition} [pw=${weight}], vce(r) base(2)
 	
@@ -280,8 +280,8 @@ reg careHrsInformalIhs ///
 	demAge demAgeSq ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	demPartnerStatusPartnered ///		
-	 eduHighestC4Medium eduHighestC4Low ///	
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+	eduHighestC4Medium eduHighestC4Low ///	
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
 	demYear2020 demYear2021 $regions  /*$ethnicity*/ /// 
   if ${s2d_if_condition} [pweight=${weight}], vce(r)
 	
@@ -332,7 +332,7 @@ reg careHrsFormalIhs ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	demPartnerStatusPartnered ///	
 	eduHighestC4Medium eduHighestC4Low ///	
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
 	demYear2020 demYear2021 $regions $ethnicity /// 
   if ${s2e_if_condition} [pweight=${weight}], vce(r)
 
@@ -386,7 +386,7 @@ probit careProvidedFlag ///
 	demAge55to59 demAge60to64 demAge65to69 demAge70to74 demAge75to79 demAge80to84 demAge85plus ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	eduHighestC4High eduHighestC4Medium eduHighestC4Low   ///	
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///	
 	demYear2020 demYear2021 $regions $ethnicity /// 
    if ${s3a_if_condition} [pweight=${weight}], vce(r)
 	
@@ -430,7 +430,7 @@ probit careProvidedFlag ///
     healthPhysicalPcsL1 healthMentalMcsL1  ///
     healthPhysicalPartnerPcsL1 healthMentalPartnerMcsL1 ///
     eduHighestC4High eduHighestC4Medium  ///	
-    yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+    yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
     demYear2020 demYear2021 $regions  $ethnicity /// 
   if ${s3b_if_condition} [pweight=${weight}], vce(r)
 	
@@ -480,7 +480,7 @@ ologit careHrsProvidedWeekCategory ///
 	demAge55to59 demAge60to64 demAge65to69 demAge70to74 demAge75to79 demAge80to84 demAge85plus ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	eduHighestC4High eduHighestC4Medium eduHighestC4Low   ///	
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
 	demYear2020 demYear2021 $regions  $ethnicity /// 
   if ${s3c_if_condition} [pweight=${weight}], vce(robust)
 
@@ -521,7 +521,7 @@ ologit careHrsProvidedWeekCategory ///
 	healthPhysicalPcsL1 healthMentalMcsL1  ///
 	healthPhysicalPartnerPcsL1 healthMentalPartnerMcsL1 ///
 	eduHighestC4High eduHighestC4Medium  ///	
-	yHhQuintilesMonthC5Q2 yHhQuintilesMonthC5Q3 yHhQuintilesMonthC5Q4 yHhQuintilesMonthC5Q5 ///	
+	yBuQuintilesMonthC5Q2 yBuQuintilesMonthC5Q3 yBuQuintilesMonthC5Q4 yBuQuintilesMonthC5Q5 ///
 	demYear2020 demYear2021 $regions  $ethnicity /// 
    if ${s3d_if_condition} [pweight=${weight}], vce(robust)
 

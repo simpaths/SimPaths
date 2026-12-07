@@ -22,6 +22,13 @@ import org.apache.commons.math3.distribution.MultivariateNormalDistribution;
 import org.apache.commons.math3.distribution.NormalDistribution;
 import org.apache.commons.math3.util.Pair;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import simpaths.model.decisions.Grids;
 import simpaths.model.taxes.DonorTaxUnit;
 import simpaths.model.taxes.MatchFeature;
@@ -29,6 +36,7 @@ import simpaths.model.taxes.database.TaxDonorDataParser;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
@@ -129,7 +137,8 @@ public class Parameters {
 		"idBu",	                        //id of a benefit unit
 		"demRgn", 			            //demRgn (NUTS1)
         "yDispMonth",                   //disposable income
-		"yHhQuintilesMonthC5",	        //household income quantile
+		"yBuQuintilesMonthC5",	        //benefit-unit income quantile
+		"yNonBenBuGrossMonth",          //gross benefit-unit non-benefit income
 		"wealthPrptyFlag",		        //flag indicating if benefit unit owns a house
 		"wealthTotValue",	            //benefit unit total net wealth (includes pensions assets and housing)
         "wealthPensValue",              //benefit unit total private (personal and occupational) pensions
@@ -150,6 +159,8 @@ public class Parameters {
 		"eduHighestC4", 				//highest education incl. initial education spell
 		"eduHighestMotherC3",			//highest education level of mother
 		"eduHighestFatherC3",			//highest education level of father
+		"eduHighestParentC3",			//imputed highest education level of either parent
+		"demParentsKnownFlag",			//flag indicating that at least one parent is known/in the household
 		"eduSpellFlag",					//in education dummy
 		"eduReturnFlag",				//return to education dummy
 		"demEthnC4",					//ethnicity
@@ -164,14 +175,19 @@ public class Parameters {
         "demLifeSatScore0to10",         //life satisfaction
         "yFinDstrssFlag",	            //financial distress
 		"demPartnerNYear",				//years in partnership
+		"demEnterPartnerFlag",				//entered partnership in the initial population year
 		"demAgePartnerDiff",			//partners age difference
 		"demNChild0to2",				//number children aged 0-2
 		"demNChild",					//number children
 		"yNonBenPersGrossMonth",		//gross personal non-benefit income
+		"yNonBenParentsGrossMonth",		//gross parents' non-benefit income
 		"yMiscPersGrossMonth",			//gross personal non-employment non-benefit income
 		"yCapitalPersMonth",  			//gross personal capital income
 		"yPensPersGrossMonth",			//gross personal pension (public / occupational) income
 		"yEmpPersGrossMonth",			//gross personal employment income
+		"yEmpPersGrossMonthL1",			//previous-year gross personal employment income
+		"yCapitalPersMonthL1",			//previous-year gross personal capital income
+		"yPensPersGrossMonthL1",			//previous-year gross personal pension income
 		"yPersAndPartnerGrossDiffMonth",//difference partner income
 		"healthDsblLongtermFlag",		//long-term sick or disabled (we use this -and not healthDsblLongtermFlag- in the DataParser)
 		"eduExitSampleFlag",			//year left education
@@ -179,11 +195,11 @@ public class Parameters {
 		"statCollectionWave",			//system variable - wave
 		"demMaleFlag", 					//demSex
 		"labC4", 				        //labour employment status
+		"labC5",                            //labour employment status with unemployment distinguished from inactivity
+		"labUnempFlagILO",                 //ILO unemployment flag from the initial population
 		"labHrsWorkWeek", 				//hours worked per week
-        "labHrsWorkWeekL1",             //hours worked per week in the previous year
 		"demAdultChildFlag",		    //flag indicating adult child living at home in the data
 		"labWageHrly",                  //initial value of hourly earnings from the data
-		"labWageHrlyL1",                //lag(1) of initial value of hourly earnings from the data
         "careNeedFlag",                 //indicator that the individual needs social care
         "careHrsFormal",                //number of hours of formal care received
         "careFormalX",                  //cost of formal care received
@@ -196,7 +212,7 @@ public class Parameters {
         "contRateOPEe",                 //initialisation value of employee contribution rate to occupational pension
         "contRateOPEr",                 //initialisation value of employer contribution rate to occupational pension
         "contRatePP",                   //initialisation value of contribution rate to occupational pension
-        // "labWorkHist",               //Total years in employment since Jan 2007
+        "labEmpNyear",                  //Total years in employment since Jan 2007
 		//"yem", 					    //employment income
 		//"yse", 					    //self-employment income
 
@@ -229,6 +245,7 @@ public class Parameters {
 
     //Alignment parameters
     public static final int EMPLOYMENT_ALIGNMENT_END_YEAR = 2023;
+    public static final double RETIREMENT_ALIGNMENT_BOUND = 3.0; // the retirement root search looks this far either side of its starting adjustment
 
     // parameters to manage simulation of optimised decisions
     public static boolean projectPensionWealth = true;
@@ -295,7 +312,7 @@ public class Parameters {
     public static int maxAge;										// maximum age possible in simulation
     public static final int AGE_TO_BECOME_RESPONSIBLE = 18;			// Age become reference person of own benefit unit
     public static final int MIN_AGE_LEAVE_PH = 18;                  // Minimum age for a person to leave the parental home
-    public static int MAX_AGE_ADULT_CHILD;                          // Maximum age for a person to remain an adult child in the parental home
+    public static final int MAX_AGE_ADULT_CHILD = 45;                // Maximum age for a person to remain an adult child in the parental home
     // after this age a person stop considering leaving p.h. and stops being an a.c.
     public static final int MIN_AGE_TO_PROVIDE_CARE = 16;           // Minimum age to provide social care
     public static final int MIN_AGE_TO_LEAVE_EDUCATION = 16;		// Minimum age for a person to leave (full-demYear) education
@@ -306,8 +323,9 @@ public class Parameters {
     public static final int DEFAULT_AGE_TO_RETIRE = 67; //if pension included, but retirement decision not
     public static final int MIN_AGE_SOCIAL_CARE = 65; //Minimum age to receive formal social care
     public static final int MIN_AGE_FLEXIBLE_LABOUR_SUPPLY = 16; //Used when filtering people who can be "flexible in labour supply"
-    public static final int MAX_AGE_FLEXIBLE_LABOUR_SUPPLY = 75;
-    public static final int MIN_HOURS_FULL_TIME_EMPLOYED = 25;	// used to distinguish full-demYear from part-demYear employment (needs to be consistent with Labour enum)
+    public static final int MAX_AGE_FLEXIBLE_LABOUR_SUPPLY = 120;
+    public static final int MAX_YEARS_IN_WORK_REGRESSION = 13; // Maximum Liwwh value observed in the labour-supply estimation data
+    public static final int MIN_HOURS_FULL_TIME_EMPLOYED = 25;	// boundary: 1-25 hours is part-time and more than 25 is full-time
     public static final double MIN_HOURLY_WAGE_RATE = 1.5;
     public static final double MAX_HOURLY_WAGE_RATE = 150.0;
     public static final double MAX_HOURS_WEEKLY_FORMAL_CARE = 150.0;
@@ -329,8 +347,8 @@ public class Parameters {
     public static int endYear;
     private static final int MIN_START_YEAR_TESTING = 2019;
     private static final int MAX_START_YEAR_TESTING = 2019; //Maximum allowed starting point. Should correspond to the most recent initial population.
-    private static final int MIN_START_YEAR_TRAINING = 2019;
-    private static final int MAX_START_YEAR_TRAINING = 2019; //Maximum allowed starting point. Should correspond to the most recent initial population.
+    private static final int MIN_START_YEAR_TRAINING = 2021;
+    private static final int MAX_START_YEAR_TRAINING = 2021; //Maximum allowed starting point. Should correspond to the most recent initial population.
     public static final int MIN_AGE_MATERNITY = 18;  			// Min age a person can give birth
     public static final int MAX_AGE_MATERNITY = 49;  			// Max age a person can give birth
     public static final boolean FLAG_SINGLE_MOTHERS = true;
@@ -338,6 +356,7 @@ public class Parameters {
     public static ArrayList<Integer> includeYears;
 
     public static int BASE_PRICE_YEAR = 2015; 			// Base price year of model parameters
+    public static final int LABOUR_SUPPLY_UTILITY_PRICE_YEAR = 2019; // Price year of labour-supply utility coefficient estimates
 
     public static double PROB_NEWBORN_IS_MALE = 0.5;            // Must be strictly greater than 0.0 and less than 1.0
 
@@ -363,6 +382,7 @@ public class Parameters {
     //For use with UKMOD and h2 input database construction
     public static String WORKING_DIRECTORY = System.getProperty("user.dir");
     public static String INPUT_DIRECTORY = WORKING_DIRECTORY + File.separator + "input" + File.separator;
+    public static final String AGE_HEALTH_COST_PROFILE_FILENAME = "age_by_sex_health_cost_profile.xlsx";
     public static boolean trainingFlag = false;
     public static String INPUT_DIRECTORY_INITIAL_POPULATIONS = INPUT_DIRECTORY + "InitialPopulations" + File.separator; //Path to directory containing initial population for each year
     public static String ALIGNMENT_DIRECTORY = INPUT_DIRECTORY + "alignment_files" + File.separator;
@@ -417,6 +437,7 @@ public class Parameters {
     public static double pensionLumpSumShare = 0.25;
     public static double pensionLumpSumCap = 250000;
     private static Map<Integer, Double> fertilityRateByYear;
+    private static volatile NavigableMap<Integer, Double> fertilityF1Rates;
     private static MultiKeyCoefficientMap populationProjections;
     private static String populationProjectionFilename = "align_popProjections.xlsx";
     public static final int ALIGN_MIN_AGE_ASSUME_DEATH = 65;
@@ -432,19 +453,15 @@ public class Parameters {
     private static boolean flagDefaultToTimeSeriesAverages;
     private static Double averageSavingReturns, averageDebtCostLow, averageDebtCostHigh;
     private static MultiKeyCoefficientMap upratingIndexMapRealGDP, mapRealGDPperCapita, upratingIndexMapInflation, socialCareProvisionTimeAdjustment,
-            partnershipTimeAdjustment, studentsTimeAdjustment, fertilityTimeAdjustment,
+            partnershipTimeAdjustment, studentsTimeAdjustment, fertilityTimeAdjustment, retirementTimeAdjustment,
             utilityTimeAdjustmentSingleMales, utilityTimeAdjustmentACMales, utilityTimeAdjustmentSingleFemales, utilityTimeAdjustmentACFemales,
             utilityTimeAdjustmentCouples, utilityTimeAdjustmentSingleDepMen, utilityTimeAdjustmentSingleDepWomen,
             upratingIndexMapRealWageGrowth, priceMapRealSavingReturns, priceMapRealPensionReturns, priceMapRealDebtCostLow, priceMapRealDebtCostHigh,
             wageRateFormalSocialCare, socialCarePolicy, partneredShare, priceMapRealHousingReturns, priceMapRealMortgageRates,
             employedShareACMales, employedShareACFemales, employedShareSingleDepMales, employedShareSingleDepFemales,
-            employedShareSingleMales, employedShareSingleFemales, employedShareCouples, studentShare;
+            employedShareSingleMales, employedShareSingleFemales, employedShareCouples, studentShare, retiredShare;
     public static Map<Integer, Double> partnershipAlignAdjustment, fertilityAlignAdjustment;
     public static MultiKeyMap<Object, Double> upratingFactorsMap = new MultiKeyMap<>();
-
-    //Education level projections
-    private static MultiKeyCoefficientMap projectionsHighEdu;			//Alignment projections for High Education
-    private static MultiKeyCoefficientMap projectionsLowEdu;			//Alignment projections for Medium Education
 
     //For partnership types:
     private static MultiKeyCoefficientMap partnershipTypesFrequency;
@@ -560,6 +577,8 @@ public class Parameters {
     private static MultiKeyCoefficientMap coeffCovarianceFinancialWealthFW2d;
 
     //Unemployment
+    private static MultiKeyCoefficientMap coeffCovarianceUnemploymentJ1;
+    // Legacy U1 coefficient maps retained for binary/source compatibility with old callers.
     private static MultiKeyCoefficientMap coeffCovarianceUnemploymentU1a;
     private static MultiKeyCoefficientMap coeffCovarianceUnemploymentU1b;
     private static MultiKeyCoefficientMap coeffCovarianceUnemploymentU1c;
@@ -826,6 +845,8 @@ public class Parameters {
     private static LinearRegression regFW2d;
 
     //Unemployment
+    private static BinomialRegression<Indicator> regUnemploymentJ1;
+    // Legacy U1 regressions retained for binary/source compatibility with old callers.
     private static BinomialRegression<ReversedIndicator> regUnemploymentMaleGraduateU1a;
     private static BinomialRegression<ReversedIndicator> regUnemploymentMaleNonGraduateU1b;
     private static BinomialRegression<ReversedIndicator> regUnemploymentFemaleGraduateU1c;
@@ -998,7 +1019,6 @@ public class Parameters {
         System.out.flush();
 
         maxAge = maxAgeModel;
-        MAX_AGE_ADULT_CHILD = maxAge;
         startYear = startYearModel;
         endYear = endYearModel;
 
@@ -1033,10 +1053,6 @@ public class Parameters {
         populationProjections = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + populationProjectionFilename, countryString, 3);
         setMapBounds(MapBounds.Population, countryString);
 
-        //Alignment of education levels
-        projectionsHighEdu = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "align_educLevel.xlsx", "High", 1);
-        projectionsLowEdu = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "align_educLevel.xlsx", "Low", 1);
-
         //Partnership type frequencies
         partnershipTypesFrequency = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "/alignment_files/partnershipTypes2.xlsx", countryString, 2);
         partnershipTypesFrequencyByGenderAndRegion = new LinkedHashMap<Gender, MultiKeyMap<Region, Double>>();	//Create a map of maps to store the frequencies
@@ -1057,16 +1073,6 @@ public class Parameters {
         coeffLifetimeIncome1b = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_lifetime_incomes.xlsx", "LI1b", 1);
         coeffLifetimeIncome2a = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_lifetime_incomes.xlsx", "LI2a", 1);
         coeffLifetimeIncome2b = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_lifetime_incomes.xlsx", "LI2b", 1);
-
-        //Unemployment rates
-        unemploymentRatesMaleGraduatesByAgeYear = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "RatesMaleGraduates", 1);
-        setMapBounds(MapBounds.UnemploymentMaleGraduates, countryString);
-        unemploymentRatesMaleNonGraduatesByAgeYear = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "RatesMaleNonGraduates", 1);
-        setMapBounds(MapBounds.UnemploymentMaleNonGraduates, countryString);
-        unemploymentRatesFemaleGraduatesByAgeYear = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "RatesFemaleGraduates", 1);
-        setMapBounds(MapBounds.UnemploymentFemaleGraduates, countryString);
-        unemploymentRatesFemaleNonGraduatesByAgeYear = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "RatesFemaleNonGraduates", 1);
-        setMapBounds(MapBounds.UnemploymentFemaleNonGraduates, countryString);
 
         //RMSE
         coefficientMapRMSE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_RMSE.xlsx", countryString, 1);
@@ -1091,17 +1097,17 @@ public class Parameters {
 
         //Labour Supply coefficients from Zhechun's estimates on the EM input data
         //Employment alignment adjusts *fixed-cost* -> add the relevant alignment fixed-cost regressors to each subgroup
-        coeffLabourSupplyUtilityMales = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Single_Males", 1);
+        coeffLabourSupplyUtilityMales = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Single_Males");
 
-        coeffLabourSupplyUtilityFemales = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Single_Females", 1);
+        coeffLabourSupplyUtilityFemales = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Single_Females");
 
-        coeffLabourSupplyUtilitySingleDep = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "SingleDep", 1);
+        coeffLabourSupplyUtilitySingleDep = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "SingleDep");
 
-        coeffLabourSupplyUtilityACMales = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "SingleAC_Males", 1);
+        coeffLabourSupplyUtilityACMales = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "SingleAC_Males");
 
-        coeffLabourSupplyUtilityACFemales = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "SingleAC_Females", 1);
+        coeffLabourSupplyUtilityACFemales = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "SingleAC_Females");
 
-        coeffLabourSupplyUtilityCouples = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Couples", 1);
+        coeffLabourSupplyUtilityCouples = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Couples");
 
         //Heckman model employment selection
         coeffCovarianceEmploymentSelectionMalesE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1mb-sel", 1);
@@ -1186,21 +1192,21 @@ public class Parameters {
 
         //Social care
         // coeffCovarianceSocialCareS1b = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S1b", 1); // retired process
-        coeffCovarianceSocialCareS2a = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2a", 1);
-        coeffCovarianceSocialCareS2b = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2b", 1);
-        coeffCovarianceSocialCareS2c = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2c", 1);
-        coeffCovarianceSocialCareS2d = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2d", 1);
-        coeffCovarianceSocialCareS2e = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2e", 1);
+        coeffCovarianceSocialCareS2a = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2a");
+        coeffCovarianceSocialCareS2b = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2b");
+        coeffCovarianceSocialCareS2c = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2c");
+        coeffCovarianceSocialCareS2d = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2d");
+        coeffCovarianceSocialCareS2e = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2e");
         // coeffCovarianceSocialCareS2f = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2f", 1); // retired process
         // coeffCovarianceSocialCareS2g = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2g", 1); // retired process
         // coeffCovarianceSocialCareS2h = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2h", 1); // retired process
         // coeffCovarianceSocialCareS2i = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2i", 1); // retired process
         // coeffCovarianceSocialCareS2j = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2j", 1); // retired process
         // coeffCovarianceSocialCareS2k = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S2k", 1); // retired process
-        coeffCovarianceSocialCareS3a = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3a", 1);
-        coeffCovarianceSocialCareS3b = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3b", 1);
-        coeffCovarianceSocialCareS3c = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3c", 1);
-        coeffCovarianceSocialCareS3d = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3d", 1);
+        coeffCovarianceSocialCareS3a = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3a");
+        coeffCovarianceSocialCareS3b = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3b");
+        coeffCovarianceSocialCareS3c = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3c");
+        coeffCovarianceSocialCareS3d = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3d");
         // coeffCovarianceSocialCareS3e = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_socialcare.xlsx", "S3e", 1); // retired process
 
         //Pension wealth
@@ -1231,11 +1237,8 @@ public class Parameters {
         coeffCovarianceFinancialWealthFW2c = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_wealth_financial.xlsx", "FW2c", 1);
         coeffCovarianceFinancialWealthFW2d = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_wealth_financial.xlsx", "FW2d", 1);
 
-        //Unemployment
-        coeffCovarianceUnemploymentU1a = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "U1a", 1);
-        coeffCovarianceUnemploymentU1b = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "U1b", 1);
-        coeffCovarianceUnemploymentU1c = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "U1c", 1);
-        coeffCovarianceUnemploymentU1d = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "U1d", 1);
+        //Unemployment: J1 replaces the former sex/education-specific U1a-U1d models.
+        coeffCovarianceUnemploymentJ1 = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_unemployment.xlsx", "J1");
 
         //Financial distress
         coeffCovarianceFinancialDistress = safeReadExcel(REGRESSION_DIRECTORY + "reg_financial_distress.xlsx", "FinDis", 1);
@@ -1244,7 +1247,7 @@ public class Parameters {
         coeffCovarianceHM1Level = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM1_L", 1);
         coeffCovarianceHM2LevelMales = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM2_Males_L", 1);
         coeffCovarianceHM2LevelFemales = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM2_Females_L", 1);
-        coeffCovarianceHM1Case = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM1_C", 1);
+        coeffCovarianceHM1Case = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM1_C");
         coeffCovarianceHM2CaseMales = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM2_Males_C", 1);
         coeffCovarianceHM2CaseFemales = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_mental.xlsx", "HM2_Females_C", 1);
 
@@ -1252,14 +1255,17 @@ public class Parameters {
         coeffCovarianceDHE_MCS1 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_MCS1", 1);
         coeffCovarianceDHE_MCS2Males = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_MCS2_Males", 1);
         coeffCovarianceDHE_MCS2Females = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_MCS2_Females", 1);
-        coeffCovarianceDHE_MCS2MalesU25 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_MCS2_Males_U25", 1);
-        coeffCovarianceDHE_MCS2FemalesU25 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_MCS2_Females_U25", 1);
+        // The current wellbeing workbook no longer contains separate U25 sheets.
+        // Keep the existing under-25 process entry points backed by the current
+        // gender-specific estimates.
+        coeffCovarianceDHE_MCS2MalesU25 = coeffCovarianceDHE_MCS2Males;
+        coeffCovarianceDHE_MCS2FemalesU25 = coeffCovarianceDHE_MCS2Females;
 
         coeffCovarianceDHE_PCS1 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_PCS1", 1);
         coeffCovarianceDHE_PCS2Males = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_PCS2_Males", 1);
         coeffCovarianceDHE_PCS2Females = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_PCS2_Females", 1);
-        coeffCovarianceDHE_PCS2MalesU25 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_PCS2_Males_U25", 1);
-        coeffCovarianceDHE_PCS2FemalesU25 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DHE_PCS2_Females_U25", 1);
+        coeffCovarianceDHE_PCS2MalesU25 = coeffCovarianceDHE_PCS2Males;
+        coeffCovarianceDHE_PCS2FemalesU25 = coeffCovarianceDHE_PCS2Females;
 
         coeffCovarianceDLS1 = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DLS1", 1);
         coeffCovarianceDLS2Males = safeReadExcel(REGRESSION_DIRECTORY + "reg_health_wellbeing.xlsx", "DLS2_Males", 1);
@@ -1276,8 +1282,8 @@ public class Parameters {
         coeffCovarianceEducationE2 = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_education.xlsx", "E2", 1);
 
         //Partnership
-        coeffCovariancePartnershipU1 = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_partnership.xlsx", "U1", 1);
-        coeffCovariancePartnershipU2 = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_partnership.xlsx", "U2", 1);
+        coeffCovariancePartnershipU1 = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_partnership.xlsx", "U1");
+        coeffCovariancePartnershipU2 = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_partnership.xlsx", "U2");
         meanCovarianceParametricMatching = ExcelAssistant.loadCoefficientMap(SCENARIO_DIRECTORY + "scenario_parametricMatching.xlsx", "Parameters", 1);
 
         //Fertility
@@ -1338,13 +1344,9 @@ public class Parameters {
                     {"coeffCovarianceDHE_MCS1", coeffCovarianceDHE_MCS1},
                     {"coeffCovarianceDHE_MCS2Males", coeffCovarianceDHE_MCS2Males},
                     {"coeffCovarianceDHE_MCS2Females", coeffCovarianceDHE_MCS2Females},
-                    {"coeffCovarianceDHE_MCS2MalesU25", coeffCovarianceDHE_MCS2MalesU25},
-                    {"coeffCovarianceDHE_MCS2FemalesU25", coeffCovarianceDHE_MCS2FemalesU25},
                     {"coeffCovarianceDHE_PCS1", coeffCovarianceDHE_PCS1},
                     {"coeffCovarianceDHE_PCS2Males", coeffCovarianceDHE_PCS2Males},
                     {"coeffCovarianceDHE_PCS2Females", coeffCovarianceDHE_PCS2Females},
-                    {"coeffCovarianceDHE_PCS2MalesU25", coeffCovarianceDHE_PCS2MalesU25},
-                    {"coeffCovarianceDHE_PCS2FemalesU25", coeffCovarianceDHE_PCS2FemalesU25},
                     {"coeffCovarianceDLS1", coeffCovarianceDLS1},
                     {"coeffCovarianceDLS2Males", coeffCovarianceDLS2Males},
                     {"coeffCovarianceDLS2Females", coeffCovarianceDLS2Females},
@@ -1388,10 +1390,7 @@ public class Parameters {
                     {"coeffCovarianceEquivalisedIncomeFemales", coeffLifetimeIncome1b},
                     {"coeffCovarianceEquivalisedIncomeDynamics", coeffLifetimeIncome2a},
                     {"coeffCovarianceEquivalisedIncomeDynamics2", coeffLifetimeIncome2b},
-                    {"coeffCovarianceUnemploymentU1a", coeffCovarianceUnemploymentU1a},
-                    {"coeffCovarianceUnemploymentU1b", coeffCovarianceUnemploymentU1b},
-                    {"coeffCovarianceUnemploymentU1c", coeffCovarianceUnemploymentU1c},
-                    {"coeffCovarianceUnemploymentU1d", coeffCovarianceUnemploymentU1d},
+                    {"coeffCovarianceUnemploymentJ1", coeffCovarianceUnemploymentJ1},
                     {"coeffCovarianceIncomeI1a", coeffCovarianceIncomeI1a},
                     {"coeffCovarianceIncomeI1b", coeffCovarianceIncomeI1b},
                     {"coeffCovarianceIncomeI2b", coeffCovarianceIncomeI2b},
@@ -1455,13 +1454,13 @@ public class Parameters {
             coeffCovarianceDHE_MCS1 = bootstrapWithTrace("coeffCovarianceDHE_MCS1", coeffCovarianceDHE_MCS1);
             coeffCovarianceDHE_MCS2Males = bootstrapWithTrace("coeffCovarianceDHE_MCS2Males", coeffCovarianceDHE_MCS2Males);
             coeffCovarianceDHE_MCS2Females = bootstrapWithTrace("coeffCovarianceDHE_MCS2Females", coeffCovarianceDHE_MCS2Females);
-            coeffCovarianceDHE_MCS2MalesU25 = bootstrapWithTrace("coeffCovarianceDHE_MCS2MalesU25", coeffCovarianceDHE_MCS2MalesU25);
-            coeffCovarianceDHE_MCS2FemalesU25 = bootstrapWithTrace("coeffCovarianceDHE_MCS2FemalesU25", coeffCovarianceDHE_MCS2FemalesU25);
             coeffCovarianceDHE_PCS1 = bootstrapWithTrace("coeffCovarianceDHE_PCS1", coeffCovarianceDHE_PCS1);
             coeffCovarianceDHE_PCS2Males = bootstrapWithTrace("coeffCovarianceDHE_PCS2Males", coeffCovarianceDHE_PCS2Males);
             coeffCovarianceDHE_PCS2Females = bootstrapWithTrace("coeffCovarianceDHE_PCS2Females", coeffCovarianceDHE_PCS2Females);
-            coeffCovarianceDHE_PCS2MalesU25 = bootstrapWithTrace("coeffCovarianceDHE_PCS2MalesU25", coeffCovarianceDHE_PCS2MalesU25);
-            coeffCovarianceDHE_PCS2FemalesU25 = bootstrapWithTrace("coeffCovarianceDHE_PCS2FemalesU25", coeffCovarianceDHE_PCS2FemalesU25);
+            coeffCovarianceDHE_MCS2MalesU25 = coeffCovarianceDHE_MCS2Males;
+            coeffCovarianceDHE_MCS2FemalesU25 = coeffCovarianceDHE_MCS2Females;
+            coeffCovarianceDHE_PCS2MalesU25 = coeffCovarianceDHE_PCS2Males;
+            coeffCovarianceDHE_PCS2FemalesU25 = coeffCovarianceDHE_PCS2Females;
             coeffCovarianceDLS1 = bootstrapWithTrace("coeffCovarianceDLS1", coeffCovarianceDLS1);
             coeffCovarianceDLS2Males = bootstrapWithTrace("coeffCovarianceDLS2Males", coeffCovarianceDLS2Males);
             coeffCovarianceDLS2Females = bootstrapWithTrace("coeffCovarianceDLS2Females", coeffCovarianceDLS2Females);
@@ -1520,10 +1519,7 @@ public class Parameters {
             coeffLifetimeIncome2b = bootstrapWithTrace("coeffCovarianceEquivalisedIncomeDynamics2", coeffLifetimeIncome2b);
 
             //Unemployment
-            coeffCovarianceUnemploymentU1a = bootstrapWithTrace("coeffCovarianceUnemploymentU1a", coeffCovarianceUnemploymentU1a);
-            coeffCovarianceUnemploymentU1b = bootstrapWithTrace("coeffCovarianceUnemploymentU1b", coeffCovarianceUnemploymentU1b);
-            coeffCovarianceUnemploymentU1c = bootstrapWithTrace("coeffCovarianceUnemploymentU1c", coeffCovarianceUnemploymentU1c);
-            coeffCovarianceUnemploymentU1d = bootstrapWithTrace("coeffCovarianceUnemploymentU1d", coeffCovarianceUnemploymentU1d);
+            coeffCovarianceUnemploymentJ1 = bootstrapWithTrace("coeffCovarianceUnemploymentJ1", coeffCovarianceUnemploymentJ1);
 
             //Non-labour income
             coeffCovarianceIncomeI1a = bootstrapWithTrace("coeffCovarianceIncomeI1a", coeffCovarianceIncomeI1a);// Commented out as not used any more since income is split.
@@ -1634,10 +1630,7 @@ public class Parameters {
         regLifetimeIncome2b = new LinearRegression(coeffLifetimeIncome2b);
 
         //Unemployment
-        regUnemploymentMaleGraduateU1a = new BinomialRegression<>(RegressionType.Probit, ReversedIndicator.class, coeffCovarianceUnemploymentU1a);
-        regUnemploymentMaleNonGraduateU1b = new BinomialRegression<>(RegressionType.Probit, ReversedIndicator.class, coeffCovarianceUnemploymentU1b);
-        regUnemploymentFemaleGraduateU1c = new BinomialRegression<>(RegressionType.Probit, ReversedIndicator.class, coeffCovarianceUnemploymentU1c);
-        regUnemploymentFemaleNonGraduateU1d = new BinomialRegression<>(RegressionType.Probit, ReversedIndicator.class, coeffCovarianceUnemploymentU1d);
+        regUnemploymentJ1 = new BinomialRegression<>(RegressionType.Probit, Indicator.class, coeffCovarianceUnemploymentJ1);
 
         //Financial distress
         regFinancialDistress = new BinomialRegression<>(RegressionType.Logit, Indicator.class, coeffCovarianceFinancialDistress);
@@ -2194,6 +2187,7 @@ public class Parameters {
     public static BinomialRegression<ReversedIndicator> getRegUnemploymentMaleNonGraduateU1b() { return regUnemploymentMaleNonGraduateU1b; }
     public static BinomialRegression<ReversedIndicator> getRegUnemploymentFemaleGraduateU1c() { return regUnemploymentFemaleGraduateU1c; }
     public static BinomialRegression<ReversedIndicator> getRegUnemploymentFemaleNonGraduateU1d() { return regUnemploymentFemaleNonGraduateU1d; }
+    public static BinomialRegression<Indicator> getRegUnemploymentJ1() { return regUnemploymentJ1; }
 
     public static BinomialRegression<Indicator> getRegFinancialDistress() { return regFinancialDistress; }
 
@@ -2263,6 +2257,15 @@ public class Parameters {
     }
 
     public static double getUnemploymentRateByGenderEducationAgeYear(Gender demSex, Education education, int age, int year) {
+        // The former age/sex/education rate tables were removed with U1a-U1d.
+        // Keep this compatibility method safe for legacy regressors; J1 uses
+        // the national rate supplied by its current data pipeline when one is
+        // available and otherwise receives the neutral zero default.
+        if (unemploymentRatesMaleGraduatesByAgeYear == null
+                || unemploymentRatesMaleNonGraduatesByAgeYear == null
+                || unemploymentRatesFemaleGraduatesByAgeYear == null
+                || unemploymentRatesFemaleNonGraduatesByAgeYear == null)
+            return 0.0;
         double val;
         if (demSex.equals(Gender.Male)) {
             if (education.equals(Education.High)) {
@@ -2373,14 +2376,14 @@ public class Parameters {
     public static void validateStartYear(int year) {
         int min = getMinStartYear();
         int max = getMaxStartYear();
-        if (year < min || year > max) {
+        if (year < min || ((TESTING_FLAG || trainingFlag) && year > max)) {
             String mode;
             if (TESTING_FLAG) mode = "testing data";
             else if (trainingFlag) mode = "training data";
             else mode = "real data";
             throw new IllegalArgumentException(
-                    "Start year " + year + " is outside the allowed range [" + min + ", " + max + "] for " + mode + ". " +
-                            "Choose a value within the supported initial-population years.");
+                    "Start year " + year + " is outside the allowed range [" + min + ", " +
+                            ((TESTING_FLAG || trainingFlag) ? max : "no fixed maximum") + "] for " + mode + ".");
         }
     }
 
@@ -2466,6 +2469,67 @@ public class Parameters {
     public static int getPopulationProjectionsMaxAge() { return populationProjectionsMaxAge; }
 
     public static int getPopulationProjectionsMaxYear() { return populationProjectionsMaxYear; }
+
+    public static double getFertilityF1Rate(int year) {
+        NavigableMap<Integer, Double> rates = getFertilityF1Rates();
+        if (year < rates.firstKey())
+            throw new IllegalArgumentException("F1 fertility rate is unavailable before " + rates.firstKey() + ": " + year);
+        return rates.get(rates.floorKey(Math.min(year, rates.lastKey())));
+    }
+
+    private static NavigableMap<Integer, Double> getFertilityF1Rates() {
+        NavigableMap<Integer, Double> rates = fertilityF1Rates;
+        if (rates == null) {
+            synchronized (Parameters.class) {
+                rates = fertilityF1Rates;
+                if (rates == null) {
+                    rates = loadFertilityF1Rates();
+                    fertilityF1Rates = rates;
+                }
+            }
+        }
+        return rates;
+    }
+
+    private static NavigableMap<Integer, Double> loadFertilityF1Rates() {
+        File inputFile = new File(PROJECTIONS_DIRECTORY, "fertility_f1_rates.xlsx");
+        NavigableMap<Integer, Double> rates = new TreeMap<>();
+        try (InputStream input = Files.newInputStream(inputFile.toPath());
+             Workbook workbook = WorkbookFactory.create(input)) {
+            if (workbook.getNumberOfSheets() != 1)
+                throw new IllegalArgumentException("Expected exactly one sheet in " + inputFile);
+            Sheet sheet = workbook.getSheetAt(0);
+            DataFormatter formatter = new DataFormatter(Locale.ROOT);
+            Row header = sheet.getRow(sheet.getFirstRowNum());
+            if (header == null || header.getFirstCellNum() != 0 || header.getLastCellNum() != 2
+                    || !formatter.formatCellValue(header.getCell(0)).trim().equals("year")
+                    || !formatter.formatCellValue(header.getCell(1)).trim().equals("rate"))
+                throw new IllegalArgumentException("Expected columns year,rate in " + inputFile);
+            for (int rowIndex = sheet.getFirstRowNum() + 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+                Row row = sheet.getRow(rowIndex);
+                if (row == null || row.getLastCellNum() < 0)
+                    continue;
+                if (row.getFirstCellNum() != 0 || row.getLastCellNum() != 2
+                        || row.getCell(0) == null || row.getCell(1) == null)
+                    throw new IllegalArgumentException("Expected year and rate in " + inputFile + " at row " + (rowIndex + 1));
+                int year = Integer.parseInt(formatter.formatCellValue(row.getCell(0)).trim());
+                double rate = Double.parseDouble(formatter.formatCellValue(row.getCell(1)).trim());
+                if (!Double.isFinite(rate) || rate < 0.0)
+                    throw new IllegalArgumentException("Invalid F1 fertility rate for year " + year + ": " + rate);
+                if (rates.put(year, rate) != null)
+                    throw new IllegalArgumentException("Duplicate F1 fertility rate for year " + year);
+            }
+        } catch (IOException | NumberFormatException e) {
+            throw new IllegalStateException("Unable to load F1 fertility rates from " + inputFile, e);
+        }
+        if (rates.isEmpty())
+            throw new IllegalStateException("No F1 fertility rates found in " + inputFile);
+        for (int year = rates.firstKey(); year <= rates.lastKey(); year++) {
+            if (!rates.containsKey(year))
+                throw new IllegalStateException("Missing F1 fertility rate for year " + year + " in " + inputFile);
+        }
+        return Collections.unmodifiableNavigableMap(rates);
+    }
 
     public static MultiKeyCoefficientMap getFertilityProjectionsByYear() { return fertilityProjectionsByYear; }
     public static double getFertilityProjectionsByYear(int year) {
@@ -2800,6 +2864,9 @@ public class Parameters {
         partnershipTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "cohabitation_adjustment", 1, 1);
         studentsTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "students_adjustment", 1, 1);
         fertilityTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "fertility_adjustment", 1, 1);
+        // direct probit shift on R1a/R1b (Person.updateRetirementStatus), like students_adjustment on E1a; not
+        // appended to the regression coefficients, so the workbook value is not counted twice
+        retirementTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "retirement_adjustment", 1, 1);
         utilityTimeAdjustmentSingleMales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "utility_adj_smales", 1, 1);
         utilityTimeAdjustmentSingleFemales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "utility_adj_sfemales", 1, 1);
         utilityTimeAdjustmentACMales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "utility_adj_acmales", 1, 1);
@@ -2817,6 +2884,9 @@ public class Parameters {
 
         //studentShare = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "students", 1,1);
         studentShare = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_inSchool.xlsx", "students", 1,1);
+
+        // share of retired persons among those aged MIN_AGE_TO_RETIRE or older (RetirementAlignment.inTargetPopulation)
+        retiredShare = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_retirement.xlsx", "retirement", 1,1);
 
         // load year-specific social care policy parameters
         socialCarePolicy = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "social_care_parameters.xlsx", "social care", 1, 8);
@@ -2943,11 +3013,8 @@ public class Parameters {
             case InSchoolAdjustment -> {
                 map = studentsTimeAdjustment;
             }
-            case HighEducationRate -> {
-                map = projectionsHighEdu;
-            }
-            case LowEducationRate -> {
-                map = projectionsLowEdu;
+            case RetirementAdjustment -> {
+                map = retirementTimeAdjustment;
             }
             case FixedRetirementAge -> {
                 map = fixedRetireAge;
@@ -2962,6 +3029,9 @@ public class Parameters {
         switch (targetShareType) {
             case Partnership -> {
                 map = partneredShare;
+            }
+            case Retirement -> {
+                map = retiredShare;
             }
             case Students -> {
                 map = studentShare;
@@ -3623,9 +3693,13 @@ public class Parameters {
 
     public static void databaseSetup(Country country, boolean executeWithGui, int startYear) {
 
-        // remove database file if it exists
-        String filePath = getInputDirectory() + "input.mv.db";
-        safeDelete(filePath);
+        // Remove the H2 database and sidecar files before rebuilding it.  In
+        // particular, a stale AUTO_SERVER lock can redirect a new connection
+        // to an old H2 server instead of creating the local input.mv.db file.
+        String databasePath = getInputDirectory() + "input";
+        safeDelete(databasePath + ".mv.db");
+        safeDelete(databasePath + ".lock.db");
+        safeDelete(databasePath + ".trace.db");
 
         // Detect if data available; set to testing data if not
         Collection<File> testList = FileUtils.listFiles(new File(Parameters.getInputDirectoryInitialPopulations()), new String[]{"csv"}, false);
@@ -3680,6 +3754,7 @@ public class Parameters {
         SCENARIO_DIRECTORY = INPUT_DIRECTORY + "scenario" + File.separator;
         MODEL_PARAMETERS_DIRECTORY = INPUT_DIRECTORY + "model_parameters" + File.separator;
         UKMOD_TRAINING_DIRECTORY = UKMOD_OUTPUT_DIRECTORY + "training" + File.separator;
+        fertilityF1Rates = null;
     }
 
     public static void setWorkingDirectory(String workingDirectory) {
@@ -3763,8 +3838,138 @@ public class Parameters {
 
     }
 
+    /**
+     * Load a regression map while tolerating stale duplicate columns/rows in
+     * workbooks updated in place by Stata. Ordered-logit exports label cut points
+     * as "Constant"; those are renamed on both axes to the Cut1...CutN names
+     * consumed by OrderedRegression.
+     */
+    private static MultiKeyCoefficientMap loadRegressionCoefficientMap(String excelFileName, String sheetName) {
+        try (InputStream input = Files.newInputStream(new File(excelFileName).toPath());
+             Workbook workbook = WorkbookFactory.create(input)) {
+            Sheet worksheet = workbook.getSheet(sheetName);
+            if (worksheet == null || worksheet.getRow(0) == null) {
+                throw new IllegalArgumentException("Missing regression worksheet " + sheetName
+                        + " in " + excelFileName);
+            }
+
+            Row header = worksheet.getRow(0);
+            int columnCount = header.getLastCellNum();
+            if (columnCount < 2) {
+                throw new IllegalArgumentException("Regression worksheet " + sheetName
+                        + " has no coefficient columns in " + excelFileName);
+            }
+
+            DataFormatter formatter = new DataFormatter();
+            String[] keys = {formatter.formatCellValue(header.getCell(0))};
+            boolean orderedLogit = "HM1_C".equals(sheetName) || "S3c".equals(sheetName) || "S3d".equals(sheetName);
+            List<String> valueNameList = new ArrayList<>();
+            List<Integer> valueColumns = new ArrayList<>();
+            Set<String> seenValueNames = new HashSet<>();
+            int cutPoint = 0;
+            for (int column = 1; column < columnCount; column++) {
+                String valueName = normaliseRegressionName(formatter.formatCellValue(header.getCell(column)), excelFileName, sheetName);
+                if (orderedLogit && "Constant".equals(valueName)) {
+                    valueName = "Cut" + (++cutPoint);
+                }
+                if (seenValueNames.add(valueName)) {
+                    valueNameList.add(valueName);
+                    valueColumns.add(column);
+                }
+            }
+            if (orderedLogit && cutPoint == 0) {
+                throw new IllegalArgumentException("No ordered-logit cut points found in "
+                        + excelFileName + " (" + sheetName + ")");
+            }
+
+            String[] valueNames = valueNameList.toArray(String[]::new);
+            MultiKeyCoefficientMap map = new MultiKeyCoefficientMap(keys, valueNames);
+            Set<String> seenKeys = new HashSet<>();
+            int cutRow = 0;
+            for (int rowNumber = 1; rowNumber <= worksheet.getLastRowNum(); rowNumber++) {
+                Row row = worksheet.getRow(rowNumber);
+                if (row == null) {
+                    continue;
+                }
+                Object key = coefficientCellValue(row.getCell(0, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK));
+                String keyName = normaliseRegressionName(key == null ? "" : key.toString(), excelFileName, sheetName);
+                if (orderedLogit && "Constant".equals(keyName)) {
+                    keyName = "Cut" + (++cutRow);
+                }
+                key = keyName;
+                if (!orderedLogit && !seenKeys.add(keyName)) {
+                    continue;
+                }
+                Object[] valueVector = new Object[valueColumns.size()];
+                for (int i = 0; i < valueColumns.size(); i++) {
+                    valueVector[i] = coefficientCellValue(
+                            row.getCell(valueColumns.get(i), Row.MissingCellPolicy.CREATE_NULL_AS_BLANK));
+                }
+                map.putValue(key, valueVector);
+            }
+            validateRegressors(map, excelFileName, sheetName);
+            return map;
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to load regression worksheet " + sheetName
+                    + " from " + excelFileName, e);
+        }
+    }
+
+    private static Object coefficientCellValue(Cell cell) {
+        if (cell == null) {
+            return null;
+        }
+        CellType cellType = cell.getCellType();
+        return switch (cellType) {
+            case NUMERIC -> cell.getNumericCellValue();
+            case BOOLEAN -> cell.getBooleanCellValue();
+            case STRING -> cell.getStringCellValue();
+            case FORMULA -> cell.getCachedFormulaResultType() == CellType.NUMERIC
+                    ? cell.getNumericCellValue() : cell.getStringCellValue();
+            case BLANK, ERROR, _NONE -> null;
+        };
+    }
+
+    private static String normaliseRegressionName(String name, String excelFileName, String sheetName) {
+        if (name != null && excelFileName.endsWith("reg_labourSupplyUtility.xlsx")) {
+            if (name.startsWith("labHrsWorkWeekL1_")) {
+                String suffix = name.substring("labHrsWorkWeekL1_".length());
+                if (suffix.matches("[1-6]")) {
+                    boolean maleSingle = "Single_Males".equals(sheetName)
+                            || "SingleDep".equals(sheetName)
+                            || "SingleAC_Males".equals(sheetName);
+                    return maleSingle ? "Liwwh_" + suffix + "0" : "Liwwh_" + suffix;
+                }
+                return "Liwwh_" + suffix;
+            }
+            return switch (name) {
+                case "FixedCost_Pensioner" -> "FixedCost_RetirementAge";
+                case "FixedCost_Pensioner_Male" -> "FixedCost_RetirementAge_Male";
+                case "FixedCost_Pensioner_Female" -> "FixedCost_RetirementAge_Female";
+                case "Hrs36Plus_Male" -> "Hrs_36plus_Male";
+                case "Hrs36Plus_Female" -> "Hrs_36plus_Female";
+                case "HrsBelow36_Disabled" -> "Hrs_below36_Disabled";
+                case "HrsBelow36_Disabled_Male" -> "Hrs_below36_Disabled_Male";
+                case "HrsBelow36_Disabled_Female" -> "Hrs_below36_Disabled_Female";
+                case "HrsBelow36_Pensioner" -> "Hrs_below36_RetirementAge";
+                case "HrsBelow36_Pensioner_Male" -> "Hrs_below36_RetirementAge_Male";
+                case "HrsBelow36_Pensioner_Female" -> "Hrs_below36_RetirementAge_Female";
+                default -> name;
+            };
+        }
+        return name;
+    }
+
     public static String getInputDirectory() {
         return INPUT_DIRECTORY;
+    }
+
+    public static File getAgeHealthCostProfileFile() {
+        return getAgeHealthCostProfileFile(AGE_HEALTH_COST_PROFILE_FILENAME);
+    }
+
+    public static File getAgeHealthCostProfileFile(String filename) {
+        return new File(getInputDirectory(), filename);
     }
 
     public static boolean isFinite(Double dd) {

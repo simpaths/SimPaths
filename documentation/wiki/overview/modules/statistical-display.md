@@ -12,7 +12,7 @@ title: Statistical display
 
 [`SimPathsCollector`](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/experiment/SimPathsCollector.java) collects and persists simulation outputs. When the graphical interface is enabled, [`SimPathsObserver`](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/experiment/SimPathsObserver.java) updates the live charts and monitoring views.
 
-The collector has separate switches for person, benefit-unit and household records, and for summary statistics covering income and wealth, demographics, alignment, labour, health and wellbeing. A displayed chart is not a substitute for saving the data needed for analysis.
+The UK collector has separate switches for person, benefit-unit and household records, and for summary statistics covering income and wealth, demographics, alignment, labour, health and wellbeing. These determine which outputs are saved for subsequent analysis.
 
 ## Choosing outputs
 
@@ -27,7 +27,7 @@ collector_args:
   persistHouseholds: false
 ```
 
-Merge these settings into the existing `collector_args` block rather than creating a second block. Summary-statistic switches remain at their configured values. The documented options are in [config/default.yml](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/config/default.yml); use [Multiple Runs](../../user-guide/multiple-runs.md) to run a configuration, including a single repetition.
+Merge these settings into the existing `collector_args` block rather than creating a second block. Summary-statistic switches remain at their configured values. The documented options are in [config/default.yml](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/config/default.yml); use [Multiple Runs](../../user-guide/multiple-runs.md) to run a configuration, including a single repetition.
 
 Before a large experiment, run a small population and check that:
 

@@ -3,7 +3,7 @@
 * SECTION:			Leaving Parental Home
 * OBJECT: 			Final Probit Regression Model 
 * AUTHORS:			Daria Popova, Justin van de Ven, Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		15 April 2026 (DP) 
+* LAST UPDATE:		16 Nov 2026 (DP)
 * COUNTRY: 			UK  
 * 
 * NOTES: 			
@@ -29,7 +29,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "Model parameters governing leaving parental home"
 putexcel A2 = "Authors:"
 putexcel B2 = "Patryk Bronka, Justin van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett"
-putexcel A3 = "Last edit: 15 April 2026 (DP)"
+putexcel A3 = "Last edit: 16 Nov 2026 (DP)"
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -81,9 +81,9 @@ process_regression, domain("leave_parental_home") process("P1") sheet("P1_orig")
 	
 probit dlftphm ///
     demMaleFlag demAge demAgeSq  ///
-    eduHighestC4NaL1 eduHighestC4MediumL1 eduHighestC4LowL1 ///
-	labStatusC3StudentL1 labStatusC3NotEmployedL1 ///
-	yHhQuintilesMonthC5Q2L1 yHhQuintilesMonthC5Q3L1 yHhQuintilesMonthC5Q4L1 yHhQuintilesMonthC5Q5L1 ///
+    eduHighestC4NaL1 eduHighestC4MediumL1 eduHighestC4LowL1 /// /*
+	labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 ///
+    yBuQuintilesMonthC5Q2L1 yBuQuintilesMonthC5Q3L1 yBuQuintilesMonthC5Q4L1 yBuQuintilesMonthC5Q5L1 ///
 	$regions demYearTransformed demYear2020 demYear2021 $ethnicity ///
 	if ${p1_if_condition} [pw=${weight}], vce(robust)
 

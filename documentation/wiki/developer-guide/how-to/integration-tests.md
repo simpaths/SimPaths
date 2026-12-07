@@ -22,11 +22,10 @@ Numeric values are compared with a tolerance rather than exact string matching (
 The test drives the packaged `multirun.jar` directly, so it needs a current build before it runs:
 
 ```bash
-mvn package
-mvn failsafe:integration-test
+mvn verify
 ```
 
-`mvn test` does **not** run this test — it is excluded by name there and only picked up by the failsafe plugin (`**/*IntegrationTest.java`).
+`mvn verify` packages the jars, runs the Failsafe integration test and checks its result. `mvn test` does **not** run this test: it is excluded by name there and only picked up by the Failsafe plugin (`**/*IntegrationTest.java`). Running `failsafe:integration-test` alone does not execute Failsafe's result-verification goal.
 
 ## Adjusting the tolerance locally
 
@@ -37,7 +36,9 @@ private static final double ABS_EPSILON = 1e-9;
 private static final double REL_EPSILON = 1e-6;
 ```
 
-For each pair of values, the allowed tolerance is `max(ABS_EPSILON, REL_EPSILON * max(|expected|, |actual|))`. If you are iterating locally and expect larger run-to-run noise (for example while experimenting with the number of simulated agents, or RNG seeding), you can temporarily raise one or both constants to stop unrelated noise from failing the test while you focus on a specific change. Revert them before committing — the checked-in values are the tolerances the project expects in CI.
+For each pair of values, the allowed tolerance is `max(ABS_EPSILON, REL_EPSILON * max(|expected|, |actual|))`.
+
+If you are iterating locally and expect larger run-to-run noise (for example while experimenting with the number of simulated agents, or RNG seeding), you can temporarily raise one or both constants to stop unrelated noise from failing the test while you focus on a specific change. Revert them before committing — the checked-in values are the tolerances the project expects in CI.
 
 ## When the test fails
 

@@ -10,7 +10,7 @@ From the repository root:
 mvn dependency:tree
 ```
 
-Locate `com.github.jasmineRepo:JAS-mine-core`. The [verified development revision](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/pom.xml) declares version `5.2.0`; this is a version reference, not a claim that it is the latest available release.
+Locate `com.github.jasmineRepo:JAS-mine-core`. The [verified development revision](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/pom.xml) declares version `5.2.0`; this is a version reference, not a claim that it is the latest available release.
 
 ## Evaluate an update
 

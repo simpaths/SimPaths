@@ -10,7 +10,7 @@ SimPaths is built on the [JAS-mine](https://www.microsimulation.ac.uk/jas-mine/)
 New developers are recommended to start with the following external resources:
 
 - [JAS-mine GitHub repository](https://github.com/jasmineRepo)
-- [JAS-mine core API](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/index.html)
+- [JAS-mine core source (5.2.0)](https://github.com/jasmineRepo/JAS-mine-core/tree/5.2.0/src/main/java/microsim)
 - [JAS-mine documentation](https://www.microsimulation.ac.uk/jas-mine/)
 
 ## Sections
