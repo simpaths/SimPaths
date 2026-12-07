@@ -21,8 +21,9 @@ Training donor data are available in the repository for testing. They are not a 
 | `projections_*.xlsx` | Demographic projections, including fertility and mortality inputs. |
 | `scenario_*.xlsx` | Time paths and assumptions for the selected scenario. |
 | `UKMODpolicySchedule.xlsx` | Maps simulation years to tax-benefit systems. |
-| `social_care_parameters.xlsx` | Social-care policy parameters. |
-| `economic_time_series.xlsx` | Price and wage indices, returns, debt costs and care wages. |
+| `model_parameters/social_care_parameters.xlsx` | Social-care policy parameters. |
+| `model_parameters/economic_time_series.xlsx` | Price and wage indices, returns, debt costs and care wages. |
+| `model_parameters/ukhls_lhw_distribution.xlsx` | UKHLS observed-hours distribution by labour-supply sample and gender. |
 | `alignment_adjustment_series.xlsx` | Time-varying adjustments for alignment processes. |
 
 </div>
