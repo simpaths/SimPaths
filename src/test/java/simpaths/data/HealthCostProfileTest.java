@@ -20,6 +20,15 @@ class HealthCostProfileTest {
     Path temporaryDirectory;
 
     @Test
+    void resolvesDefaultAndAlternativeProfilesInModelParameters() {
+        Path directory = Path.of(Parameters.getInputDirectory(), "model_parameters");
+        assertEquals(directory.resolve(Parameters.AGE_HEALTH_COST_PROFILE_FILENAME).toFile(),
+                Parameters.getAgeHealthCostProfileFile());
+        assertEquals(directory.resolve("alternative.xlsx").toFile(),
+                Parameters.getAgeHealthCostProfileFile("alternative.xlsx"));
+    }
+
+    @Test
     void readsBothSheetsOfTheDefaultModelWorkbook() throws IOException {
         HealthCostProfile profile = bundledAgeBySexProfile();
 

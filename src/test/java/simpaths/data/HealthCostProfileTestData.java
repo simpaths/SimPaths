@@ -20,7 +20,7 @@ public final class HealthCostProfileTestData {
 
     public static HealthCostProfile bundledAgeBySexProfile() throws IOException {
         // Use the checked-in workbook independently of the model's shared input directory.
-        File workbook = Path.of("input", Parameters.AGE_HEALTH_COST_PROFILE_FILENAME).toFile();
+        File workbook = Path.of("input", "model_parameters", Parameters.AGE_HEALTH_COST_PROFILE_FILENAME).toFile();
         return new HealthCostProfile(workbook);
     }
 

@@ -60,9 +60,13 @@ drop _merge
 su hhcon sim_hhcon
 replace hhcon=sim_hhcon  //make hhcon=simulated hhcon
 assert sim_hhcon==hhcon
+//replace income-based regressors 
+replace hhcon_100 = hhcon/100
+replace hhcon2_10000 = hhcon_100^2
+replace lei_hhcon_100 = leisure*hhcon_100
+
 replace yem=sim_yem
 replace yse=sim_yse
-replace ils_dispy=sim_ils_dispy //new
 
 drop sim_*
 gen sim_flag=1

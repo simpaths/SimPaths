@@ -197,7 +197,7 @@ public class OutputReadme {
                         + "of the male and female costs at that age. Expenditure rows sum to the year's scenario total in "
                         + "`HealthSpendingStatistics.csv`.");
         if (healthSpendingOutput) {
-            out.println("These fiscal outputs use `input/" + collector.getHealthCostProfileFilename() + "`.");
+            out.println("These fiscal outputs use `input/model_parameters/" + collector.getHealthCostProfileFilename() + "`.");
             out.println("The OBR-based profiles already include the 2015-price conversion,");
             out.println("morbidity shift and non-demographic growth.");
             out.println();

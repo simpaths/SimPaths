@@ -518,6 +518,9 @@ public class Parameters {
     private static int unemploymentRatesFemaleNonGraduatesMaxYear;
     private static int unemploymentRatesFemaleNonGraduatesMinYear;
     private static int unemploymentRatesFemaleNonGraduatesMaxAge;
+    // National unemployment-rate index used by the J1 regression.  The do-file
+    // constructs this by dividing the UK series by its 2015 value.
+    private static volatile Map<Integer, Double> nationalUnemploymentRateByYear;
 
     //Number of employments on full and flexible furlough from HMRC statistics, used as regressors in the Covid-19 module
     private static MultiKeyCoefficientMap employmentsFurloughedFull;
@@ -2291,6 +2294,126 @@ public class Parameters {
         return val;
     }
 
+    /**
+     * Return the national unemployment-rate index used by J1.
+     *
+     * This deliberately is not the legacy age/sex/education unemployment-rate
+     * series used by U1a-U1d.  The Stata J1 do-file imports
+     * {@code UK_unemployment_rate}, then normalises it to its 2015 value.
+     *
+     * The source workbook is produced as part of the regression-estimation
+     * workflow and is not part of the model input bundle.  It is therefore
+     * loaded lazily, using the same external-data location as the do-files;
+     * an equivalent model-parameter sheet is also accepted for packaged runs.
+     */
+    public static double getNationalUnemploymentRate(int year) {
+        Map<Integer, Double> rates = nationalUnemploymentRateByYear;
+        if (rates == null) {
+            synchronized (Parameters.class) {
+                rates = nationalUnemploymentRateByYear;
+                if (rates == null) {
+                    rates = loadNationalUnemploymentRate();
+                    nationalUnemploymentRateByYear = rates;
+                }
+            }
+        }
+        Double rate = rates.get(year);
+        if (rate == null) {
+            throw new IllegalArgumentException("No national unemployment rate is available for simulation year " + year
+                    + ". The J1 input must contain the UK_unemployment_rate series used by 14_reg_unemployment.do.");
+        }
+        return rate;
+    }
+
+    private static Map<Integer, Double> loadNationalUnemploymentRate() {
+        List<File> candidates = List.of(
+                new File(WORKING_DIRECTORY + File.separator + "external_data" + File.separator + "time_series_factor.xlsx"),
+                new File(INPUT_DIRECTORY + "external_data" + File.separator + "time_series_factor.xlsx"),
+                new File(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx")
+        );
+        List<String> sheetNames = List.of("UK_unemployment_rate", "unemployment_rate");
+
+        for (File file : candidates) {
+            if (!file.isFile()) {
+                continue;
+            }
+            try (InputStream input = Files.newInputStream(file.toPath());
+                 Workbook workbook = WorkbookFactory.create(input)) {
+                for (String sheetName : sheetNames) {
+                    Sheet sheet = workbook.getSheet(sheetName);
+                    if (sheet != null) {
+                        return readNationalUnemploymentRate(sheet, file, sheetName);
+                    }
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Unable to load national unemployment rates from " + file, e);
+            }
+        }
+
+        throw new IllegalStateException("Unable to load the national unemployment-rate series used by J1. "
+                + "Expected UK_unemployment_rate in external_data/time_series_factor.xlsx "
+                + "or unemployment_rate in model_parameters/economic_time_series.xlsx.");
+    }
+
+    private static Map<Integer, Double> readNationalUnemploymentRate(Sheet sheet, File file, String sheetName) {
+        Row header = sheet.getRow(0);
+        if (header == null) {
+            throw new IllegalArgumentException("Sheet " + sheetName + " in " + file + " has no header row");
+        }
+
+        DataFormatter formatter = new DataFormatter();
+        int yearColumn = -1;
+        int valueColumn = -1;
+        for (int column = 0; column < header.getLastCellNum(); column++) {
+            String name = formatter.formatCellValue(header.getCell(column)).trim();
+            if ("year".equalsIgnoreCase(name)) {
+                yearColumn = column;
+            } else if ("value".equalsIgnoreCase(name)
+                    || "unemployment_rate".equalsIgnoreCase(name)
+                    || "unemploymentRate".equalsIgnoreCase(name)) {
+                valueColumn = column;
+            }
+        }
+        if (yearColumn < 0 || valueColumn < 0) {
+            throw new IllegalArgumentException("Sheet " + sheetName + " in " + file
+                    + " must contain Year and Value columns");
+        }
+
+        Map<Integer, Double> rawRates = new TreeMap<>();
+        for (int rowNumber = 1; rowNumber <= sheet.getLastRowNum(); rowNumber++) {
+            Row row = sheet.getRow(rowNumber);
+            if (row == null) {
+                continue;
+            }
+            String yearText = formatter.formatCellValue(row.getCell(yearColumn)).trim();
+            String valueText = formatter.formatCellValue(row.getCell(valueColumn)).trim();
+            if (yearText.isEmpty() || valueText.isEmpty()) {
+                continue;
+            }
+            try {
+                int year = (int) Double.parseDouble(yearText);
+                double value = Double.parseDouble(valueText);
+                if (Double.isFinite(value)) {
+                    rawRates.put(year, value);
+                }
+            } catch (NumberFormatException ignored) {
+                // Ignore explanatory/non-data rows in the source workbook.
+            }
+        }
+
+        Double base = rawRates.get(2015);
+        if (base == null || !Double.isFinite(base) || base == 0.0) {
+            throw new IllegalArgumentException("Sheet " + sheetName + " in " + file
+                    + " does not contain a valid 2015 unemployment-rate base");
+        }
+
+        Map<Integer, Double> normalisedRates = new TreeMap<>();
+        for (Map.Entry<Integer, Double> entry : rawRates.entrySet()) {
+            normalisedRates.put(entry.getKey(), entry.getValue() / base);
+        }
+        return Collections.unmodifiableMap(normalisedRates);
+    }
+
     public static LinearRegression getRegWagesMales() {
         return regWagesMales;
     }
@@ -3969,7 +4092,7 @@ public class Parameters {
     }
 
     public static File getAgeHealthCostProfileFile(String filename) {
-        return new File(getInputDirectory(), filename);
+        return new File(MODEL_PARAMETERS_DIRECTORY, filename);
     }
 
     public static boolean isFinite(Double dd) {
