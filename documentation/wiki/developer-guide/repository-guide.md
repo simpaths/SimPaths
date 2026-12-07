@@ -65,8 +65,8 @@ SimPaths/
 │   ├── model_parameters/            # Core model parameter workbooks
 │   │   ├── economic_time_series.xlsx # Economic time series
 │   │   ├── social_care_parameters.xlsx # Social care parameters
-│   │   └── ukhls_lhw_distribution.xlsx # UKHLS observed-hours distribution
-│   ├── validation_statistics.xlsx  # Validation targets
+│   │   ├── ukhls_lhw_distribution.xlsx # UKHLS observed-hours distribution
+│   │   └── validation_statistics.xlsx # Validation targets
 │   └── input.mv.db                 # Initial-population and donor database
 │
 ├── output/                         # Simulation outputs

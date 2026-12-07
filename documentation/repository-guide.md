@@ -51,7 +51,8 @@ SimPaths/
 │   ├── model_parameters/               # Core model parameter workbooks
 │   │   ├── economic_time_series.xlsx   # Economic time series
 │   │   ├── social_care_parameters.xlsx # Social care parameters
-│   │   └── ukhls_lhw_distribution.xlsx # UKHLS observed-hours distribution
+│   │   ├── ukhls_lhw_distribution.xlsx # UKHLS observed-hours distribution
+│   │   └── validation_statistics.xlsx  # Validation targets
 │   ├── UKMOD/                        # UKMOD inputs and outputs
 │   │   ├── UKMODoutput/              # Tax-benefit model outputs
 │   │   │   └── training/               # Training UKMOD outputs
@@ -70,8 +71,7 @@ SimPaths/
 │   │   └── reg_*.xlsx
 │   ├── scenario/                       # Scenario configuration files
 │   │   └── scenario_*.xlsx
-│   ├── system_bu_names.xlsx            # Benefit-unit variable names
-│   └── validation_statistics.xlsx      # Validation targets
+│   └── system_bu_names.xlsx            # Benefit-unit variable names
 │
 ├── output/                             # Simulation outputs
 │   ├── [timestamp]_[seed]_[run]/       # Timestamped output folders

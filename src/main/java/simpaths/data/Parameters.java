@@ -1775,74 +1775,74 @@ public class Parameters {
 
         /////////////////////////////////////////////////POPULATE STATISTICS FOR VALIDATION/////////////////////////////
         //Students by Age
-        validationStudentsByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "studentsByAge", 1);
+        validationStudentsByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "studentsByAge", 1);
 
         //Students by Region
-        validationStudentsByRegion = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "studentsByRegion", 1);
+        validationStudentsByRegion = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "studentsByRegion", 1);
 
         //Education level of over 17 year olds
-        validationEducationLevel = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "educationLevel", 1);
+        validationEducationLevel = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "educationLevel", 1);
 
         //Education level by age group
-        validationEducationLevelByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "educationLevelByAge", 1);
+        validationEducationLevelByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "educationLevelByAge", 1);
 
         //Education level by demRgn
-        validationEducationLevelByRegion = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "educationLevelByRegion", 1);
+        validationEducationLevelByRegion = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "educationLevelByRegion", 1);
 
         //Partnered BU share by demRgn
-        validationPartneredShareByRegion = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "partneredBUShareByRegion", 1);
+        validationPartneredShareByRegion = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "partneredBUShareByRegion", 1);
 
         //Disabled by age
-        validationDisabledByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "disabledByAgeGroup", 1);
+        validationDisabledByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "disabledByAgeGroup", 1);
 
-        validationDisabledByGender = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "disabledByGender", 1);
+        validationDisabledByGender = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "disabledByGender", 1);
 
         //Health by age
-        validationHealthByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "healthByAgeGroup", 1);
+        validationHealthByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "healthByAgeGroup", 1);
 
         //Mental health by age and demSex
-        validationMentalHealthByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "mentalHealthByAgeGroup", 1);
+        validationMentalHealthByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "mentalHealthByAgeGroup", 1);
 
 
-        validationHealthMCSByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "healthMCSByAgeGroup", 1);
-        validationHealthPCSByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "healthPCSByAgeGroup", 1);
-        validationLifeSatisfactionByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "lifeSatisfactionByAgeGroup", 1);
+        validationHealthMCSByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "healthMCSByAgeGroup", 1);
+        validationHealthPCSByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "healthPCSByAgeGroup", 1);
+        validationLifeSatisfactionByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "lifeSatisfactionByAgeGroup", 1);
 
         //Psychological distress by age and demSex
-        validationPsychDistressByAge = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "psychDistressByAgeGroup", 1);
-        validationPsychDistressByAgeLow = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "psychDistressByAgeGroupLowED", 1);
-        validationPsychDistressByAgeMed = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "psychDistressByAgeGroupMedED", 1);
-        validationPsychDistressByAgeHigh = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "psychDistressByAgeGroupHiEd", 1);
+        validationPsychDistressByAge = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "psychDistressByAgeGroup", 1);
+        validationPsychDistressByAgeLow = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "psychDistressByAgeGroupLowED", 1);
+        validationPsychDistressByAgeMed = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "psychDistressByAgeGroupMedED", 1);
+        validationPsychDistressByAgeHigh = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "psychDistressByAgeGroupHiEd", 1);
 
         //Employment by demSex
-        validationEmploymentByGender = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "employmentByGender", 1);
+        validationEmploymentByGender = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "employmentByGender", 1);
 
         //Employment by age and demSex
-        validationEmploymentByAgeAndGender = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "employmentByGenderAndAge", 1);
+        validationEmploymentByAgeAndGender = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "employmentByGenderAndAge", 1);
 
         //Employment by maternity
-        validationEmploymentByMaternity = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "employmentByMaternity", 1);
+        validationEmploymentByMaternity = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "employmentByMaternity", 1);
 
         //Employment by demSex and demRgn
-        validationEmploymentByGenderAndRegion = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "employmentByGenderAndRegion", 1);
+        validationEmploymentByGenderAndRegion = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "employmentByGenderAndRegion", 1);
 
         //Labour supply by education
-        validationLabourSupplyByEducation = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "labourSupplyByEducation", 1);
+        validationLabourSupplyByEducation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "labourSupplyByEducation", 1);
 
         //Activity status
-        validationActivityStatus = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "activityStatus", 1);
+        validationActivityStatus = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "activityStatus", 1);
 
         //Homeownership status
-        validationHomeownershipBenefitUnits = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "homeownership", 1);
+        validationHomeownershipBenefitUnits = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "homeownership", 1);
 
         //Gross earnings yearly by education and demSex (for employed persons)
-        validationGrossEarningsByGenderAndEducation = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "grossEarningsByGenderAndEdu", 1);
+        validationGrossEarningsByGenderAndEducation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "grossEarningsByGenderAndEdu", 1);
 
         //Hourly wages by education and demSex (for employed persons)
-        validationLhwByGenderAndEducation = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "lhwByGenderAndEdu", 1);
+        validationLhwByGenderAndEducation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "lhwByGenderAndEdu", 1);
 
         //Hours worked weekly by education and demSex (for employed persons)
-        hourlyWageByGenderAndEducation = ExcelAssistant.loadCoefficientMap(Parameters.getInputDirectory() + "validation_statistics.xlsx", "hourlywageByGenderAndEdu", 1);
+        hourlyWageByGenderAndEducation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "validation_statistics.xlsx", "hourlywageByGenderAndEdu", 1);
     }
 
     /**
