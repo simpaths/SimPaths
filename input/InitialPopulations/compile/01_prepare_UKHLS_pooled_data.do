@@ -6,7 +6,7 @@
 * COUNTRY:              UK
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          15 Jan 2026 DP
+* LAST UPDATE:          22 Oct 2026 DP
 * NOTE:					Called from 00_master.do - see master file for further details
 ***************************************************************************************
 
@@ -62,7 +62,7 @@ foreach w of global UKHLSwaves {
 		`w'_fimnmisc_dv `w'_fimnprben_dv `w'_fimninvnet_dv `w'_fimnsben_dv `w'_fimnlabgrs_dv `w'_fimnpen_dv `w'_jbstat `w'_hiqual_dv `w'_jbhrs ///
 		`w'_j2hrs `w'_jshrs /*`w'_scsfl*/ `w'_scghq1_dv `w'_scghq2_dv `w'_jbsic07_cc `w'_bendis* `w'_scghq1_dv `w'_scghq2_dv ///
 		/*`w'_indinus_lw `w'_indscus_lw `w'_indpxub_xw `w'_indpxui_xw `w'_relup `w'_currpart* `w'_lmcbm* `w'_lmcby4* */ `w'_sf12mcs_dv `w'_sf12pcs_dv ///
-        `w'_sclfsato `w'_finnow ///
+        `w'_sclfsato `w'_finnow   `w'_jbhas `w'_jboff `w'_julk4wk `w'_jubgn `w'_pbnft4 ///
 		using `w'_indresp.dta, clear
 	}
 	else if (`waveno'<6) {
@@ -70,7 +70,7 @@ foreach w of global UKHLSwaves {
 		`w'_fimnmisc_dv `w'_fimnprben_dv `w'_fimninvnet_dv `w'_fimnsben_dv `w'_fimnlabgrs_dv `w'_fimnpen_dv `w'_jbstat `w'_hiqual_dv `w'_jbhrs ///
 		`w'_j2hrs `w'_jshrs `w'_scsf1 `w'_scghq1_dv `w'_scghq2_dv `w'_jbsic07_cc `w'_bendis* `w'_scghq1_dv `w'_scghq2_dv ///
 		`w'_indinus_lw `w'_indscus_lw `w'_indpxub_xw /*`w'_indpxui_xw*/ `w'_relup `w'_currpart* `w'_lmcbm* `w'_lmcby4* `w'_sf12mcs_dv `w'_sf12pcs_dv ///
-        `w'_sclfsato `w'_finnow ///
+        `w'_sclfsato `w'_finnow `w'_jbhas `w'_jboff `w'_julk4wk `w'_jubgn `w'_pbnft4 ///
 		using `w'_indresp.dta, clear
 	}
 	else if (`waveno'<13) {
@@ -78,7 +78,7 @@ foreach w of global UKHLSwaves {
 		`w'_fimnmisc_dv `w'_fimnprben_dv `w'_fimninvnet_dv `w'_fimnsben_dv `w'_fimnlabgrs_dv `w'_fimnpen_dv `w'_jbstat `w'_hiqual_dv `w'_jbhrs ///
 		`w'_j2hrs `w'_jshrs `w'_scsf1 `w'_scghq1_dv `w'_scghq2_dv `w'_jbsic07_cc `w'_bendis* `w'_scghq1_dv `w'_scghq2_dv ///
 		`w'_indinus_lw `w'_indscus_lw /*`w'_indpxub_xw*/ `w'_indpxui_xw `w'_relup `w'_currpart* `w'_lmcbm* `w'_lmcby4* `w'_sf12mcs_dv `w'_sf12pcs_dv ///
-        `w'_sclfsato `w'_finnow ///
+        `w'_sclfsato `w'_finnow `w'_jbhas `w'_jboff `w'_julk4wk `w'_jubgn `w'_pbnft4 ///
 		using `w'_indresp.dta, clear
 	} 
 
@@ -87,7 +87,7 @@ foreach w of global UKHLSwaves {
 		`w'_fimnmisc_dv `w'_fimnprben_dv `w'_fimninvnet_dv `w'_fimnsben_dv `w'_fimnlabgrs_dv `w'_fimnpen_dv `w'_jbstat `w'_hiqual_dv `w'_jbhrs ///
 		/*`w'_j2hrs*/ `w'_jshrs `w'_scsf1 `w'_scghq1_dv `w'_scghq2_dv `w'_jbsic07_cc `w'_bendis* `w'_scghq1_dv `w'_scghq2_dv ///
 		`w'_indinus_lw `w'_indscus_lw /*`w'_indpxub_xw `w'_indpxui_xw*/ `w'_relup `w'_currpart* `w'_lmcbm* `w'_lmcby4* `w'_indpxui_xw `w'_sf12mcs_dv `w'_sf12pcs_dv ///
-        `w'_sclfsato `w'_finnow ///
+        `w'_sclfsato `w'_finnow `w'_jbhas `w'_jboff `w'_julk4wk `w'_jubgn `w'_pbnft4 ///
 		using `w'_indresp.dta, clear 
 		gen m_j2hrs=-9 /*m_j2hrs not available in wave 13*/
 	}
@@ -97,6 +97,7 @@ foreach w of global UKHLSwaves {
 		`w'_fimnmisc_dv `w'_fimnprben_dv `w'_fimninvnet_dv `w'_fimnsben_dv `w'_fimnlabgrs_dv `w'_fimnpen_dv `w'_jbstat `w'_hiqual_dv `w'_jbhrs ///
 		/*`w'_j2hrs*/ `w'_jshrs `w'_scsf1 `w'_scghq1_dv `w'_scghq2_dv `w'_jbsic07_cc `w'_bendis* `w'_scghq1_dv `w'_scghq2_dv ///
 		`w'_indinus_lw `w'_indscus_lw /*`w'_indpxub_xw `w'_indpxui_xw*/ `w'_indpxg2_xw `w'_inding2_xw `w'_relup `w'_currpart* `w'_lmcbm* `w'_lmcby4* `w'_sf12mcs_dv `w'_sf12pcs_dv ///
+		`w'_jbhas `w'_jboff `w'_julk4wk `w'_jubgn `w'_pbnft4 ///
 		using `w'_indresp.dta, clear
 		gen m_j2hrs=-9 /*m_j2hrs not available in wave 14*/
 	} 
@@ -106,6 +107,7 @@ foreach w of global UKHLSwaves {
 		`w'_fimnmisc_dv `w'_fimnprben_dv `w'_fimninvnet_dv `w'_fimnsben_dv `w'_fimnlabgrs_dv `w'_fimnpen_dv `w'_jbstat `w'_hiqual_dv `w'_jbhrs ///
 		/*`w'_j2hrs*/ `w'_jshrs `w'_scsf1 `w'_scghq1_dv `w'_scghq2_dv `w'_jbsic07_cc `w'_bendis* `w'_scghq1_dv `w'_scghq2_dv ///
 		`w'_indinus_lw `w'_indscus_lw /*`w'_indpxub_xw `w'_indpxui_xw `w'_indpxg2_xw*/ `w'_inding2_xw `w'_relup `w'_currpart* `w'_lmcbm* `w'_lmcby4* `w'_sf12mcs_dv `w'_sf12pcs_dv ///
+		`w'_jbhas `w'_jboff `w'_julk4wk `w'_jubgn `w'_pbnft4 ///
 		using `w'_indresp.dta, clear
 		gen m_j2hrs=-9 /*m_j2hrs not available in wave 14*/
 	} 
@@ -118,7 +120,6 @@ foreach w of global UKHLSwaves {
 	}
 	save "$dir_data\add_vars_ukhls_indresp.dta", replace
 }
-
 
 *add variables from the Responding households dataset
 foreach w of global UKHLSwaves {
@@ -196,9 +197,11 @@ gen inc_oth = frmnthimp_dv if ficode == 38 //any other regular payment (not aske
 */
 gen inc_disab = frmnthimp_dv if (ficode>=8 & ficode<=14) | ficode==33 |  ficode==34 |  ficode==35  |  ficode==37 |  ficode==41 |  ficode==43 |  ficode==44 |  ficode==45 
 
-keep swv pidp hidp inc_pp inc_tu inc_ma inc_fm inc_oth inc_disab
-drop if missing(inc_pp) & missing(inc_tu) & missing(inc_ma) & missing(inc_fm) & missing(inc_oth) & missing(inc_disab)
-collapse (sum) inc_pp inc_tu inc_ma inc_fm inc_oth inc_disab, by(swv pidp hidp)
+gen inc_unemp = frmnthimp_dv if (ficode==16) //Job Seeker Allowance
+
+keep swv pidp hidp inc_pp inc_tu inc_ma inc_fm inc_oth inc_disab inc_unemp
+drop if missing(inc_pp) & missing(inc_tu) & missing(inc_ma) & missing(inc_fm) & missing(inc_oth) & missing(inc_disab)  & missing(inc_unemp)
+collapse (sum) inc_pp inc_tu inc_ma inc_fm inc_oth inc_disab inc_unemp, by(swv pidp hidp)
 save "$dir_data\tmp_income", replace
 restore
 

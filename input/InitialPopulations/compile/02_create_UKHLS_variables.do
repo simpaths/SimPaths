@@ -3005,6 +3005,12 @@ lab var  ypnoab_lvl "Gross personal private pension income"
 lab var  ypnoab "Gross personal private pension income"
 //sum ypnoab ypnoab_lvl
 
+
+/****************************** Pensioner flag **************************************/
+gen pensionerFlag = (ypnoab>0.01) + (les_c4==4)
+replace pensionerFlag = 1 if (pensionerFlag>0)
+
+
 /******************************Home ownership dummy***************************/
 *Dhh_owned is the definition used in the initial population and in the model predicting house ownership 
 *in the homeownership process of the simulation.

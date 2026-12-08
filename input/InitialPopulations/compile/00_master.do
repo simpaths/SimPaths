@@ -8,7 +8,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *						WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          3 Dec 2026 DP 
+* LAST UPDATE:          8 Dec 2026 JV
 ***************************************************************************************
 *   -----------------------------------------------------------------------------
 *    Assumptions imposed to align the initial populations with simulation rules 
@@ -101,10 +101,10 @@ set matsize 1000
 *************************************************************************************/
 
 * Path to input processing folder 
-global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
+*global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
+global path "C:\MyFiles\99 DEV ENV\JAS-MINE\data work"
 
 * Working directory
-*global dir_work "C:\MyFiles\99 DEV ENV\JAS-MINE\data work\initial_populations"
 global dir_work "${path}/initial_populations"
 
 * Directory containing do files
