@@ -128,7 +128,7 @@
 		<dependency>
 			<groupId>com.github.jasmineRepo</groupId>
 			<artifactId>JAS-mine-core</artifactId>
-            <version>fa2b6249131350ea193b1c6628190a365a5280e1</version> <!--JASMINE-->
+            <version>21adeb248b34b31d47e9c7b4deee249a353deb88</version> <!--JASMINE-->
 			<scope>compile</scope>
 		</dependency>
 		<!-- Modern replacement for xmlParserAPIs -->
