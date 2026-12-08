@@ -38,6 +38,7 @@ hide:
 --8<-- "documentation/wiki/assets/images/model-features/domains.svg"
 --8<-- "documentation/wiki/assets/images/model-features/domains-mobile.svg"
         </div>
+        <figcaption>Selected connections between life domains</figcaption>
       </figure>
     </section>
     <section class="sp-feature-exhibit__item" id="feature-behaviour-panel">

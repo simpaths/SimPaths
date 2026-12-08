@@ -114,6 +114,36 @@ test("population trajectories reveal together and stop when complete", async ({ 
   await expect(figure.getByRole("button")).toHaveCount(0);
 });
 
+test("short domain highlights travel over a steady network and then disappear", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const figure = page.locator("#feature-domains-visual");
+  await figure.scrollIntoViewIfNeeded();
+  const diagram = figure.locator("svg:visible");
+  const traces = diagram.locator(".flow-trace");
+  await expect(traces).toHaveCount(5);
+  await expect(diagram.locator("[data-relationship]")).toHaveCount(9);
+  const baseOpacity = await diagram.locator("[data-relationship]").first().evaluate(path => getComputedStyle(path).opacity);
+  await expect(figure).toHaveAttribute("data-motion-state", "playing");
+  await expect.poll(async () => traces.first().evaluate(path => {
+    const style = getComputedStyle(path);
+    const offset = parseFloat(style.strokeDashoffset);
+    return Number(style.opacity) > 0.2 && offset < -0.04 && offset > -0.9;
+  })).toBe(true);
+  await expect(diagram.locator("[data-relationship]").first()).toHaveCSS("opacity", baseOpacity);
+  await expect(figure).toHaveAttribute("data-motion-state", "complete", { timeout: 7000 });
+  for (const trace of await traces.all()) await expect(trace).toHaveCSS("opacity", "0");
+  await expect(diagram.locator("[data-relationship]").first()).toHaveCSS("opacity", baseOpacity);
+  await expect(figure.getByRole("button")).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await figure.scrollIntoViewIfNeeded();
+  await expect(figure).toHaveAttribute("data-motion-state", "complete");
+  for (const trace of await traces.all()) await expect(trace).toHaveCSS("opacity", "0");
+  await expect(diagram.locator("[data-relationship]").first()).toHaveCSS("opacity", baseOpacity);
+});
+
 test("all model feature explanations remain available without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   try {
@@ -123,6 +153,17 @@ test("all model feature explanations remain available without JavaScript", async
     await expect(exhibit.locator(".sp-feature-exhibit__body:visible")).toHaveCount(4);
     await expect(exhibit.locator(".sp-feature-exhibit__visual:visible")).toHaveCount(4);
     await expect(exhibit.getByRole("link")).toHaveCount(4);
+    const domains = page.locator("#feature-domains-visual svg:visible");
+    await expect(domains).toHaveAttribute("role", "img");
+    await expect(domains.locator("[data-domain]")).toHaveCount(6);
+    await expect(domains.locator(".policy")).toHaveText("Policies");
+    for (const path of await domains.locator("[data-relationship]").all()) {
+      await expect(path).toBeVisible();
+      await expect(path).toHaveCSS("opacity", "1");
+    }
+    for (const trace of await domains.locator(".flow-trace").all()) {
+      await expect(trace).toHaveCSS("opacity", "0");
+    }
   } finally {
     await context.close();
   }
