@@ -1,6 +1,8 @@
 package simpaths.model;
 
 import microsim.engine.SimulationEngine;
+
+import org.apache.commons.math3.random.JDKRandomGenerator;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import simpaths.data.Parameters;
@@ -43,7 +45,7 @@ class NewbornHealthTest {
         try (MockedStatic<SimulationEngine> engines = mockStatic(SimulationEngine.class);
              MockedStatic<Parameters> parameters = mockStatic(Parameters.class, CALLS_REAL_METHODS)) {
             engines.when(SimulationEngine::getInstance).thenReturn(engine);
-            engines.when(SimulationEngine::getRnd).thenReturn(new Random(5));
+            engines.when(SimulationEngine::getRnd).thenReturn(new JDKRandomGenerator(5));
             when(engine.getManager(SimPathsModel.class.getCanonicalName())).thenReturn(model);
             parameters.when(() -> Parameters.getWageAndAgeDifferentialMultivariateNormalDistribution(anyLong()))
                     .thenReturn(new double[]{0, 0});
