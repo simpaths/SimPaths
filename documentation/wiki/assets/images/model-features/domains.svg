@@ -30,10 +30,10 @@ svg.sp-motion-diagram--connected-domains .policy text.label {fill:#8a6a24;font-w
 </defs>
 <g aria-hidden="true">
 <path class="relationship tone-social" data-relationship="work-family" d="M430 95C478 100 524 125 548 148" marker-end="url(#connected-domains-social-arrow)" marker-start="url(#connected-domains-social-arrow)"/>
-<path class="relationship tone-social" data-relationship="family-health" d="M575 228C600 267 600 321 575 354" marker-end="url(#connected-domains-social-arrow)" marker-start="url(#connected-domains-social-arrow)"/>
+<path class="relationship tone-social" data-relationship="family-health" d="M582 228C598 267 598 321 582 354" marker-end="url(#connected-domains-social-arrow)" marker-start="url(#connected-domains-social-arrow)"/>
 <path class="relationship tone-financial" data-relationship="income-health" d="M428 490C480 485 520 460 545 434" marker-end="url(#connected-domains-financial-arrow)" marker-start="url(#connected-domains-financial-arrow)"/>
 <path class="relationship tone-financial" data-relationship="wealth-income" d="M135 434C160 460 200 485 252 490" marker-end="url(#connected-domains-financial-arrow)" marker-start="url(#connected-domains-financial-arrow)"/>
-<path class="relationship tone-financial" data-relationship="human-capital-wealth" d="M105 228C80 267 80 321 105 354" marker-end="url(#connected-domains-financial-arrow)"/>
+<path class="relationship tone-financial" data-relationship="human-capital-wealth" d="M98 228C82 267 82 321 98 354" marker-end="url(#connected-domains-financial-arrow)"/>
 <path class="relationship tone-social" data-relationship="human-capital-work" d="M132 148C160 120 215 100 250 95" marker-end="url(#connected-domains-social-arrow)" marker-start="url(#connected-domains-social-arrow)"/>
 <path class="relationship tone-social" data-relationship="health-work" d="M380 123C448 166 482 266 528 354" marker-end="url(#connected-domains-social-arrow)" marker-start="url(#connected-domains-social-arrow)"/>
 <path class="relationship tone-financial" data-relationship="family-income" d="M535 228C500 307 447 418 386 460" marker-end="url(#connected-domains-financial-arrow)" marker-start="url(#connected-domains-financial-arrow)"/>
@@ -41,10 +41,10 @@ svg.sp-motion-diagram--connected-domains .policy text.label {fill:#8a6a24;font-w
 </g>
 <g class="domain-flow" aria-hidden="true">
 <path class="flow-trace tone-financial" data-flow-pair="work-income" data-flow-direction="forward" d="M300 123C206 213 220 385 302 460" pathLength="1" data-trace="1 2" style="--trace-delay:0ms"/>
-<path class="flow-trace tone-social" data-flow-pair="family-health" data-flow-direction="reverse" d="M575 354C600 321 600 267 575 228" pathLength="1" data-trace="1 2" style="--trace-delay:350ms"/>
-<path class="flow-trace tone-financial" data-flow-pair="human-capital-wealth" data-flow-direction="forward" d="M105 228C80 267 80 321 105 354" pathLength="1" data-trace="1 2" style="--trace-delay:700ms"/>
+<path class="flow-trace tone-social" data-flow-pair="family-health" data-flow-direction="reverse" d="M582 354C598 321 598 267 582 228" pathLength="1" data-trace="1 2" style="--trace-delay:350ms"/>
+<path class="flow-trace tone-financial" data-flow-pair="human-capital-wealth" data-flow-direction="forward" d="M98 228C82 267 82 321 98 354" pathLength="1" data-trace="1 2" style="--trace-delay:700ms"/>
 <path class="flow-trace tone-financial" data-flow-pair="work-income" data-flow-direction="reverse" d="M302 460C220 385 206 213 300 123" pathLength="1" data-trace="1 2" style="--trace-delay:1700ms"/>
-<path class="flow-trace tone-social" data-flow-pair="family-health" data-flow-direction="forward" d="M575 228C600 267 600 321 575 354" pathLength="1" data-trace="1 2" style="--trace-delay:2050ms"/>
+<path class="flow-trace tone-social" data-flow-pair="family-health" data-flow-direction="forward" d="M582 228C598 267 598 321 582 354" pathLength="1" data-trace="1 2" style="--trace-delay:2050ms"/>
 </g>
 <g data-domain="work" class="domain"><text class="label" x="340" y="81">Work</text><text class="axis-label" x="340" y="104">Employment &amp; hours</text></g>
 <g data-domain="family" class="domain"><text class="label" x="550" y="185">Family</text><text class="axis-label" x="550" y="208">Partnerships &amp; children</text></g>
