@@ -8,7 +8,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *						WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          3 Dec 2026 DP 
+* LAST UPDATE:          8 Dec 2026 JV
 ***************************************************************************************
 *   -----------------------------------------------------------------------------
 *    Assumptions imposed to align the initial populations with simulation rules 
@@ -101,10 +101,10 @@ set matsize 1000
 *************************************************************************************/
 
 * Path to input processing folder 
-global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
+*global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
+global path "C:\MyFiles\99 DEV ENV\JAS-MINE\data work"
 
 * Working directory
-*global dir_work "C:\MyFiles\99 DEV ENV\JAS-MINE\data work\initial_populations"
 global dir_work "${path}/initial_populations"
 
 * Directory containing do files
@@ -255,7 +255,8 @@ matrix careHourlyWageRates = ( ///
 **************************************************************************************/
 global run_start_date "`c(current_date)'"
 global run_start_time "`c(current_time)'"
-
+/*
+/* */
 * prepare simulated and observed data 
 do "${dir_do}/01_prepare_UKHLS_pooled_data.do"
 * process UKHLS data
@@ -267,12 +268,22 @@ do "${dir_do}/04_social_care_provided.do"
 do "${dir_do}/05_create_benefit_units.do"
 * reweight data and slice into yearly segments
 do "${dir_do}/06_reweight_and_slice.do"
+
 * impute wealth data for selected years
+/*
+do "${dir_do}/07_was_wealth_data.do"
+forvalues year = $firstSimYear / $lastSimYear {
+	global yearWealth = `year'
+	do "${dir_do}/08_wealth_to_ukhls.do"
+} 
+*/
+
 do "${dir_do}/07_was_wealth_data.do"
 forvalues year = $firstSimYear / $lastSimYear {
 	global yearWealth = `year'
 	do "${dir_do}/08_wealth_to_ukhls.do"
 }
+
 * check data and slice into initial populations
 do "${dir_do}/09_finalise_input_data.do"
 * descriptives for initial populations and full sample (optional) 
