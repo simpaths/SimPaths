@@ -217,6 +217,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @NullInitialised @Column(name="contRateOPEe") private Double wealthPensOpEeContRate;           //employee contribution rate to occupation pension
     @NullInitialised @Column(name="contRateOPEr") private Double wealthPensOpErContRate;           //employer contribution rate to occupation pension
     @NullInitialised @Column(name="contRatePP") private Double wealthPensPpContRate;             //employee contribution rate to personal pension
+    @Column(name="demPensionerFlag") private Boolean demPensionerFlag;                                    // indicator that person has previously been identified as retired or in receipt of a private pension
 
     // non-pension wealth
     @NullInitialised private Double wealthNonPensValue;
@@ -340,6 +341,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         labC5 = Les_c5.Student;
         labC5L1 = Les_c5.Student;
         eduLeftEduFlag = false;
+        demPensionerFlag = false;
         labC7Covid = Les_c7_covid.Student;
         labHrsWorkEnumWeek = Labour.ZERO;			//Will be updated in Labour Market Module when the person stops being a student
         labHrsWorkWeek = getLabourSupplyWeekly().getHours(this);
@@ -498,6 +500,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yCapitalPersMonthL1 = originalPerson.yCapitalPersMonthL1;
         yCapitalPersMonthL2 = originalPerson.yCapitalPersMonthL2;
         yCapitalPersMonthInitialL1 = originalPerson.yCapitalPersMonthInitialL1;
+        if (demAge > MAX_AGE_FLEXIBLE_LABOUR_SUPPLY)
+            demPensionerFlag = true;
+        else if (demAge < MIN_AGE_TO_RETIRE)
+            demPensionerFlag = false;
+        else
+            demPensionerFlag = originalPerson.demPensionerFlag;
+
         yPensPersGrossMonth = Objects.requireNonNullElse(originalPerson.yPensPersGrossMonth, 0.0);
         yPensPersGrossMonthL1 = originalPerson.yPensPersGrossMonthL1;
         yPensPersGrossMonthL2 = originalPerson.yPensPersGrossMonthL2;
@@ -2346,6 +2355,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     private void updateNewRetiree() {
 
         double pensionIncMonth = 0.0;
+        demPensionerFlag = true;
         if (Parameters.projectPensionWealth) {
 
             if (privatePension == null)
@@ -5517,12 +5527,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             setLabC5(Les_c5.EmployedOrSelfEmployed);
         } else if (Les_c4.Student.equals(getLabC4())) {
             setLabC5(Les_c5.Student);
-        } else if (Les_c4.Retired.equals(getLabC4()) || Les_c4.Retired.equals(labC4L1)) {
+        } else if (demPensionerFlag) {
             // Retirement is not absorbing: a retired person may work, become
             // unemployed through J1, or remain retired, but cannot become
             // inactive or a student.
             if (Indicator.True.equals(labUnempFlagILO)) {
-                setLabC4(Les_c4.NotEmployed);
+                setLabC4(Les_c4.Retired);
                 setLabC5(Les_c5.Unemployed);
             } else {
                 setLabC4(Les_c4.Retired);
@@ -5889,6 +5899,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setEduLeftEduFlag(boolean eduLeftEduFlag) {
         this.eduLeftEduFlag = eduLeftEduFlag;
+    }
+
+    public boolean isPensioner() {
+        return demPensionerFlag;
+    }
+    public void setDemPensionerFlag(boolean demPensionerFlag) {
+        this.demPensionerFlag = demPensionerFlag;
     }
 
     public boolean isLeftPartnership() {
