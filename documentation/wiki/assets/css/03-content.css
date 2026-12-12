@@ -11,27 +11,16 @@
   text-align: left; hyphens: none;
 }
 
-/* Setup guides: keep instructions and supporting notes distinct without cards. */
-.md-typeset .setup-guide { container-type: inline-size; }
+/* Setup guides use the full reading column for commands, with notes beneath. */
 .md-typeset .setup-guide__intro { margin-bottom: var(--sp-paragraph-gap); }
 .md-typeset .setup-guide__section { margin-block: var(--sp-section-gap); }
 .md-typeset .setup-guide__section > h2 { margin-top: 0; }
-.md-typeset .setup-guide h3 { font-size: 1em; }
-.md-typeset .setup-guide__step { display: grid; gap: 1rem; align-items: start; }
-.md-typeset .setup-guide__step > * { min-width: 0; }
-.md-typeset .setup-guide__note { margin-top: 1rem; padding-left: 0.8rem; border-left: 1px solid var(--sp-border-soft); font-size: 0.65rem; line-height: 1.6; }
-.md-typeset .setup-guide__step > .setup-guide__note { margin-top: 0; }
-.md-typeset .setup-guide__note h3 { margin: 0 0 0.45rem; }
-.md-typeset .setup-guide__step > * > :last-child { margin-bottom: 0; }
+.md-typeset .setup-guide__note { margin-top: 0.8rem; padding-left: 0.8rem; border-left: 1px solid var(--sp-border-soft); font-size: 0.7rem; line-height: 1.6; }
 .md-typeset .setup-guide code { overflow-wrap: anywhere; }
 .md-typeset .setup-guide :not(pre) > code { font-family: inherit; font-size: 1em; font-weight: 500; letter-spacing: normal; word-spacing: normal; }
-.md-typeset .setup-guide .highlight code { white-space: pre-wrap; overflow-wrap: normal; }
+.md-typeset .setup-guide .highlight code { white-space: pre-wrap; }
 .md-typeset .setup-guide .highlight code > span[id^="__span"] { display: inline; }
-.md-typeset .setup-guide .highlight:first-child { margin-top: 0; }
 .md-typeset .setup-guide__next { margin-top: 2rem; padding-top: 0.2rem; border-top: 1px solid var(--sp-border-soft); }
-@container (min-width: 36rem) {
-  .md-typeset .setup-guide__step { grid-template-columns: minmax(0, 1fr) 10rem; gap: 1.5rem; }
-}
 
 /* ── Headings ── */
 .md-typeset :is(h1, h2, h3, h4, h5, h6) {
@@ -62,7 +51,9 @@
 .md-typeset h3,
 .md-typeset h4,
 .md-typeset h5,
-.md-typeset h6 {
+.md-typeset h6,
+.md-typeset .setup-guide :is(section, a, p)[id],
+.md-typeset .sp-section-routes[id] {
   scroll-margin-top: calc(var(--sp-header-height) + 0.75rem);
 }
 .md-typeset #simulated-modules { scroll-margin-top: calc(var(--sp-header-height) + 0.75rem); }
@@ -546,24 +537,6 @@
    TABLES
 ═══════════════════════════════════════════════ */
 
-.md-typeset figure.module-diagram {
-  margin: var(--sp-paragraph-gap) auto;
-  text-align: center;
-}
-
-.md-typeset figure.module-diagram img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-}
-
-.md-typeset figure.module-diagram figcaption {
-  margin-top: 0.55rem;
-  color: var(--md-default-fg-color--light);
-  font-size: var(--sp-label-size);
-}
-
 /* Reading tables: compact sans-serif labels, sage headers and aligned rows. */
 .md-typeset .md-typeset__scrollwrap { margin: 1rem 0; overflow-x: auto; }
 .md-typeset .md-typeset__table { display: block; padding: 0; }
@@ -617,9 +590,13 @@
 .md-typeset .technical-table :is(th, td):first-child { width: 1%; }
 .md-typeset .technical-table td:not(:first-child) { min-width: 26ch; }
 .md-typeset .technical-table td :is(code, a) { white-space: nowrap; }
-/* Troubleshooting labels are prose; only the paths and commands stay unbroken. */
-.md-typeset .technical-table--prose :is(th, td):first-child { width: auto; min-width: 20ch; }
-.md-typeset .technical-table--prose td:first-child code { white-space: normal; }
+/* Short two-column references should fit even when a path wraps. */
+.md-typeset .technical-table--prose :is(th, td):first-child { width: 34%; }
+.md-typeset .technical-table--prose td:not(:first-child) { min-width: 0; }
+.md-typeset .technical-table--prose td :is(code, a) { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 32em) {
+  .md-typeset .technical-table--prose table:not([class]) :is(th, td) { padding-inline: 0.5rem; overflow-wrap: anywhere; }
+}
 
 [data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
   background: var(--sp-surface-strong);

@@ -1,13 +1,20 @@
+---
+reading_navigation:
+  previous:
+    title: Input Data
+    url: getting-started/data/
+  next:
+    title: Tax-Benefit Donors (UK)
+    url: getting-started/data/tax-benefit-donors-uk/
+---
+
 # Initial Population (UK)
 
-UK research populations are compiled from licensed survey data. The repository supplies the Stata pipeline and de-identified training data, but not the underlying restricted records.
+For a UK research run, compile the population for your chosen start year from licensed survey data. For an installation check, [use the bundled training population](../first-simulation.md).
 
-1. Obtain the UKHLS release supported by the checked compilation scripts from the [UK Data Service](https://ukdataservice.ac.uk/) (study 6614), plus the Wealth and Assets Survey inputs used by that revision (study 7215).
-2. Open `input/InitialPopulations/compile/00_master.do`, review its data-release assumptions and set the local paths without committing them.
-3. Run the master pipeline in Stata and review its validation and consistency checks.
-4. Place the generated `population_initial_UK_<year>.csv` files in the initial-population input directory expected by the run configuration.
-5. Rebuild the population database using the intended country and start year.
+1. Check which releases the [Stata master script](https://github.com/simpaths/SimPaths/blob/develop/input/input_processing/initial_populations/00_master.do) in your revision supports. Obtain the corresponding Understanding Society (study 6614) and Wealth and Assets Survey (study 7215) files from the [UK Data Service](https://ukdataservice.ac.uk/).
+2. In `input/input_processing/initial_populations/00_master.do`, set the local paths and check the years to compile. Keep the shared `00_master_conditions.do` accessible in `input/input_processing/`.
+3. Run the master script in Stata. Review the validation and consistency checks and record the survey releases, weighting choices and code revision.
+4. Place the generated `population_initial_UK_<year>.csv` files directly in `input/InitialPopulations/`. Check that the file for your start year is present. Keep local paths and licensed records out of version control.
 
-Do not treat “most recent survey release” as automatically compatible with the current scripts. Record the data release, build revision, start year and weighting choices with the analysis. Never commit licensed input records or generated research populations.
-
-For the sequence of compilation stages and regression-estimation inputs, see the [Repository Guide](../../developer-guide/repository-guide.md#data-pipeline-reference). For an installation check without restricted data, use the [bundled training workflow](../first-simulation.md).
+Prepare the [tax–benefit donors](tax-benefit-donors-uk.md) before building the database so that setup loads both sets of inputs together.

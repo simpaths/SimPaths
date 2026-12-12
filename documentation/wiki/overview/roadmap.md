@@ -43,7 +43,7 @@ These items have active development tasks and the clearest near-term scope.
 
 ### Wealth across the life course
 
-Model how the assets and debts held by individuals and households evolve over the life course, including housing wealth, mortgages, pensions, savings, and unsecured debt, and how these interact with income and spending. This will enable SimPaths to analyse financial resilience, housing and debt pressures, resources available in retirement, and how wealth inequalities develop over time.
+The [UK wealth module](modules/wealth.md) already projects housing, mortgages, financial assets, unsecured debt and private pensions in the development version. The wider aim is to study how income and spending interact with these balances over the life course, including financial resilience, housing pressures and resources in retirement.
 
 <div class="roadmap-meta" markdown>[Issue #447](https://github.com/simpaths/SimPaths/issues/447)</div>
 

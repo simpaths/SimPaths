@@ -264,6 +264,24 @@ svg.sp-motion-diagram text.heading { font-size: var(--sp-diagram-title, 18.5px);
 svg.sp-motion-diagram text.note,
 svg.sp-motion-diagram text.scope { font-size: var(--sp-diagram-note, 14px); }
 svg.sp-motion-diagram text.axis-label { font-size: var(--sp-diagram-axis, 13px); }
+
+/* Method diagrams share the policy and income colours of Connected life domains. */
+.sp-method .heading { font-weight: 600; letter-spacing: -.3px; }
+.sp-method .label { font-weight: 570; letter-spacing: -.15px; }
+.sp-method .note:not(.external) { fill: #58675f; }
+.sp-method .external { font-weight: 550; }
+/* A full-length highlight stays in place after each step. */
+.sp-method .route, .sp-method .trace { fill: none; stroke-linecap: round; }
+.sp-method .route { stroke-width: 1.5; }
+.sp-method .trace[data-trace] { stroke-width: 2.2; transition: stroke-dashoffset 900ms ease; }
+.sp-method .junction[data-emphasize] {
+  fill: white;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: fill 700ms ease;
+}
+.sp-method .junction.is-emphasized { fill: color-mix(in srgb, currentColor 12%, white); }
+
 .sp-motion-diagram [data-show] { opacity: 0; pointer-events: none; transition: opacity 450ms ease, transform 650ms cubic-bezier(.2,.7,.3,1); }
 .sp-motion-diagram [data-show].is-visible { opacity: 1; }
 .sp-motion-diagram [data-trace] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1500ms cubic-bezier(.2,.7,.3,1), opacity 400ms ease; }

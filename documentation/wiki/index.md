@@ -110,14 +110,14 @@ hide:
           <span><strong>Set up the software</strong><span class="simpaths-first-run__description">Install Java and Maven, then build SimPaths.</span></span>
           <span class="simpaths-first-run__arrow" aria-hidden="true">→</span>
         </a></li>
-        <li><a href="getting-started/data/">
+        <li><a href="getting-started/first-simulation/">
           <span class="simpaths-first-run__number" aria-hidden="true">02</span>
-          <span><strong>Check the input data</strong><span class="simpaths-first-run__description">Locate the training population, tax–benefit donors and parameter files.</span></span>
+          <span><strong>Prepare the database</strong><span class="simpaths-first-run__description">Load the bundled UK training data for 2021.</span></span>
           <span class="simpaths-first-run__arrow" aria-hidden="true">→</span>
         </a></li>
-        <li><a href="getting-started/first-simulation/">
+        <li><a href="getting-started/first-simulation/#3-run-the-simulation-only">
           <span class="simpaths-first-run__number" aria-hidden="true">03</span>
-          <span><strong>Run your first simulation</strong><span class="simpaths-first-run__description">Prepare the database, launch the model and check the run.</span></span>
+          <span><strong>Run your first simulation</strong><span class="simpaths-first-run__description">Launch the model and check the output.</span></span>
           <span class="simpaths-first-run__arrow" aria-hidden="true">→</span>
         </a></li>
       </ol>

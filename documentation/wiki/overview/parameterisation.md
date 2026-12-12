@@ -32,6 +32,10 @@ The [Repository Guide's estimation reference](../developer-guide/repository-guid
 
 For example, `reg_health.xlsx` supplies self-rated health and disability; `reg_health_wellbeing.xlsx` supplies SF-12 physical and mental health scores and life satisfaction; and `reg_financial_distress.xlsx` supplies financial distress.
 
+## Macroeconomic assumptions
+
+The UK model reads annual economic assumptions, including real wage growth and inflation, from [`economic_time_series.xlsx`](https://github.com/simpaths/SimPaths/blob/develop/input/model_parameters/economic_time_series.xlsx). These series supply the economic context for individual projections. For example, the model applies the assumed path of real wage growth alongside changes in individual [wage rates](modules/labour-income.md#wage-rates). Short-term macroeconomic fluctuations are marked as under development in the [UK model structure](index.md#model-structure).
+
 ## Interpreting estimates and references
 
 The [SimPaths reference paper](https://microsimulation.pub/articles/00318) provides the model-level description. The [Labour supply](modules/labour-income.md) and [Mental health](modules/mental-health.md) pages explain the corresponding processes.

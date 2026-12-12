@@ -1,5 +1,65 @@
-/* Quiet supporting controls beneath the model diagram. */
-.md-typeset .diagram-key { margin: var(--sp-paragraph-gap) 0; font-size: .75rem; }
+/* One set of links for the detailed figure and its narrow-screen module view. */
+.md-typeset .module-diagram__heading, .md-typeset .diagram-key {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem;
+  padding-block: .6rem; font-size: var(--sp-label-size);
+}
+.md-typeset .module-diagram__heading { margin-top: 1.4rem; border-top: 1px solid var(--sp-border-strong); }
+.md-typeset .module-diagram__heading :is(h2, p) { margin: 0; }
+.md-typeset figure.module-diagram { display: block; width: 100%; margin: 0 0 .4rem; container-type: inline-size; }
+.md-typeset figure.module-diagram figcaption {
+  max-width: none; margin: 0 0 .7rem; text-align: left; font-size: var(--sp-label-size); font-style: normal; color: var(--sp-wine);
+}
+/* Coordinates are in the source diagram's units, with origin at (-28, -115). */
+.module-diagram__map { position: relative; --u: calc(100cqw / 365); }
+.md-typeset .module-diagram__map img { display: block; width: 100%; height: auto; }
+.module-diagram__flow { display: none; }
+.module-diagram__map a {
+  position: absolute; transform: translate(-50%, -50%); border-radius: var(--radius, 50%);
+  left: calc((var(--x) + 28) * var(--u)); top: calc((var(--y) + 115) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+}
+.module-diagram__map a:focus-visible { outline: 2px solid var(--sp-panel-link); outline-offset: 2px; }
+@container (width > 34rem) {
+  /* Soft light deepens the pale blue without colouring the white process boxes. */
+  @media (hover: hover) and (forced-colors: none) {
+    .module-diagram__map a:not(:focus-visible) { mix-blend-mode: soft-light; }
+    .module-diagram__map a:hover:not(:focus-visible) { background-color: var(--sp-panel-heading); }
+    @media (prefers-reduced-motion: no-preference) {
+      .md-typeset .module-diagram .module-diagram__map a:not(:focus-visible) { transition: background-color 140ms ease; }
+    }
+  }
+  .module-diagram__map a span {
+    position: absolute; overflow: hidden; opacity: 0;
+    left: calc(50% + var(--dx) * var(--u)); top: calc(50% + var(--dy) * var(--u));
+    width: calc(var(--tw) * var(--u)); height: calc(var(--th) * var(--u));
+  }
+}
+.md-typeset .diagram-key { border-bottom: 1px solid var(--sp-border-strong); }
+.md-typeset .diagram-key details[open] { width: 100%; }
+
+/* The index is also the text alternative to the diagram. */
+.md-typeset .model-overview__components ul { margin: 0; padding: 0; list-style: none; }
+.md-typeset .model-overview__components ul > li {
+  display: grid; grid-template-columns: 30% 1fr; gap: 0 1rem; margin: 0; padding: .55rem 0;
+  border-top: 1px solid var(--sp-border-soft); color: var(--sp-wine); font-size: var(--sp-label-size);
+}
+.md-typeset .model-overview__components li a { font-weight: var(--sp-label-weight); }
+@container (max-width: 34rem) {
+  .module-diagram__map { height: max(14.1rem, 281 * var(--u)); }
+  .md-typeset .module-diagram__map img { display: none; }
+  .md-typeset .module-diagram__flow { display: block; position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sp-wine-soft); }
+  .md-typeset .module-diagram__map a {
+    display: grid; place-items: center; width: calc(98 * var(--u)); height: calc(44 / 281 * 100%);
+    left: calc((var(--mx) + 28) * var(--u)); top: calc((var(--my) + 115) / 281 * 100%);
+    font-size: min(3.55cqw, .82rem); line-height: 1.15; font-weight: var(--sp-label-weight); text-align: center; text-wrap: balance;
+    border-radius: .25rem; box-shadow: inset 0 0 0 1px var(--sp-border-strong);
+  }
+  .module-diagram__map a span { max-width: 92%; }
+}
+@media (max-width: 36em) {
+  .md-typeset .model-overview__components ul > li { grid-template-columns: 1fr; }
+}
+
 .md-typeset details.diagram-key__notes { margin: 0; padding: 0; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; font-size: inherit; overflow: visible; }
 .md-typeset .diagram-key__notes > summary { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .25rem 0; background: transparent !important; color: var(--md-accent-fg-color); font-weight: 500; cursor: pointer; }
 .md-typeset .diagram-key__notes > summary::before { display: none; }
@@ -9,5 +69,3 @@
 .md-typeset .diagram-key__notes dl { margin: .3rem 0 .9rem; }
 .md-typeset .diagram-key__notes dt { margin-top: .8rem; font-weight: 600; }
 .md-typeset .diagram-key__notes dd { margin: .25rem 0 0; line-height: 1.65; }
-.md-typeset .diagram-key__notes > p { font-size: .7rem; }
-.md-typeset .diagram-key__full-size { display: inline-block; margin-top: .5rem; font-size: .7rem; }

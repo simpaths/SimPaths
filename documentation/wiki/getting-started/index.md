@@ -2,31 +2,20 @@
 layout: directory
 hide:
   - toc
-reading_navigation:
-  next:
-    title: Environment Setup
-    url: getting-started/environment-setup/
+reading_navigation: {}
 ---
 
 # Getting Started
 
-This section walks you through everything needed to run SimPaths for the first time.
+The repository includes a UK training population for 2021 and the corresponding tax–benefit data. You can run a first simulation without applying for access to survey data.
 
-## Prerequisites
-
-SimPaths is a Java project. Before running simulations you need:
-
-- Java Development Kit (JDK) 25
-- Maven (for dependency management)
-- The required input data files (see [Input Data](data/index.md))
-
-## Steps
-
-<nav class="sp-section-routes" aria-label="Getting started guides">
-  <a href="environment-setup/"><strong>Environment Setup</strong><span>Install dependencies and clone the repository.</span></a>
-  <a href="data/"><strong>Input Data</strong><span>Obtain the required UK input datasets.</span></a>
-  <a href="first-simulation/"><strong>Running Your First Simulation</strong><span>Launch a baseline run.</span></a>
-  <a href="video-tutorials/"><strong>Video Tutorials</strong><span>Guided walkthroughs.</span></a>
+<nav id="steps" class="sp-section-routes" aria-label="Getting started routes">
+  <a href="environment-setup/"><strong>Try SimPaths</strong><span>Install the software, build the model and check that a training run completes.</span></a>
+  <a href="data/"><strong>Use SimPaths for research</strong><span>Prepare a UK population and tax–benefit inputs, then configure the model for your study.</span></a>
 </nav>
 
-If you are running multiple or scenario-based simulations, continue to the [User Guide](../user-guide/index.md) after completing these steps.
+## Already built SimPaths? { #prerequisites }
+
+If you have `singlerun.jar`, go straight to [Running Your First Simulation](first-simulation.md) or follow the [graphical interface walkthrough](../user-guide/gui.md#2-first-gui-run-with-bundled-training-data).
+
+[Video tutorials](video-tutorials.md) cover installation and common tasks.

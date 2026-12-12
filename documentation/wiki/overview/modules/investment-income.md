@@ -28,7 +28,7 @@ For people entering retirement, a logit model first determines whether private p
 
 Under the UK forward-looking specification, an assumed share of benefit-unit wealth is converted at retirement into a life annuity, or a joint-life annuity for couples. Annuity rates are actuarially fair given cohort-specific mortality rates and an assumed internal rate of return.
 
-The UK model also supports separate private-pension wealth projections. With these enabled and forward-looking optimisation disabled, pension income is obtained from the pension-access and in-payment processes. These use the person's pension state and are implemented in [`PrivatePension`](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/model/person/PrivatePension.java).
+The UK model also supports separate [private pension wealth projections](wealth.md#private-pensions). With these enabled and forward-looking optimisation disabled, pension income is obtained from the pension-access and in-payment processes. These use the person's pension state and are implemented in [`PrivatePension`](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/model/person/PrivatePension.java).
 
 ## Capital income
 

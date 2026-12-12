@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 447" version="1.1" class="sp-motion-diagram sp-motion-diagram--assumptions-mobile sp-feature-diagram--mobile" role="img" aria-labelledby="assumptions-mobile-title-mobile assumptions-mobile-desc-mobile">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 447" version="1.1" class="sp-motion-diagram sp-motion-diagram--assumptions-mobile sp-feature-diagram--mobile" role="img" aria-labelledby="assumptions-mobile-title-mobile" aria-describedby="assumptions-mobile-desc-mobile">
  <title id="assumptions-mobile-title-mobile">Explore different demographic futures</title><desc id="assumptions-mobile-desc-mobile">Demographic scenario comparison from SimPaths Wealth Module, HealthMod Glasgow 2026, slide 21. UK population, 2025–2070. People aged 65 and over per 100 people aged 16–64. This is an age-based demographic ratio, not a measure of employment or financial support. The baseline follows projected population age distributions. The alternative holds each gender-region group’s 2026 age shares fixed from 2027, retaining projected group population totals. Individuals continue to age. The green solid line rises from 32.1 in 2025 to 50.1 in 2070. The plum solid line also starts at 32.1, reaches 32.7 in 2026, and remains close to that level through 2070. Both scenarios are labelled beside their line endpoints. Both lines are calculated from living simulated people, with population alignment following the specified targets. They illustrate the demographic scenarios, not independently predicted economic effects. One run per scenario, with an initial simulated population of 50,000 people and a 2021–2070 simulation period.</desc><style> .sp-motion-diagram--assumptions-mobile text {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-.sp-motion-diagram--assumptions-mobile text.title,.sp-motion-diagram--assumptions-mobile text.label {font-weight:500;}
-.sp-motion-diagram--assumptions-mobile text.series-label {font-size:var(--sp-diagram-note,14px);font-weight:400;}
+.sp-motion-diagram--assumptions-mobile text.title,.sp-motion-diagram--assumptions-mobile text.label {font-weight:600;letter-spacing:-.3px;}
+.sp-motion-diagram--assumptions-mobile text.series-label {font-size:var(--sp-diagram-note,14px);font-weight:500;}
+.sp-motion-diagram--assumptions-mobile text.series-value {font-size:var(--sp-diagram-label,17px);font-weight:650;font-variant-numeric:tabular-nums;}
 </style><metadata>
   <rdf:RDF>
    <ns2:Work>
@@ -82,10 +83,10 @@
    </g>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-0-mobile">
-   <text x="180" y="25" transform="rotate(-0 180 25)" class="title" text-anchor="middle" fill="#25362f">Explore different</text>
+   <text x="180" y="24" class="title" text-anchor="middle" fill="#25362f">Explore different</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-1-mobile">
-   <text x="180" y="50" transform="rotate(-0 180 50)" class="title" text-anchor="middle" fill="#25362f">demographic futures</text>
+   <text x="180" y="53" class="title" text-anchor="middle" fill="#25362f">demographic futures</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-2-mobile">
    <text x="180" y="80" transform="rotate(-0 180 80)" class="note" text-anchor="middle" fill="#626c66">UK population</text>
@@ -115,16 +116,16 @@
    <text x="23" y="179" transform="rotate(-0 23 179)" class="axis-label" text-anchor="end" fill="#626c66">55</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-1-mobile1">
-   <text x="302" y="199.428027" transform="rotate(-0 302 199.428027)" class="series-label" text-anchor="end" fill="#25362f">Projected population ageing</text>
+   <text x="302" y="199.428027" transform="rotate(-0 302 199.428027)" class="series-label" text-anchor="end" fill="#30644e">Projected population ageing</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-1-mobile2">
-   <text x="320" y="218.428027" transform="rotate(-0 320 218.428027)" class="note" text-anchor="start" fill="#626c66">50.1</text>
+   <text x="317" y="218.428027" class="series-value" text-anchor="start" fill="#30644e">50.1</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-1-mobile3">
-   <text x="302" y="340.413443" transform="rotate(-0 302 340.413443)" class="series-label" text-anchor="end" fill="#25362f">2026 age profile maintained</text>
+   <text x="302" y="340.413443" transform="rotate(-0 302 340.413443)" class="series-label" text-anchor="end" fill="#79516d">2026 age profile maintained</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-1-mobile4">
-   <text x="320" y="359.413443" transform="rotate(-0 320 359.413443)" class="note" text-anchor="start" fill="#626c66">32.7</text>
+   <text x="317" y="359.413443" class="series-value" text-anchor="start" fill="#79516d">32.7</text>
   </g>
   <g id="assumptions-mobile-assumptions-mobile-text-1-mobile5">
    <text x="35" y="400" transform="rotate(-0 35 400)" class="axis-label" text-anchor="middle" fill="#626c66">2025</text>

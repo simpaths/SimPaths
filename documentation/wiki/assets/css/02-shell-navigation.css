@@ -356,8 +356,9 @@
 
 /* Documentation navigation is a browsing rail, distinct from the page TOC. */
 body.sp-docs-navigation .md-sidebar--primary {
-  --sp-sidebar-hover-ink: #25362F;
-  --sp-sidebar-hover-bg: #EAF0EC;
+  --sp-sidebar-hover-ink: var(--sp-link-hover);
+  --sp-sidebar-hover-bg: var(--sp-blue-surface);
+  --sp-sidebar-active: #BBDDFF;
   --sp-sidebar-link-indent: 0.42rem;
 }
 
@@ -436,8 +437,8 @@ body.sp-docs-navigation .sp-sidebar-tools {
 
 .sp-sidebar-filter__clear:hover,
 .sp-sidebar-filter__clear:focus-visible {
-  color: var(--sp-accent);
-  background: var(--sp-sidebar-hover);
+  color: var(--sp-sidebar-hover-ink);
+  background: var(--sp-sidebar-hover-bg);
   outline: none;
 }
 
@@ -469,7 +470,7 @@ body.sp-docs-navigation .md-sidebar--primary .md-nav__link {
   font-size: var(--sp-nav-size);
   font-weight: 430;
   line-height: 1.36;
-  transition: color 160ms ease-out, background-color 160ms ease-out;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
 }
 
 body.sp-docs-navigation .md-sidebar--primary .md-nav__container {
@@ -484,7 +485,7 @@ body.sp-docs-navigation .md-sidebar--primary .md-nav__container {
   border: 0;
   border-radius: 6px !important;
   box-shadow: none !important;
-  transition: background-color 160ms ease-out;
+  transition: background-color 120ms ease-out;
 }
 
 body.sp-docs-navigation .md-sidebar--primary .md-nav__container > a.md-nav__link {
@@ -518,37 +519,8 @@ body.sp-docs-navigation .md-sidebar--primary .md-nav__container > a.md-nav__link
   min-width: 0;
 }
 
-body.sp-docs-navigation .md-sidebar--primary .md-nav[data-md-level="2"] > .md-nav__list > .md-nav__item--nested.md-nav__item--active > .md-nav__container {
-  background: rgba(37, 54, 47, 0.045) !important;
-}
-
-body.sp-docs-navigation .md-sidebar--primary .md-nav__container.sp-nav-container-active {
-  background: var(--sp-sidebar-active) !important;
-  box-shadow: inset 2px 0 0 var(--sp-accent) !important;
-}
-
-body.sp-docs-navigation .md-sidebar--primary .md-nav__container.sp-nav-container-active > a.md-nav__link {
-  color: var(--sp-accent) !important;
-  font-weight: 600;
-}
-
 body.sp-docs-navigation .md-sidebar--primary .md-nav[data-md-level="2"] .md-nav > .md-nav__list {
   padding-left: 0;
-}
-
-body.sp-docs-navigation .md-sidebar--primary .md-nav__item--active > .md-nav__link,
-body.sp-docs-navigation .md-sidebar--primary .md-nav__item--active > .md-nav__container {
-  background: transparent !important;
-}
-
-body.sp-docs-navigation .md-sidebar--primary .md-nav__item:not(.md-nav__item--nested) > a.md-nav__link--active {
-  padding-left: calc(var(--sp-sidebar-link-indent) - 2px);
-  color: var(--sp-accent) !important;
-  background: var(--sp-sidebar-active) !important;
-  border-left: 2px solid var(--sp-accent);
-  box-shadow: none !important;
-  font-size: var(--sp-nav-size);
-  font-weight: 600;
 }
 
 body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container > a.md-nav__link,
@@ -565,14 +537,11 @@ html.sp-tab-model .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-na
   border-bottom: 1px solid rgba(37, 54, 47, 0.105);
 }
 
-/* A neutral section-home pill separates navigation from the sage content panels. */
+/* The Documentation link shares the current-page style with section and page links. */
 body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container {
   position: static; margin: 0.15rem 0 0.4rem;
   background: transparent !important; box-shadow: none !important;
   border-radius: 6px !important;
-}
-body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container.sp-nav-container-active {
-  background: rgba(112, 112, 112, 0.1) !important; box-shadow: inset 2px 0 0 var(--sp-body-ink) !important;
 }
 
 body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active.md-nav__item--section > .md-nav__container > a.md-nav__link {
@@ -581,21 +550,20 @@ body.sp-docs-navigation .md-sidebar--primary .md-nav--primary > .md-nav__list > 
   font-weight: 600;
 }
 
-/* A flat neutral row and darker ink indicate hover, not page selection.
-   Keep section links and their separate expand controls on the same surface. */
+/* Hover spans the row. Keyboard focus identifies the specific link or toggle.
+   A pointer click on a toggle can leave it focused after the pointer moves. */
 body.sp-docs-navigation .md-sidebar--primary .md-nav__item:not(.md-nav__item--nested) > a.md-nav__link:not(.md-nav__link--active):hover,
-body.sp-docs-navigation .md-sidebar--primary .md-nav__item:not(.md-nav__item--nested) > a.md-nav__link:not(.md-nav__link--active):focus-visible {
+body.sp-docs-navigation .md-sidebar--primary .md-nav__item:not(.md-nav__item--nested) > a.md-nav__link:not(.md-nav__link--active):focus-visible,
+body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active) > .md-nav__link:not(.md-nav__link--active):focus-visible {
   color: var(--sp-sidebar-hover-ink) !important;
   background: var(--sp-sidebar-hover-bg) !important;
 }
 
-body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active):hover,
-body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active):focus-within {
+body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active):hover {
   background: var(--sp-sidebar-hover-bg) !important;
 }
 
-body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active):hover > a.md-nav__link:not(.md-nav__link--active),
-body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active):focus-within > a.md-nav__link:not(.md-nav__link--active) {
+body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container:not(.sp-nav-container-active):hover > a.md-nav__link:not(.md-nav__link--active) {
   color: var(--sp-sidebar-hover-ink) !important;
 }
 
@@ -628,6 +596,11 @@ body.sp-docs-navigation .md-sidebar--primary .md-nav__icon {
   color: rgba(37, 54, 47, 0.56);
 }
 
+body.sp-docs-navigation .md-sidebar--primary .md-nav__container:not(.sp-nav-container-active):hover .md-nav__icon,
+body.sp-docs-navigation .md-sidebar--primary .md-nav__container:not(.sp-nav-container-active) > label:focus-visible .md-nav__icon {
+  color: var(--sp-sidebar-hover-ink);
+}
+
 body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap {
   scrollbar-color: rgba(37, 54, 47, 0.2) transparent;
   scrollbar-width: thin;
@@ -644,6 +617,8 @@ body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap::-webkit-sc
 
 @media screen and (min-width: 76.25em) {
   body.sp-docs-navigation .md-sidebar--primary {
+    /* Keep the same gap below the header at the top and midway through an article. */
+    top: calc(var(--sp-header-height) + 0.5rem) !important;
     background: var(--md-default-bg-color);
     border-right: 0;
   }
@@ -660,9 +635,16 @@ body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap::-webkit-sc
     height: var(--sp-sidebar-viewport-height) !important;
   }
 
+  /* Reopening a branch during a page swap must not replay its expansion. */
+  body.sp-docs-navigation .md-sidebar--primary:not(.sp-sidebar-viewport-ready) .md-nav,
+  body.sp-docs-navigation .md-sidebar--primary:not(.sp-sidebar-viewport-ready) .md-nav__icon::after {
+    transition: none !important;
+  }
+
   /* One scrollport and one set of edges for the filter, rows and hairlines. */
   body.sp-docs-navigation .md-sidebar--primary .md-sidebar__inner {
     padding: 0;
+    min-height: calc(100% + var(--sp-sidebar-offset, 0px));
   }
 
   body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list {
@@ -694,8 +676,9 @@ body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap::-webkit-sc
 }
 
 [data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar--primary {
-  --sp-sidebar-hover-ink: var(--md-default-fg-color);
-  --sp-sidebar-hover-bg: var(--sp-sidebar-hover);
+  --sp-sidebar-hover-ink: var(--sp-blue-surface);
+  --sp-sidebar-hover-bg: #24435F;
+  --sp-sidebar-active: #2C5276;
   background: var(--md-default-bg-color);
   border-right-color: transparent;
 }
@@ -706,7 +689,7 @@ body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap::-webkit-sc
 }
 
 [data-md-color-scheme="slate"].sp-docs-navigation .sp-sidebar-filter:focus-within {
-  border-color: var(--sp-accent);
+  border-color: var(--sp-sidebar-hover-ink);
 }
 
 [data-md-color-scheme="slate"].sp-docs-navigation .sp-sidebar-filter__input::placeholder,
@@ -722,10 +705,6 @@ body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap::-webkit-sc
 [data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar__scrollwrap { scrollbar-color: var(--md-default-fg-color--lighter) transparent; }
 [data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar__scrollwrap::-webkit-scrollbar-thumb { background: var(--md-default-fg-color--lighter); }
 
-[data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar--primary .md-nav[data-md-level="2"] > .md-nav__list > .md-nav__item--nested.md-nav__item--active > .md-nav__container {
-  background: var(--sp-sidebar-hover) !important;
-}
-
 [data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar--primary .md-nav[data-md-level="1"] > .md-nav__list > .md-nav__item--section {
   border-top-color: var(--sp-border-soft);
 }
@@ -740,6 +719,22 @@ body.sp-docs-navigation .md-sidebar--primary .md-sidebar__scrollwrap::-webkit-sc
 
 [data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar--primary .md-nav[data-md-level="2"] > .md-nav__list > .md-nav__item--nested > .md-nav__container > a.md-nav__link {
   color: var(--sp-midnight) !important;
+}
+
+/* Paint the selection immediately when Material replaces the tree. The inset
+   marker keeps the same padding for pages, section links and mobile labels. */
+body.sp-docs-navigation .md-sidebar--primary .md-nav__item:not(.md-nav__item--nested) > .md-nav__link--active,
+body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container.sp-nav-container-active {
+  color: var(--sp-sidebar-hover-ink) !important;
+  background: var(--sp-sidebar-active) !important;
+  box-shadow: inset 2px 0 0 var(--sp-link) !important;
+  font-weight: 600;
+  transition: none;
+}
+body.sp-docs-navigation .md-sidebar--primary .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container.sp-nav-container-active > a.md-nav__link--active.md-nav__link,
+body.sp-docs-navigation .md-sidebar--primary .md-nav__container.sp-nav-container-active .md-nav__icon {
+  color: var(--sp-sidebar-hover-ink) !important;
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

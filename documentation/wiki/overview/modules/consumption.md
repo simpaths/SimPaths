@@ -6,7 +6,7 @@ title: Consumption
 
 # Consumption
 
-<p class="module-detail__lead">Given disposable income and household composition, the consumption module projects benefit-unit expenditure. Its relationship with saving and asset accumulation depends on the model specification. The alternatives below describe the UK model.</p>
+<p class="module-detail__lead">Given <a href="../disposable-income/">disposable income</a> and household composition, the consumption module projects benefit-unit expenditure. Its relationship with saving and asset accumulation depends on the model specification. The alternatives below describe the UK model.</p>
 
 ## Non-discretionary expenditure
 
@@ -34,11 +34,11 @@ $$
 
 where $w_{i,t}$ is the net wealth of benefit unit $i$ in period $t$, $y_{i,t}$ disposable income, $c_{i,t}$ discretionary consumption and $\bar{c}_{i,t}$ non-discretionary expenditure. At retirement, if $w_{i,t} > 0$, a fixed share of wealth is converted into a life annuity.
 
-Separate asset projections distinguish housing, mortgages, financial assets, unsecured debt and private pensions. Non-pension wealth is updated using income and expenditure, while housing and debt processes determine its composition. Pension wealth is projected separately. These processes are controlled by the non-pension and pension wealth settings.
+With separate asset projections enabled, the [wealth module](wealth.md) updates non-pension wealth using income, spending and net housing returns. It projects private pension wealth separately.
 
 ## Homeownership
 
-Homeownership is represented under both treatments of wealth. Without separate non-pension wealth projections, a probit equation evaluated for the benefit-unit reference person determines homeownership. With these projections enabled, homeownership is carried forward from the housing state and updated by the housing-wealth process.
+Without separate non-pension wealth projections, a probit equation evaluated for the benefit-unit reference person determines homeownership. With these projections enabled, homeownership is carried forward from the housing state and updated by the [housing and mortgage equations](wealth.md#housing-and-mortgages).
 
 The consumption, investment-income and homeownership calculations are implemented in [`BenefitUnit`](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/model/BenefitUnit.java). [Investment income](investment-income.md) describes how asset returns and private pensions contribute to income.
 

@@ -1,12 +1,20 @@
+---
+reading_navigation:
+  previous:
+    title: Initial Population (UK)
+    url: getting-started/data/initial-population-uk/
+  next:
+    title: Single Runs
+    url: user-guide/single-runs/
+---
+
 # Tax-Benefit Donors (UK)
 
-SimPaths reads precomputed tax-benefit outcomes produced with UKMOD. UKMOD execution is Windows-only; once compatible outputs have been created, SimPaths can read the files on other supported platforms.
+SimPaths uses precomputed UKMOD results to assign taxes and benefits to simulated benefit units. UKMOD runs on Windows. Once prepared, the files can be used on any platform supported by SimPaths.
 
-1. Obtain an authorised version of [UKMOD](https://www.microsimulation.ac.uk/ukmod/access/) and the corresponding input data. For regional analysis, the workflow uses the pooled three-year FRS datasets described by the UKMOD provider.
-2. Run every required policy-system year using the same compatible input dataset and export the variables required by SimPaths.
-3. Include the base price year required by the checked code and parameter files. Do not assume that the value documented for another release remains current.
-4. Copy the outputs to `input/UKMOD/UKMODoutput/`, preserving the naming convention expected by the setup code. Keep licensed donor data out of the public repository.
-5. Rebuild the donor inputs with the single-run **Load new input data for tax and benefit systems** option or the corresponding headless/database-setup route.
-6. Check the generated policy schedule before running. Rewriting it can replace a custom research scenario.
+1. Obtain an authorised version of [UKMOD](https://www.microsimulation.ac.uk/ukmod/access/) and the corresponding input data. For regional analysis, use the pooled three-year Family Resources Survey datasets described by the UKMOD provider.
+2. Run each required policy system on the same donor population, including the base price year required by your code and parameters. Export the variables required by SimPaths and check that the files have consistent row counts.
+3. Place the policy output files (`.txt`) directly in `input/UKMOD/UKMODoutput/`. Keep licensed files out of the public repository.
+4. Check the filenames and effective years in the [policy schedule](../../user-guide/tax-benefit-parameters.md#2-policy-schedule) at `input/UKMOD/UKMODpolicySchedule.xlsx`. Save a copy of any custom schedule before regenerating it.
 
-The repository's `input/UKMOD/UKMODoutput/training/` files support installation checks and development, not substantive interpretation. See [Modifying Tax-Benefit Settings](../../user-guide/tax-benefit-parameters.md) for selecting policy systems and [Repository Guide](../../developer-guide/repository-guide.md#data-pipeline-reference) for the wider data flow.
+Once the [population](initial-population-uk.md) and donor files are in place, review the [study settings](index.md#configure-the-study). Build the database once for [a single run](../../user-guide/single-runs.md) or [a batch of runs](../../user-guide/multiple-runs.md).

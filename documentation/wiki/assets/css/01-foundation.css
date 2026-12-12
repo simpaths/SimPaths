@@ -92,8 +92,6 @@
   --sp-card-radius:     0.4rem;
   --sp-card-padding:    1.2rem;
   --sp-card-gap:        0.8rem;
-  --sp-sidebar-hover:   rgba(37,54,47,0.05);
-  --sp-sidebar-active:  rgba(48,100,78,0.08);
   --sp-transition:      all 0.2s ease;
   --sp-header-bg: var(--sp-home-hero-bg);
   --sp-home-hero-bg: #D1EBDE;
@@ -173,8 +171,6 @@ body {
   --sp-border-soft:               rgba(250,249,245,0.08);
   --sp-border-strong:             rgba(250,249,245,0.14);
   --sp-shadow-soft:               0 10px 28px rgba(0,0,0,0.22);
-  --sp-sidebar-hover:             rgba(167,205,181,0.08);
-  --sp-sidebar-active:            rgba(167,205,181,0.14);
 }
 
 [data-md-color-scheme="slate"] .md-typeset .highlight {

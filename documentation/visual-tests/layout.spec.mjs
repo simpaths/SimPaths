@@ -154,6 +154,7 @@ const routes = [
   ["module-labour-income", "/overview/modules/labour-income/"],
   ["module-disposable-income", "/overview/modules/disposable-income/"],
   ["module-consumption", "/overview/modules/consumption/"],
+  ["module-wealth", "/overview/modules/wealth/"],
   ["module-mental-health", "/overview/modules/mental-health/"],
   ["module-statistical-display", "/overview/modules/statistical-display/"]
 ];
@@ -271,7 +272,7 @@ test("audited guides expose the checked specifications and usable examples", asy
   await expect(page.locator("article")).not.toContainText("CeMPA WP");
 
   await page.goto("/overview/");
-  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(11);
+  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(12);
   await expect(page.locator('article a[href$="/modules/statistical-display/"]')).toHaveCount(1);
   await expect(page.locator('a[href*="overview/simulated-modules/"]')).toHaveCount(0);
 });
@@ -629,7 +630,7 @@ test("search results form one aligned opaque panel at desktop breakpoints", asyn
 
 test("setup guides keep content readable and notes responsive", async ({ page }, testInfo) => {
   for (const name of ["environment-setup", "first-simulation"]) {
-    await page.setViewportSize({ width: testInfo.project.name === "desktop" ? 1440 : 390, height: 900 });
+    await page.setViewportSize({ width: testInfo.project.name === "desktop" ? 1280 : 390, height: 900 });
     await page.goto(`/getting-started/${name}/`);
     const guide = page.locator(".setup-guide");
     await expect(guide.locator("h1")).toHaveCount(1);
@@ -638,14 +639,16 @@ test("setup guides keep content readable and notes responsive", async ({ page },
     await expect(guide.locator("table").first()).toBeVisible();
     await expect(guide).not.toContainText("IN PROGRESS");
     await expect(guide).not.toContainText("3.9.16");
-    const layout = await guide.locator(".setup-guide__step").evaluateAll(nodes => nodes.map(node => {
-      const main = node.firstElementChild.getBoundingClientRect();
-      const note = node.lastElementChild.getBoundingClientRect();
-      return { sideBySide: note.left >= main.right, stacked: note.top >= main.bottom,
-        noteSize: parseFloat(getComputedStyle(node.lastElementChild).fontSize),
-        bodySize: parseFloat(getComputedStyle(node.firstElementChild).fontSize) };
+    const layout = await guide.locator(".setup-guide__note").evaluateAll(nodes => nodes.map(note => {
+      const command = note.closest("section").querySelector(".highlight").getBoundingClientRect();
+      const column = note.closest(".setup-guide").getBoundingClientRect();
+      return { stacked: note.getBoundingClientRect().top >= command.bottom,
+        fullWidth: Math.abs(command.width - column.width) < 1,
+        noteSize: parseFloat(getComputedStyle(note).fontSize),
+        bodySize: parseFloat(getComputedStyle(note.closest("section")).fontSize) };
     }));
-    expect(layout.every(row => testInfo.project.name === "desktop" ? row.sideBySide : row.stacked)).toBe(true);
+    expect(layout.length).toBeGreaterThan(0);
+    expect(layout.every(row => row.fullWidth && row.stacked)).toBe(true);
     expect(layout.every(row => row.noteSize >= 13 && row.noteSize < row.bodySize)).toBe(true);
     const inlineStyles = await guide.locator(":not(pre) > code").evaluateAll(nodes => nodes.map(node => {
       const css = getComputedStyle(node), parent = getComputedStyle(node.parentElement);
@@ -657,11 +660,6 @@ test("setup guides keep content readable and notes responsive", async ({ page },
     await expect(guide.locator(".highlight code").first()).toHaveCSS("font-family", /monospace/);
     const problems = await guide.locator("code, table, .setup-guide__note").evaluateAll(nodes => nodes.filter(node => {
       const bounds = node.getBoundingClientRect();
-      const region = node.closest('.technical-table');
-      if (region && ['auto', 'scroll'].includes(getComputedStyle(region).overflowX)) {
-        const frame = region.getBoundingClientRect();
-        return frame.left < 0 || frame.right > innerWidth + 1;
-      }
       return bounds.left < 0 || bounds.right > innerWidth + 1;
     }).map(node => node.textContent));
     expect(problems).toEqual([]);
@@ -687,11 +685,28 @@ test("setup guides keep content readable and notes responsive", async ({ page },
       expect(noteBox.y).toBeGreaterThanOrEqual(commandBox.y + commandBox.height);
       expect(Math.abs(noteBox.x - tableBox.x)).toBeLessThan(1);
       expect(Math.abs(tableBox.width - guideBox.width)).toBeLessThan(1);
-      await expect(guide.locator('h3[id="6-training-data-fallback"]')).toContainText("Training data fallback");
-      await expect(guide.locator('h3[id="7-policy-schedule-file"]')).toContainText("Policy schedule file");
-      for (const id of ["1-local-requirements", "2-clone-the-repository", "3-build-the-executables", "4-check-the-required-input-layout", "5-understand-first-time-setup", "8-common-setup-problems"])
-        await expect(guide.locator(`h2[id="${id}"]`)).toHaveCount(1);
+      for (const id of ["1-local-requirements", "2-clone-the-repository", "3-build-the-executables", "4-check-the-required-input-layout", "5-understand-first-time-setup", "6-training-data-fallback", "7-policy-schedule-file", "8-common-setup-problems"])
+        await expect(guide.locator(`[id="${id}"]`)).toHaveCount(1);
+      await expect(guide.locator(".highlight").filter({ hasText: "mvn clean package" })).toHaveCount(1);
+      await expect(guide.locator(".highlight").filter({ hasText: "java -jar" })).toHaveCount(0);
+    } else {
+      await expect(guide.locator(".highlight code")).toHaveText([
+        "java -jar singlerun.jar -Setup -c UK -s 2021 -g false",
+        "java -jar singlerun.jar -Run -g false"
+      ]);
+      await expect(guide).toContainText("DemographicStatistics.csv");
     }
+  }
+});
+
+test("setup and run reference tables fit the phone without sideways scrolling", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile");
+  for (const path of ["/getting-started/first-simulation/", "/user-guide/single-runs/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const table = page.locator(".technical-table--prose");
+    await expect(table).toBeVisible();
+    expect(await table.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }
 });
 
@@ -713,7 +728,7 @@ test("contents marker follows headings without shifting the rail", async ({ page
   expect(sizes.link / sizes.root).toBeCloseTo(0.67);
   const initialTop = (await nav.boundingBox()).y;
   const links = nav.locator("a.md-nav__link");
-  for (const index of [3, 6, 1]) {
+  for (const index of [1, 2, 0]) {
     await links.nth(index).focus();
     await links.nth(index).press("Enter");
     await expect(links.nth(index)).toHaveAttribute("aria-current", "location");
@@ -863,14 +878,25 @@ test("sidebar filtering survives an in-page jump and resets on a new document", 
   await expect(sidebar.getByRole("link", { name: "Environment Setup", exact: true })).toBeVisible();
 });
 
-test("getting-started pages provide a deliberate reading journey", async ({ page }) => {
-  const journey = ["/getting-started/", "/getting-started/environment-setup/", "/getting-started/data/", "/getting-started/first-simulation/", "/user-guide/"];
-  await page.goto(journey[0]);
-  await expect(page.locator(".sp-section-routes a")).toHaveCount(4);
-  for (const destination of journey.slice(1)) {
-    await page.locator('.sp-page-nav a[rel="next"]').click();
-    await expect(page).toHaveURL(new URL(destination, page.url()).href);
+test("getting-started pages separate the training run from research inputs", async ({ page }) => {
+  for (const [label, first, ...next] of [
+    ["Try SimPaths", "/getting-started/environment-setup/", "/getting-started/first-simulation/", "/user-guide/"],
+    ["Use SimPaths for research", "/getting-started/data/", "/getting-started/data/initial-population-uk/",
+      "/getting-started/data/tax-benefit-donors-uk/", "/user-guide/single-runs/"]
+  ]) {
+    await page.goto("/getting-started/");
+    await expect(page.locator(".sp-section-routes a")).toHaveCount(2);
+    await expect(page.locator(".sp-page-nav")).toHaveCount(0);
+    await page.locator(".sp-section-routes a").filter({ hasText: label }).click();
+    await expect(page).toHaveURL(first);
+    for (const destination of next) {
+      await page.locator('.sp-page-nav a[rel="next"]').click();
+      await expect(page).toHaveURL(destination);
+    }
   }
+});
+
+test("standalone pages omit the reading navigation", async ({ page }) => {
   for (const destination of ["/research/", "/funding/", "/validation/"]) {
     await page.goto(destination);
     await expect(page.locator(".sp-page-nav")).toHaveCount(0);
@@ -952,7 +978,7 @@ test("homepage keeps its explanation together and model overview links directly 
   }
   await page.goto('/overview/');
   await expect(page.locator('article h1')).toHaveText(/^Model overview(?:¶)?$/);
-  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(11);
+  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(12);
   await expect(page.locator('article')).not.toContainText('These pages document the UK model');
   await expect(page.locator('.model-overview__topics')).toHaveCount(0);
   await expect(page.locator('body')).toHaveClass(/sp-tab-model/);
@@ -973,6 +999,11 @@ test("homepage introduces a first simulation and highlights selected research", 
   await expect(page.locator(".simpaths-home-paths__header p")).toHaveCount(0);
   await expect(page.locator(".simpaths-home-paths__route")).toHaveCount(0);
   await expect(page.locator(".simpaths-first-run__steps a")).toHaveCount(3);
+  expect(await page.locator(".simpaths-first-run__steps a").evaluateAll(links =>
+    links.map(link => link.pathname + link.hash))).toEqual([
+    "/getting-started/environment-setup/", "/getting-started/first-simulation/",
+    "/getting-started/first-simulation/#3-run-the-simulation-only"
+  ]);
   await expect(page.locator(".simpaths-first-run__number")).toHaveCount(3);
   await expect(page.locator(".simpaths-first-run__note")).toContainText("not substantive analysis");
   await expect(page.locator(".simpaths-home-paths a")).toHaveCount(4);
@@ -1341,8 +1372,8 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   ]);
   await expect(page.locator(".funding-panel--current h3")).toHaveCount(6);
   await expect(page.locator(".funding-panel--past h3")).toHaveCount(5);
-  await expect(page.locator(".funding-summary dd")).toHaveText(["6", "5", "2019-2028"]);
-  await expect(page.locator(".funding-summary dt")).toHaveText(["Current grants", "Completed", "Span"]);
+  await expect(page.locator(".funding-summary")).toHaveCount(0);
+  await expect(page.locator(".funding-lead")).toContainText(/income support.*care.*well-being/s);
   await expect(page.locator(".funding-focus")).toHaveCount(0);
   await expect(page.locator(".funding-actions, .funding-eyebrow")).toHaveCount(0);
   await expect(page.locator(".md-content__inner .sp-page-nav")).toHaveCount(0);
@@ -1352,14 +1383,13 @@ test("funding uses a compact linked ledger without changing grant details", asyn
     const styles = selector => getComputedStyle(document.querySelector(selector));
     const columns = selector => styles(selector).gridTemplateColumns.split(" ").length;
     return {
-      summaryColumns: columns(".funding-summary"),
+      leadWidth: document.querySelector(".funding-lead").clientWidth,
+      ledgerWidth: document.querySelector(".funding-list").clientWidth,
       entryColumns: columns(".funding-entry"),
       panelBackground: styles(".funding-panel--current").backgroundColor,
       entryBackground: styles(".funding-entry").backgroundColor,
       entryColor: styles(".funding-entry").color,
       titleColor: styles(".funding-title").color,
-      summaryTopRule: styles(".funding-summary").borderTopWidth,
-      summaryBottomRule: styles(".funding-summary").borderBottomWidth,
       listTopRule: styles(".funding-list").borderTopWidth,
       rowBottomRule: styles(".funding-list li").borderBottomWidth,
       titleWrap: styles(".funding-title").textWrap,
@@ -1371,11 +1401,13 @@ test("funding uses a compact linked ledger without changing grant details", asyn
       overflow: document.documentElement.scrollWidth - window.innerWidth
     };
   });
-  expect(await layout()).toMatchObject({
-    summaryColumns: 3, entryColumns: 3,
+  const desktop = await layout();
+  expect(desktop.leadWidth).toBeLessThan(desktop.ledgerWidth);
+  expect(desktop).toMatchObject({
+    entryColumns: 3,
     panelBackground: "rgba(0, 0, 0, 0)", entryBackground: "rgba(0, 0, 0, 0)",
     entryColor: "rgb(53, 59, 56)", titleColor: "rgb(53, 59, 56)",
-    summaryTopRule: "1px", summaryBottomRule: "1px", listTopRule: "1px", rowBottomRule: "1px",
+    listTopRule: "1px", rowBottomRule: "1px",
     titleWrap: "wrap", metadataFirst: true, fullWidthRows: true, overflow: 0
   });
   const firstGrant = page.locator(".funding-entry").first();
@@ -1388,8 +1420,10 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   expect(await layout()).toMatchObject({entryColumns: 3, overflow: 0});
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    expect(await layout()).toMatchObject({
-      summaryColumns: 3, entryColumns: 2,
+    const mobile = await layout();
+    expect(mobile.leadWidth).toBe(mobile.ledgerWidth);
+    expect(mobile).toMatchObject({
+      entryColumns: 2,
       metadataFirst: true, fullWidthRows: true, overflow: 0
     });
   }
@@ -1597,7 +1631,7 @@ test("documentation sidebar bars, rows and dividers share both edges", async ({ 
   await expect(tools).toHaveCount(1);
 });
 
-test("documentation sidebar hover is neutral and keeps the current-page marker", async ({ page }, testInfo) => {
+test("documentation sidebar hover uses blue and keeps the current-page marker", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Hover feedback applies to the desktop sidebar.");
   await page.goto("/documentation/");
   await expect(page.locator('body')).toHaveClass(/sp-docs-navigation/);
@@ -1605,16 +1639,18 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
   const link = sidebar.getByRole('link', { name: 'Environment Setup', exact: true });
   const before = await link.boundingBox();
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgb(234, 240, 236)');
-  await expect(link).toHaveCSS('color', 'rgb(37, 54, 47)');
+  const sky = 'rgb(204, 230, 255)';
+  const ink = 'rgb(11, 64, 117)';
+  await expect(link).toHaveCSS('background-color', sky);
+  await expect(link).toHaveCSS('color', ink);
   await expect(link).toHaveCSS('box-shadow', 'none');
   await expect(link).toHaveCSS('transform', 'none');
   await expect(link).toHaveCSS('font-weight', '430');
   expect(await link.boundingBox()).toEqual(before);
 
   for (const [scheme, colour, surface] of [
-    ['default', 'rgb(37, 54, 47)', 'rgb(234, 240, 236)'],
-    ['slate', 'rgb(227, 232, 229)', 'rgba(167, 205, 181, 0.08)']
+    ['default', ink, sky],
+    ['slate', sky, 'rgb(36, 67, 95)']
   ]) {
     await page.locator('body').evaluate((body, value) => body.setAttribute('data-md-color-scheme', value), scheme);
     for (const [name, weight] of [['Getting Started', '580'], ['User Guide', '580'], ['Developer Guide', '580'], ['Input Data', '540']]) {
@@ -1633,16 +1669,36 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
       await expect(group).toHaveCSS('color', colour);
       await expect(group).toHaveCSS('outline-style', 'solid');
       await expect(group).toHaveCSS('outline-width', '2px');
-      await expect(group.locator('..')).toHaveCSS('background-color', surface);
+      await expect(group).toHaveCSS('background-color', surface);
     }
+    const toggle = sidebar.getByRole('button', { name: 'Toggle Input Data' });
+    const row = toggle.locator('..');
+    await toggle.focus();
+    await expect(toggle).toHaveCSS('outline-style', 'solid');
+    await expect(toggle).toHaveCSS('background-color', surface);
+    await toggle.hover();
+    await expect(toggle.locator('.md-nav__icon')).toHaveCSS('color', colour);
+    await expect(row).toHaveCSS('background-color', surface);
+    await toggle.click();
+    const child = sidebar.getByRole('link', { name: 'Initial Population (UK)', exact: true });
+    await child.hover();
+    await expect(child).toHaveCSS('background-color', surface);
+    await expect(child).toHaveCSS('color', colour);
+    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await toggle.click();
   }
   await page.locator('body').evaluate(body => body.setAttribute('data-md-color-scheme', 'default'));
 
   await link.click();
   await expect(link).toHaveClass(/md-nav__link--active/);
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgba(48, 100, 78, 0.08)');
-  await expect(link).toHaveCSS('border-left-width', '2px');
+  const selected = 'rgb(187, 221, 255)';
+  const marker = 'rgb(15, 84, 153) 2px 0px 0px 0px inset';
+  await expect(link).toHaveCSS('background-color', selected);
+  await page.mouse.move(0, 0);
+  await expect(link).toHaveCSS('background-color', selected);
+  await expect(link).toHaveCSS('box-shadow', marker);
+  await expect(link).toHaveCSS('color', ink);
   await expect(link).toHaveCSS('font-weight', '600');
   await page.keyboard.press('Tab');
   await link.focus();
@@ -1655,9 +1711,9 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
   await expect(documentation.locator('..')).toHaveCSS('border-top-width', '0px');
   await expect(documentation.locator('..')).toHaveCSS('box-shadow', 'none');
   await documentation.hover();
-  await expect(documentation).toHaveCSS('color', 'rgb(37, 54, 47)');
+  await expect(documentation).toHaveCSS('color', ink);
   await expect(documentation).toHaveCSS('font-weight', '600');
-  await expect(documentation.locator('..')).toHaveCSS('background-color', 'rgb(234, 240, 236)');
+  await expect(documentation.locator('..')).toHaveCSS('background-color', sky);
   const mark = await documentation.evaluate(link => {
     const style = getComputedStyle(link, '::before');
     return { background: style.backgroundImage, content: style.content };
@@ -1665,12 +1721,31 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
   expect(mark).toEqual({ background: 'none', content: 'none' });
   await documentation.click();
   await expect(page).toHaveURL(/\/documentation\/$/);
-  await expect(documentation.locator('..')).toHaveCSS('background-color', 'rgba(112, 112, 112, 0.1)');
-  await expect(documentation.locator('..')).toHaveCSS('box-shadow', 'rgb(53, 59, 56) 2px 0px 0px 0px inset');
+  await expect(documentation.locator('..')).toHaveCSS('background-color', selected);
+  await expect(documentation.locator('..')).toHaveCSS('box-shadow', marker);
+  await expect(documentation).toHaveCSS('color', ink);
 
-  await sidebar.getByRole('link', { name: 'User Guide', exact: true }).click();
+  const userGuide = sidebar.getByRole('link', { name: 'User Guide', exact: true });
+  await userGuide.click();
   await expect(page).toHaveURL(/\/user-guide\/$/);
   await expect(page.locator('.md-content h1')).toHaveText(/^User Guide(?:¶)?$/);
+  await expect(userGuide.locator('..')).toHaveCSS('background-color', selected);
+  await expect(userGuide).toHaveCSS('color', ink);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/getting-started/data/initial-population-uk/');
+  const parent = sidebar.getByRole('link', { name: 'Input Data', exact: true });
+  const current = sidebar.getByRole('link', { name: 'Initial Population (UK)', exact: true });
+  const darkSelected = 'rgb(44, 82, 118)';
+  await expect(current).toHaveCSS('background-color', darkSelected);
+  await expect(current).toHaveCSS('color', sky);
+  await expect(current).toHaveCSS('box-shadow', 'rgb(147, 188, 224) 2px 0px 0px 0px inset');
+  await parent.hover();
+  await expect(parent.locator('..')).toHaveCSS('background-color', 'rgb(36, 67, 95)');
+  await parent.click();
+  await expect(parent.locator('..')).toHaveCSS('background-color', darkSelected);
+  await expect(parent).toHaveCSS('color', sky);
+  await expect(current).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test("long documentation navigation remains clear of the footer", async ({ page }, testInfo) => {
@@ -1693,8 +1768,7 @@ test("long documentation navigation remains clear of the footer", async ({ page 
   expect(overlapPixels).toBeLessThanOrEqual(1);
 });
 
-test("reference citation controls copy both formats and survive instant navigation", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+async function openWithInstantNavigation(page, path) {
   // Static previews retain the production sitemap origin. Material rewrites the
   // hostname but not the port, so match the test host to exercise real page swaps.
   await page.route("**/sitemap.xml", async route => {
@@ -1704,8 +1778,55 @@ test("reference citation controls copy both formats and survive instant navigati
     await route.fulfill({ response, body });
   });
   const sitemapLoaded = page.waitForResponse(/\/sitemap\.xml$/);
-  await page.goto("/research/", { waitUntil: "domcontentloaded" });
+  await page.goto(path, { waitUntil: "domcontentloaded" });
   await sitemapLoaded;
+}
+
+test("documentation sidebar stays in place through instant page changes", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The mobile drawer closes on navigation.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await openWithInstantNavigation(page, "/getting-started/data/initial-population-uk/");
+  await page.evaluate(() => document.fonts.ready);
+  const rail = page.locator(".md-sidebar--primary");
+  const scroll = rail.locator(".md-sidebar__scrollwrap");
+  const inputData = rail.getByRole("button", { name: "Toggle Input Data" });
+  await expect(inputData).toHaveAttribute("aria-expanded", "true");
+  await scroll.evaluate(el => { el.scrollTop = 120; });
+  await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(120);
+
+  for (const name of ["Single Runs", "Multiple Runs", "Repository Guide"]) {
+    const target = rail.getByRole("link", { name, exact: true });
+    await target.hover();
+    // Sampling during replacement catches a one-frame jump even if the final
+    // position happens to be correct. A full reload would also lose the sample.
+    await page.evaluate(() => {
+      window.railPositions = [];
+      const sample = () => {
+        const el = document.querySelector(".md-sidebar--primary .md-sidebar__scrollwrap");
+        window.railPositions.push(el?.scrollTop);
+        window.railFrame = requestAnimationFrame(sample);
+      };
+      sample();
+    });
+    const before = await target.boundingBox();
+    await target.click();
+    await expect(target).toHaveClass(/md-nav__link--active/);
+    const positions = await page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      cancelAnimationFrame(window.railFrame);
+      return window.railPositions;
+    });
+    expect([...new Set(positions)]).toEqual([120]);
+    expect((await target.boundingBox()).y).toBeCloseTo(before.y, 0);
+    await expect(inputData).toHaveAttribute("aria-expanded", "true");
+    await expect(rail.getByRole("link", { name: "Initial Population (UK)" })).toBeVisible();
+  }
+});
+
+test("reference citation controls copy both formats and survive instant navigation", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await openWithInstantNavigation(page, "/research/");
   await page.evaluate(() => { window.citationNavigationMarker = true; });
   const copy = page.getByRole("button", { name: "Copy citation", exact: true });
   const toggle = page.getByRole("button", { name: "BibTeX", exact: true });

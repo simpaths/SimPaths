@@ -1,38 +1,32 @@
 # Single Runs
 
-Use a single run to inspect one configured simulation, explore the graphical interface, or test a model change. For repeated runs and YAML configuration, use [Multiple Runs](multiple-runs.md).
+Use `singlerun.jar` to inspect one simulation or test a model change. For an installation check with the bundled UK data, follow [Running Your First Simulation](../getting-started/first-simulation.md).
 
 ## Before you start
 
-Complete [Environment Setup](../getting-started/environment-setup.md) and [Running Your First Simulation](../getting-started/first-simulation.md). Run the commands below from the repository root, where `input/` and the executable JAR files are located.
+Run commands from the repository root, where [Environment Setup](../getting-started/environment-setup.md) created `singlerun.jar`. If you already have an input database for the intended population year and policy schedule, [run it directly](#run-without-the-graphical-interface).
 
-The bundled training population uses 2021. It is suitable for learning and testing, not for substantive research. Research runs require authorised [input data](../getting-started/data/index.md) and a compatible start year.
+## Set up research inputs
+
+Prepare the [UK input files and policy schedule](../getting-started/data/index.md) first. Setup replaces `input/input.mv.db`. Run it when the population, start year, donor files or policy schedule change.
+
+Keep your study's policy schedule in place. Only add `--rewrite-policy-schedule` if you intend to replace it with a schedule generated from the donor filenames.
+
+This example uses a UK research population for 2019. Replace `2019` with the year of your population file.
+
+```bash
+java -jar singlerun.jar -Setup -c UK -s 2019 -g false
+```
+
+Check for setup errors and confirm that `input/DatabaseCountryYear.xlsx` records the intended year. If setup selects training data, check that the research population CSV is directly under `input/InitialPopulations/`.
 
 ## Run without the graphical interface
 
-Build the executables if needed:
+Run the model with the existing database and saved start year.
 
 ```bash
-mvn clean package
+java -jar singlerun.jar -Run -g false
 ```
-
-For a first run with the bundled UK training data, prepare the inputs:
-
-```bash
-java -jar singlerun.jar -Setup -c UK -s 2021 -g false --rewrite-policy-schedule
-```
-
-The `--rewrite-policy-schedule` option rebuilds the policy schedule from the available donor files. Do not use it to overwrite a research scenario's custom schedule unintentionally.
-
-The run-only path reads the saved country/year metadata. Its `-s` argument does not replace that saved year, so complete setup for the intended start year first.
-
-Then run the simulation:
-
-```bash
-java -jar singlerun.jar -Run -c UK -s 2021 -g false
-```
-
-`-Setup` prepares inputs and exits; `-Run` runs without setup. They cannot be used together. With neither option, the entry point performs setup and then runs.
 
 ## Run interactively
 
@@ -40,22 +34,31 @@ java -jar singlerun.jar -Run -c UK -s 2021 -g false
 java -jar singlerun.jar
 ```
 
-Follow the [first GUI run](gui.md#2-first-gui-run-with-bundled-training-data) instructions to select the year and complete setup. Adjust the exposed model and collector settings before building the simulation, then start it. Population size and other initialisation settings require a rebuild to take effect.
+Choose the [start-up options](gui.md#22-choose-the-start-up-processes) for the inputs you need to load. Adjust model and collector settings before building the simulation in the graphical interface. Changes to population size and other initialisation settings require rebuilding the simulation.
 
-## Choose the right configuration route
+## Command-line options { #choose-the-right-configuration-route }
 
-The single-run command accepts country, start year, setup/run mode, GUI mode and policy-schedule rewriting. It does not accept the multi-run `-config`, `-p` or `-e` options. For a reproducible run with explicit population size, end year and output settings, use [Multiple Runs](multiple-runs.md) with `maxNumberOfRuns: 1`.
+`-Setup` and `-Run` select separate stages. They cannot be used together. Omit both flags to prepare the database and run the simulation in one step.
 
-Inspect the options supported by your executable:
+<div class="technical-table technical-table--prose" role="region" aria-label="Simulation options and purposes" tabindex="0" markdown="1">
 
-```bash
-java -jar singlerun.jar --help
-```
+| Option | Purpose |
+| --- | --- |
+| `-Setup` | Prepare the database and exit. |
+| `-Run` | Use the existing database and saved year. |
+| `-c <CC>` | Select the country for setup. The current single-run launcher runs the UK model. |
+| `-s <year>` | Set the start year during setup. Passing this with `-Run` leaves the saved year unchanged. |
+| `-g true` or `-g false` | Enable or disable the graphical interface. |
+| `--rewrite-policy-schedule` | Regenerate the [policy schedule](tax-benefit-parameters.md#2-policy-schedule) during setup. |
+
+</div>
+
+Check the options for your build with `java -jar singlerun.jar --help`.
+
+For explicit control of the population size, end year, seed and output settings, use [Multiple Runs](multiple-runs.md) with `maxNumberOfRuns: 1`. The `-config`, `-p` and `-e` options belong to `multirun.jar`.
 
 ## Check the result
 
-Read the console for completion or exceptions, then inspect the newly created run directory under `output/`. The files present depend on the collector settings; see [Statistical display](../overview/modules/statistical-display.md). Keep the code revision, input and parameter versions, seed, settings and policy schedule with the results.
+Check the console for errors and the completion message, then inspect the newest run directory under `output/`. The files depend on the [collector settings](../overview/modules/statistical-display.md). Record the code revision, input and parameter versions, seed, settings and policy schedule with the results.
 
-If the run reports a missing population table, check that setup and simulation use the same country and year. If donor files or a policy year are missing, check [Tax-Benefit Donors (UK)](../getting-started/data/tax-benefit-donors-uk.md) before rebuilding.
-
-These commands follow [SimPathsStart](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsStart.java). For an older release, use that release's `--help` output.
+If a population table is missing, check that setup and simulation use the same country and year. For missing donor files or policy years, check [Tax-Benefit Donors (UK)](../getting-started/data/tax-benefit-donors-uk.md) before rebuilding.

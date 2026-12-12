@@ -21,7 +21,9 @@ for(const g of [...geometry].sort((a,b)=>(b.index===21?1:0)-(a.index===21?1:0)))
  const i=g.index,x=g['0x1510'],y=g['0x1511'],w=([42,72].includes(i)?g['0x1512']+1.5:g['0x1512']),h=g['0x1513'];
  if(x===undefined||textOnly.has(i))continue;
  const colour=purple.has(i)?'#85538f':'#263238';
- const style=`fill="white" stroke="${colour}" stroke-width=".4"${purple.has(i)?' stroke-dasharray="1.5 .8"':''}`;
+ // Only module boundaries carry a tint. Item 21 encloses the labour-supply processes.
+ const fill=circles.has(i)||i===21?'#e5f2ff':'white';
+ const style=`fill="${fill}" stroke="${colour}" stroke-width=".4"${purple.has(i)?' stroke-dasharray="1.5 .8"':''}`;
  if(circles.has(i))p.push(`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" ${style}/>`);
  else if(i===44)p.push(`<path d="M${x} ${y-h}L${x+w} ${y}L${x} ${y+h}L${x-w} ${y}Z" ${style}/>`);
  else p.push(`<rect x="${x-w}" y="${y-h}" width="${2*w}" height="${2*h}" rx="${round.has(i)?Math.min(w,h):0}" ${style}/>`);

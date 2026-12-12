@@ -98,6 +98,48 @@ test("feature diagrams fit the reading layout and keep their labels visible", as
   })).toEqual([]);
 });
 
+test("method diagrams keep each step visible with and without motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#model-features");
+  for (const name of ["Behavioural responses", "Tax–benefit detail"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const figure = page.locator(".sp-feature-exhibit__visual:visible");
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure).toHaveCSS("opacity", "1");
+    const diagram = figure.getByRole("img");
+    await expect(diagram).toHaveAccessibleDescription(/disposable income/i);
+    const routes = diagram.locator(".route");
+    expect(await routes.count()).toBeGreaterThan(1);
+    // A vertical SVG path has a zero-width bounding box even when its stroke is visible.
+    const drawn = await routes.evaluateAll(paths => paths.every(path => {
+      const style = getComputedStyle(path);
+      return path.getTotalLength() > 0 && path.getClientRects().length > 0 &&
+        style.visibility === "visible" && style.opacity === "1" && style.stroke !== "none" &&
+        parseFloat(style.strokeWidth) > 0 && style.strokeDasharray === "none";
+    }));
+    expect(drawn).toBe(true);
+    const highlights = diagram.locator("path[data-trace]");
+    const junctions = diagram.locator("circle[data-emphasize]");
+    await expect(junctions).toHaveCount(2);
+    // The highlight fills the whole path once and stays. Only life domains use travelling trails.
+    await expect.poll(() => highlights.evaluateAll(paths => paths.some(path => {
+      const offset = parseFloat(getComputedStyle(path).strokeDashoffset);
+      return offset > 0 && offset < 1;
+    })), { intervals: [100] }).toBe(true);
+    await expect.poll(() => highlights.evaluateAll(paths => paths.every(path => {
+      const style = getComputedStyle(path);
+      return parseFloat(style.strokeDashoffset) === 0 && style.animationName === "none" &&
+        style.opacity === "1" && parseFloat(style.strokeDasharray) === 1;
+    }))).toBe(true);
+    await expect(diagram.locator(".junction.is-emphasized")).toHaveCount(2);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(figure).toHaveAttribute("data-motion-state", "complete");
+    await expect(diagram.locator(".junction.is-emphasized")).toHaveCount(2);
+    for (const path of await highlights.all()) await expect(path).toHaveCSS("stroke-dashoffset", "0px");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+});
+
 test("population trajectories reveal together and stop when complete", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -129,7 +171,7 @@ test("short domain highlights travel over a steady network and then disappear", 
     const style = getComputedStyle(path);
     const offset = parseFloat(style.strokeDashoffset);
     return Number(style.opacity) > 0.2 && offset < -0.04 && offset > -0.9;
-  })).toBe(true);
+  }), { intervals: [100] }).toBe(true);
   await expect(diagram.locator("[data-relationship]").first()).toHaveCSS("opacity", baseOpacity);
   await expect(figure).toHaveAttribute("data-motion-state", "complete", { timeout: 7000 });
   for (const trace of await traces.all()) await expect(trace).toHaveCSS("opacity", "0");

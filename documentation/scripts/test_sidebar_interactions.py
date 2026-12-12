@@ -9,9 +9,10 @@ from test_site_typography import blocks
 
 CSS = Path(__file__).resolve().parents[1] / "wiki/assets/css/02-shell-navigation.css"
 SIDEBAR = "body.sp-docs-navigation .md-sidebar--primary"
-LEAF = SIDEBAR + " .md-nav__item:not(.md-nav__item--nested) > a.md-nav__link"
-SECTION = (SIDEBAR + " .md-nav--primary .md-nav__list > .md-nav__item--nested"
-           " > .md-nav__container:not(.sp-nav-container-active)")
+PAGE = SIDEBAR + " .md-nav__item:not(.md-nav__item--nested)"
+LEAF = PAGE + " > a.md-nav__link"
+CONTAINER = SIDEBAR + " .md-nav--primary .md-nav__list > .md-nav__item--nested > .md-nav__container"
+SECTION = CONTAINER + ":not(.sp-nav-container-active)"
 HOME = (SIDEBAR + " .md-nav--primary > .md-nav__list"
         " > .md-nav__item--active.md-nav__item--section > .md-nav__container")
 
@@ -21,19 +22,21 @@ class SidebarInteractionTest(unittest.TestCase):
     def setUpClass(cls):
         cls.source = CSS.read_text()
 
-    def test_inactive_link_gets_a_flat_neutral_surface(self):
-        for state in ("hover", "focus-visible"):
-            rules = blocks(self.source, LEAF + f":not(.md-nav__link--active):{state}")
+    def test_hover_and_keyboard_focus_share_the_navigation_palette(self):
+        for selector in (LEAF + ":not(.md-nav__link--active):hover",
+                         LEAF + ":not(.md-nav__link--active):focus-visible",
+                         SECTION + " > .md-nav__link:not(.md-nav__link--active):focus-visible"):
+            rules = blocks(self.source, selector)
             self.assertEqual(rules, [{"color": "var(--sp-sidebar-hover-ink) !important",
                                      "background": "var(--sp-sidebar-hover-bg) !important"}])
 
     def test_section_row_shares_the_same_surface_without_a_shadow(self):
-        for state in ("hover", "focus-within"):
-            self.assertEqual(blocks(self.source, SECTION + f":{state}"),
-                             [{"background": "var(--sp-sidebar-hover-bg) !important"}])
-            link = SECTION + f":{state} > a.md-nav__link:not(.md-nav__link--active)"
-            self.assertEqual(blocks(self.source, link),
-                             [{"color": "var(--sp-sidebar-hover-ink) !important"}])
+        self.assertEqual(blocks(self.source, SECTION + ":hover"),
+                         [{"background": "var(--sp-sidebar-hover-bg) !important"}])
+        link = SECTION + ":hover > a.md-nav__link:not(.md-nav__link--active)"
+        self.assertEqual(blocks(self.source, link),
+                         [{"color": "var(--sp-sidebar-hover-ink) !important"}])
+        self.assertFalse(blocks(self.source, SECTION + ":focus-within"))
         self.assertEqual(blocks(self.source, SIDEBAR + " .md-nav__container")[0]["box-shadow"],
                          "none !important")
 
@@ -44,18 +47,21 @@ class SidebarInteractionTest(unittest.TestCase):
             self.assertEqual(blocks(self.source, selector)[0]["font-weight"], weight)
 
     def test_transitions_only_fade_colours_and_respect_reduced_motion(self):
-        for element, transition in ((".md-nav__link", "color 160ms ease-out, background-color 160ms ease-out"),
-                                    (".md-nav__container", "background-color 160ms ease-out")):
+        for element, transition in ((".md-nav__link", "color 120ms ease-out, background-color 120ms ease-out"),
+                                    (".md-nav__container", "background-color 120ms ease-out")):
             rules = blocks(self.source, SIDEBAR + " " + element)
             self.assertEqual(rules[0]["transition"], transition)
             self.assertEqual(rules[-1]["transition"].replace("!important", "").strip(), "none")
         self.assertIn("@media (prefers-reduced-motion: reduce)", self.source)
 
-    def test_current_page_keeps_its_marker(self):
-        rule = blocks(self.source, LEAF + "--active")[0]
-        self.assertEqual(rule["background"], "var(--sp-sidebar-active) !important")
-        self.assertEqual(rule["border-left"], "2px solid var(--sp-accent)")
-        self.assertEqual(rule["font-weight"], "600")
+    def test_current_pages_and_sections_share_an_immediate_blue_marker(self):
+        for selector in (PAGE + " > .md-nav__link--active", CONTAINER + ".sp-nav-container-active"):
+            rule = blocks(self.source, selector)[0]
+            self.assertEqual(rule["background"], "var(--sp-sidebar-active) !important")
+            self.assertEqual(rule["color"], "var(--sp-sidebar-hover-ink) !important")
+            self.assertEqual(rule["box-shadow"], "inset 2px 0 0 var(--sp-link) !important")
+            self.assertEqual(rule["transition"], "none")
+            self.assertEqual(rule["font-weight"], "600")
 
     def test_documentation_home_uses_the_shared_navigation_state(self):
         home = blocks(self.source, HOME)[0]
@@ -68,12 +74,7 @@ class SidebarInteractionTest(unittest.TestCase):
         self.assertEqual(blocks(self.source, link)[-1]["font-weight"], "600")
         self.assertFalse(blocks(self.source, link + "::before"))
         self.assertNotIn("--sp-sidebar-home-", self.source)
-        current = blocks(self.source, SIDEBAR + " .md-nav__container.sp-nav-container-active")[0]
-        self.assertEqual(current["background"], "var(--sp-sidebar-active) !important")
-        self.assertEqual(current["box-shadow"], "inset 2px 0 0 var(--sp-accent) !important")
-        home_current = blocks(self.source, HOME + ".sp-nav-container-active")[0]
-        self.assertEqual(home_current["background"], "rgba(112, 112, 112, 0.1) !important")
-        self.assertEqual(home_current["box-shadow"], "inset 2px 0 0 var(--sp-body-ink) !important")
+        self.assertFalse(blocks(self.source, HOME + ".sp-nav-container-active"))
         template = CSS.parents[3] / "overrides/main.html"
         self.assertIn("assets/images/homepage-hero-logo.svg", template.read_text())
 
@@ -84,7 +85,7 @@ class SidebarInteractionTest(unittest.TestCase):
         self.assertNotIn("sidebarPanel.prepend(tools);", script)
         self.assertIn('sidebarPanel.querySelector(".sp-sidebar-tools")?.remove();', script)
         expected = {
-            " .md-sidebar__inner": {"padding": "0"},
+            " .md-sidebar__inner": {"padding": "0", "min-height": "calc(100% + var(--sp-sidebar-offset, 0px))"},
             " .md-nav--primary .md-nav__list": {"padding-inline": "0"},
             " .md-nav--primary .md-nav__list > .md-nav__item > .md-nav": {"margin-inline": "0"},
             " .md-nav--primary .md-nav__item > .md-nav__link": {"margin-inline": "0"},
@@ -97,8 +98,9 @@ class SidebarInteractionTest(unittest.TestCase):
         self.assertEqual(blocks(self.source, nested), [{"--sp-sidebar-link-indent": "0.84rem"}])
         self.assertIn("var(--sp-sidebar-link-indent)",
                       blocks(self.source, SIDEBAR + " .md-nav__link")[0]["padding"])
-        self.assertEqual(blocks(self.source, LEAF + "--active")[0]["padding-left"],
-                         "calc(var(--sp-sidebar-link-indent) - 2px)")
+        selected = blocks(self.source, PAGE + " > .md-nav__link--active")[0]
+        self.assertNotIn("padding-left", selected)
+        self.assertNotIn("border-left", selected)
 
     def test_filter_stays_opaque_and_sticky_above_scrolled_links(self):
         rule = blocks(self.source, SIDEBAR + " .sp-sidebar-tools")[0]
@@ -113,14 +115,16 @@ class SidebarInteractionTest(unittest.TestCase):
             self.assertEqual(rule, {"outline": "2px solid var(--sp-sidebar-hover-ink)",
                                     "outline-offset": "-2px"})
 
-    def test_neutral_hover_has_a_dark_theme_variant(self):
+    def test_blue_hover_and_selection_have_dark_theme_variants(self):
         light_rule = blocks(self.source, SIDEBAR)[0]
-        self.assertEqual(light_rule["--sp-sidebar-hover-ink"], "#25362F")
-        self.assertEqual(light_rule["--sp-sidebar-hover-bg"], "#EAF0EC")
+        self.assertEqual(light_rule["--sp-sidebar-hover-ink"], "var(--sp-link-hover)")
+        self.assertEqual(light_rule["--sp-sidebar-hover-bg"], "var(--sp-blue-surface)")
+        self.assertEqual(light_rule["--sp-sidebar-active"], "#BBDDFF")
         dark = '[data-md-color-scheme="slate"].sp-docs-navigation .md-sidebar--primary'
         dark_rule = blocks(self.source, dark)[0]
-        self.assertEqual(dark_rule["--sp-sidebar-hover-ink"], "var(--md-default-fg-color)")
-        self.assertEqual(dark_rule["--sp-sidebar-hover-bg"], "var(--sp-sidebar-hover)")
+        self.assertEqual(dark_rule["--sp-sidebar-hover-ink"], "var(--sp-blue-surface)")
+        self.assertEqual(dark_rule["--sp-sidebar-hover-bg"], "#24435F")
+        self.assertEqual(dark_rule["--sp-sidebar-active"], "#2C5276")
 
     def test_header_drawer_and_search_are_named_native_buttons(self):
         class Controls(HTMLParser):

@@ -1,35 +1,33 @@
 ---
 reading_navigation:
   previous:
-    title: Environment Setup
-    url: getting-started/environment-setup/
+    title: Getting Started
+    url: getting-started/
   next:
-    title: Running Your First Simulation
-    url: getting-started/first-simulation/
+    title: Initial Population (UK)
+    url: getting-started/data/initial-population-uk/
 ---
 
 # Input Data
 
-SimPaths needs a starting population, tax-benefit donor data, and model parameters. These serve different purposes and should be versioned together for each research application.
-
-| Input | Purpose | Where to start |
-| --- | --- | --- |
-| Initial population | Individuals, benefit units and households at the simulation's start year | [Initial Population (UK)](initial-population-uk.md) |
-| Tax-benefit donors | Precomputed UKMOD outcomes used to impute taxes and benefits | [Tax-Benefit Donors (UK)](tax-benefit-donors-uk.md) |
-| Parameters and targets | Regression coefficients, alignment targets, projections and scenario assumptions | [Model Parameterisation](../../overview/parameterisation.md) |
+For a UK study, choose the year your simulation will start and the policy systems you want to apply. These choices determine which population and tax–benefit files you need.
 
 ## Training and research data
 
-The repository includes [initial-population training data](https://github.com/simpaths/SimPaths/tree/develop/input/InitialPopulations/training) and [donor training data](https://github.com/simpaths/SimPaths/tree/develop/input/UKMOD/UKMODoutput/training). Use these with the [first-simulation guide](../first-simulation.md) to check the installation. Training results are not suitable for substantive analysis.
+Research requires authorised survey data and compatible UKMOD outputs. Keep restricted records and derived files out of the public repository.
 
-UK research populations are derived from Understanding Society (UKHLS), with additional sources including the Wealth and Assets Survey. Tax-benefit donors are produced with UKMOD using licensed survey inputs. Access conditions apply to the underlying data and derived records; do not upload restricted data or outputs to the public repository.
+Follow [Environment Setup](../environment-setup.md) if you need to build the model. The [training run](../first-simulation.md) is an optional installation check.
 
-Use data releases supported by the compilation scripts for your code revision. A newer survey release is not automatically compatible with an older pipeline.
+## Prepare the population { #2-obtain-data-for-the-initial-population }
 
-## Obtain data for the initial population {#2-obtain-data-for-the-initial-population}
+The [initial population](initial-population-uk.md) describes people, benefit units and households at the start of the simulation. The UK scripts combine Understanding Society (UKHLS) with other sources, including the Wealth and Assets Survey. Match the survey releases to the scripts in your version of SimPaths.
 
-Follow [Initial Population (UK)](initial-population-uk.md) for access, compilation and setup. The [Repository Guide](../../developer-guide/repository-guide.md#data-pipeline-reference) explains the pipeline stages and estimation inputs.
+## Prepare the tax–benefit donors { #3-obtain-data-for-tax-benefit-donors }
 
-## Obtain data for tax-benefit donors {#3-obtain-data-for-tax-benefit-donors}
+The [tax–benefit donor files](tax-benefit-donors-uk.md) contain UKMOD results that SimPaths uses to estimate taxes and benefits. Use the same donor population for every policy system. Check the [policy schedule](../../user-guide/tax-benefit-parameters.md#2-policy-schedule) to see when each system takes effect.
 
-Follow [Tax-Benefit Donors (UK)](tax-benefit-donors-uk.md) to prepare compatible policy-year outputs. Running UKMOD requires Windows; SimPaths can read the resulting precomputed files on other supported platforms.
+## Configure the study
+
+Review the [model parameters and alignment targets](../../overview/parameterisation.md) for your study period. Record the code revision, input releases, policy schedule and run settings together.
+
+Once the inputs are ready, [set up a single run](../../user-guide/single-runs.md) or [configure an experiment](../../user-guide/multiple-runs.md) with a chosen population size, start and end years, seed and output settings.

@@ -1,22 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="sp-motion-diagram sp-motion-diagram--behaviour sp-feature-diagram--desktop" viewBox="0 0 680 500" role="img" aria-labelledby="behaviour-title behaviour-desc">
-<title id="behaviour-title">How policy informs employment choices</title><desc id="behaviour-desc">Within-period employment decisions: the model considers working-hours alternatives, jointly for couples with two eligible adults. Each option has disposable income and leisure, calculated after paid work and care. Tax–benefit policy informs the disposable income associated with each option. Estimated preferences over those alternatives determine choice probabilities. Policy may therefore change the relative appeal of the options; no direction, amounts, probability values or winning option are implied. The complete mechanism is visible throughout; motion only highlights the relationships.</desc>
-<defs><marker id="behaviour-arrow-context" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 3.5L1 6" fill="none" stroke="#69736d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="behaviour-arrow-employment" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 3.5L1 6" fill="none" stroke="#5268a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="behaviour-arrow-income" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 3.5L1 6" fill="none" stroke="#30644e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="behaviour-arrow-time" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 3.5L1 6" fill="none" stroke="#79516d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="behaviour-arrow-policy" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 3.5L1 6" fill="none" stroke="#c33730" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><style>
-.sp-motion-diagram--behaviour text { font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#25362f; }
-.sp-motion-diagram--behaviour .label { font-size:22px;font-weight:500; }
-.sp-motion-diagram--behaviour .note { font-size:19px;fill:#626c66; }
-.sp-motion-diagram--behaviour .heading { font-size:24px;font-weight:550;letter-spacing:-.3px; }
-.sp-motion-diagram--behaviour .line { fill:none;stroke:var(--diagram-accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
-.sp-motion-diagram--behaviour .trace { fill:none;stroke:var(--diagram-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 900ms ease; }
-.sp-motion-diagram--behaviour .trace.is-tracing { stroke-dashoffset:0; }
-.sp-motion-diagram--behaviour .node { fill:white;stroke:var(--diagram-accent);stroke-width:1.6;transition:fill 700ms ease,stroke 700ms ease; }
-.sp-motion-diagram--behaviour .node.is-emphasized { fill:var(--diagram-tint);stroke:var(--diagram-accent); }
-.sp-motion-diagram--behaviour { --diagram-accent:#69736d; --diagram-tint:#edf0ed; }
-.sp-motion-diagram--behaviour .tone-context { --diagram-accent:#69736d; --diagram-tint:#edf0ed; }
-.sp-motion-diagram--behaviour .tone-employment { --diagram-accent:#5268a5; --diagram-tint:#e9edf6; }
-.sp-motion-diagram--behaviour .tone-income { --diagram-accent:#30644e; --diagram-tint:#e5eee8; }
-.sp-motion-diagram--behaviour .tone-time { --diagram-accent:#79516d; --diagram-tint:#eee7ec; }
-.sp-motion-diagram--behaviour .tone-policy { --diagram-accent:#c33730; --diagram-tint:#f6e6e3; }
-.sp-motion-diagram--behaviour text.tone-text { fill:#25362f; }
+<svg xmlns="http://www.w3.org/2000/svg" class="sp-motion-diagram sp-method sp-motion-diagram--behaviour sp-feature-diagram--desktop" viewBox="0 0 680 518" role="img" aria-labelledby="behaviour-title" aria-describedby="behaviour-desc">
+  <title id="behaviour-title">How policy informs employment choices</title>
+  <desc id="behaviour-desc">Within-period employment decisions: the model considers working-hours alternatives, jointly for couples with two eligible adults. Each option has disposable income and leisure, calculated after paid work and care. Tax–benefit policy informs the disposable income associated with each option. Estimated preferences over those alternatives determine choice probabilities. Policy may therefore change the relative appeal of the options; no direction, amounts, probability values or winning option are implied. The complete mechanism is visible throughout; motion only highlights the relationships.</desc>
+  <defs>
+    <marker id="behaviour-policy-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#8a6a24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="behaviour-income-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#30644e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="behaviour-time-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#79516d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="behaviour-ink-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#495e55" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <g aria-hidden="true" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" fill="#25362f">
+    <text class="heading" x="340" y="32">Employment responds to incentives</text>
+    <text class="note" x="340" y="61">Within-period model</text>
 
-@media(prefers-reduced-motion:reduce) { .sp-motion-diagram--behaviour * { transition:none!important; } }
-</style><text x="390" y="37" class="heading" text-anchor="middle">Employment responds to incentives</text><text x="390" y="66" class="note" text-anchor="middle">Within-period model</text><text x="390" y="117" class="label" text-anchor="middle">Working-hours alternatives</text><text x="390" y="146" class="note" text-anchor="middle">Joint hours options for couples</text><text x="390" y="178" class="note" text-anchor="middle">Evaluate each option</text><path class="line tone-income" d="M390 189V200H260V208" marker-end="url(#behaviour-arrow-income)"/><path class="trace tone-income" d="M390 189V200H260V208" pathLength="1" data-trace="1 2"/><path class="line tone-time" d="M390 200H520V208" marker-end="url(#behaviour-arrow-time)"/><path class="trace tone-time" d="M390 200H520V208" pathLength="1" data-trace="1 2"/><text x="185" y="224" class="note tone-policy tone-text" text-anchor="end">Tax–benefit policy</text><path class="line tone-policy" d="M200 218H249" marker-end="url(#behaviour-arrow-policy)"/><path class="trace tone-policy" d="M200 218H249" pathLength="1" data-trace="0 1 2"/><circle cx="260" cy="218" r="6" class="node tone-income" data-emphasize="1 2"/><circle cx="520" cy="218" r="6" class="node tone-time" data-emphasize="1 2"/><text x="260" y="254" class="label tone-income tone-text" text-anchor="middle">Disposable income</text><text x="520" y="254" class="label tone-time tone-text" text-anchor="middle">Leisure</text><text x="260" y="283" class="note" text-anchor="middle">After taxes, including benefits</text><text x="520" y="283" class="note" text-anchor="middle">After paid work and care</text><path class="line tone-income" d="M260 300V324H390V345" marker-end="url(#behaviour-arrow-income)"/><path class="trace tone-income" d="M260 300V324H390V345" pathLength="1" data-trace="2"/><path class="line tone-time" d="M520 300V324H390"/><path class="trace tone-time" d="M520 300V324H390" pathLength="1" data-trace="2"/><text x="390" y="375" class="label" text-anchor="middle">Evaluate using estimated preferences</text><path class="line tone-context" d="M390 389V416" marker-end="url(#behaviour-arrow-context)"/><path class="trace tone-context" d="M390 389V416" pathLength="1" data-trace="2"/><text x="390" y="442" class="heading" text-anchor="middle">Choice probabilities</text><text x="390" y="482" class="note" text-anchor="middle">Policy can change the relative appeal of the options.</text></svg>
+    <text class="label" x="340" y="112">Working-hours alternatives</text>
+    <text class="note" x="340" y="140">Joint hours options for couples</text>
+    <text class="note" x="340" y="211">Evaluate each option</text>
+    <path class="route" fill="none" stroke="#495e55" d="M340 155V172"/>
+    <path class="route" fill="none" stroke="#30644e" d="M340 172H218Q176 172 176 205" marker-end="url(#behaviour-income-arrow)"/>
+    <path class="trace" fill="none" stroke="#30644e" d="M340 172H218Q176 172 176 205" pathLength="1" data-trace="1 2"/>
+    <path class="route" fill="none" stroke="#79516d" d="M340 172H462Q504 172 504 205" marker-end="url(#behaviour-time-arrow)"/>
+    <path class="trace" fill="none" stroke="#79516d" d="M340 172H462Q504 172 504 205" pathLength="1" data-trace="1 2"/>
+    <text class="note external" x="81" y="153" fill="#8a6a24">Tax–benefit</text>
+    <text class="note external" x="81" y="174" fill="#8a6a24">policy</text>
+    <path class="route" fill="none" stroke="#8a6a24" d="M81 188C81 214 120 219 161 219" marker-end="url(#behaviour-policy-arrow)"/>
+    <path class="trace" fill="none" stroke="#8a6a24" d="M81 188C81 214 120 219 161 219" pathLength="1" data-trace="0 1 2"/>
+    <circle class="junction" color="#30644e" cx="176" cy="219" r="6" data-emphasize="1 2"/>
+    <circle class="junction" color="#79516d" cx="504" cy="219" r="6" data-emphasize="1 2"/>
+    <text class="label" x="176" y="255" fill="#30644e">Disposable income</text>
+    <text class="label" x="504" y="255" fill="#79516d">Leisure</text>
+    <text class="note" x="176" y="283">After taxes, including benefits</text>
+    <text class="note" x="504" y="283">After paid work and care</text>
+
+    <path class="route" fill="none" stroke="#30644e" d="M176 298Q176 329 218 329H340"/>
+    <path class="trace" fill="none" stroke="#30644e" d="M176 298Q176 329 218 329H340" pathLength="1" data-trace="2"/>
+    <path class="route" fill="none" stroke="#79516d" d="M504 298Q504 329 462 329H340"/>
+    <path class="trace" fill="none" stroke="#79516d" d="M504 298Q504 329 462 329H340" pathLength="1" data-trace="2"/>
+    <path class="route" fill="none" stroke="#495e55" d="M340 329V358" marker-end="url(#behaviour-ink-arrow)"/>
+    <path class="trace" fill="none" stroke="#495e55" d="M340 329V358" pathLength="1" data-trace="2"/>
+    <text class="label" x="340" y="388">Evaluate using estimated preferences</text>
+    <path class="route" fill="none" stroke="#495e55" d="M340 402V430" marker-end="url(#behaviour-ink-arrow)"/>
+    <path class="trace" fill="none" stroke="#495e55" d="M340 402V430" pathLength="1" data-trace="2"/>
+    <text class="heading" x="340" y="463" fill="#175c96">Choice probabilities</text>
+    <text class="note" x="340" y="500">Policy can change the relative appeal of the options.</text>
+  </g>
+</svg>

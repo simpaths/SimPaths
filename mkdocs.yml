@@ -46,15 +46,15 @@ theme:
 
 extra_css:
   # Keep this order: later component files intentionally refine earlier layers.
-  - assets/css/01-foundation.css?v=3bb56d6da8eb
-  - assets/css/02-shell-navigation.css?v=a99f421b1d99
-  - assets/css/03-content.css?v=0568e4d9233d
+  - assets/css/01-foundation.css?v=5275b096d50f
+  - assets/css/02-shell-navigation.css?v=351c5a00cf7b
+  - assets/css/03-content.css?v=9793434d3409
   - assets/css/04-landing-components.css?v=27c27baed6de
   - assets/css/05-site-chrome.css?v=cf3e57b77621
-  - assets/css/06-page-sections.css?v=2aa465db79ec
+  - assets/css/06-page-sections.css?v=8d0b3b2a23c0
   - assets/css/07-roadmap.css?v=20261130-reading-spacing
-  - assets/css/08-home.css?v=db2cbb3ea679
-  - assets/css/09-model-explorer.css?v=20261130-reading-spacing
+  - assets/css/08-home.css?v=dc10cddafef7
+  - assets/css/09-model-explorer.css?v=e94aa9efccb3
   - assets/css/10-developer-guide.css?v=20261130-reading-spacing
 
 extra_javascript:
@@ -63,9 +63,9 @@ extra_javascript:
   - assets/js/navigation-controls.js?v=20261128-search-results
   - assets/js/search.js?v=20261128-search-results
   - assets/js/toc-indicator.js?v=20260905-toc-marker-1
-  - assets/js/sidebar-filter.js?v=20261011-navigation-fix-1
+  - assets/js/sidebar-filter.js?v=ee045e1209d0
   - assets/js/citation-tools.js?v=20261129-citation-tools
-  - assets/js/home-features.js?v=ff1a9b7528fe
+  - assets/js/home-features.js?v=9eaeed6c427a
 
 plugins:
   - search:
@@ -131,6 +131,7 @@ nav:
           - Labour Income: overview/modules/labour-income.md
           - Disposable Income: overview/modules/disposable-income.md
           - Consumption: overview/modules/consumption.md
+          - Wealth: overview/modules/wealth.md
           - Mental Health: overview/modules/mental-health.md
           - Statistical Display: overview/modules/statistical-display.md
       - Model Parameterisation: overview/parameterisation.md
@@ -142,11 +143,11 @@ nav:
       - Getting Started:
           - getting-started/index.md
           - Environment Setup: getting-started/environment-setup.md
+          - Running Your First Simulation: getting-started/first-simulation.md
           - Input Data:
               - getting-started/data/index.md
               - Initial Population (UK): getting-started/data/initial-population-uk.md
               - Tax-Benefit Donors (UK): getting-started/data/tax-benefit-donors-uk.md
-          - Running Your First Simulation: getting-started/first-simulation.md
           - Video Tutorials: getting-started/video-tutorials.md
       - User Guide:
           - user-guide/index.md

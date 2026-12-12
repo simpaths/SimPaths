@@ -3,6 +3,7 @@
   let mountedRootList = null;
   let mountedPage = null;
   let mountedInput = null;
+  let pendingNavigation = null;
 
   const getDirectLabel = (item) => {
     const label = item.querySelector(
@@ -89,14 +90,20 @@
     // query by page identity even when the filter itself has to be rebuilt.
     if (isDocumentation && samePage && rootList && rootList === mountedRootList) return;
     const previousQuery = samePage ? mountedInput?.value || "" : "";
+    const desktop = window.matchMedia("(min-width: 76.25em)");
+    const selection = desktop.matches && pendingNavigation?.path === location.pathname
+      ? pendingNavigation : null;
+    pendingNavigation = null;
 
     disposeSidebarViewport?.();
     disposeSidebarViewport = null;
     mountedRootList = null;
     mountedInput = null;
     mountedPage = pageKey;
-    document.body.classList.remove("sp-docs-navigation");
-    if (!isDocumentation || !sidebarPanel || !sidebar || !rootList) return;
+    if (!isDocumentation || !sidebarPanel || !sidebar || !rootList) {
+      document.body.classList.remove("sp-docs-navigation");
+      return;
+    }
 
     mountedRootList = rootList;
 
@@ -133,7 +140,32 @@
       (child) => child.matches("li.md-nav__item")
     );
 
-    const desktop = window.matchMedia("(min-width: 76.25em)");
+    // An instant page change replaces the whole tree. Keep a visible link under
+    // the pointer, including when an expanded section precedes it.
+    const branches = rootList.querySelectorAll(".md-nav__item--nested:not(.md-nav__item--section) > .md-nav__toggle");
+    sidebar.addEventListener("click", (event) => {
+      const link = event.target.closest("a.md-nav__link[href]");
+      if (!desktop.matches || !scrollwrap || !link || input.value.trim() ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      pendingNavigation = {
+        path: link.pathname,
+        top: scrollwrap.scrollTop,
+        expanded: new Set([...branches].filter(toggle => toggle.checked).map(toggle => toggle.id))
+      };
+    });
+    if (selection) {
+      // A longer article moves the footer out of view and leaves more room
+      // below the list. Keep that space below the links until the tree changes.
+      sidebar.style.setProperty("--sp-sidebar-offset", selection.top + "px");
+      sidebar.addEventListener("input", () => sidebar.style.removeProperty("--sp-sidebar-offset"), { once: true });
+      for (const toggle of branches) {
+        if (toggle.checked || !selection.expanded.has(toggle.id)) continue;
+        toggle.checked = true;
+        toggle.parentElement.querySelector(":scope > nav")?.setAttribute("aria-expanded", "true");
+        toggle.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
     let viewportFrame = 0;
 
     const updateSidebarViewport = () => {
@@ -180,7 +212,23 @@
       sidebarPanel.style.removeProperty("--sp-sidebar-viewport-height");
     };
 
-    scheduleSidebarViewport();
+    // Size the new scrollport before its first paint. Material also centres
+    // the current link on its first frame, even when it is already visible.
+    updateSidebarViewport();
+    if (selection && scrollwrap) {
+      const restore = () => {
+        if (!scrollwrap.isConnected || !desktop.matches) return;
+        scrollwrap.scrollTop = selection.top;
+        const active = sidebar.querySelector("a.md-nav__link--active")?.getBoundingClientRect();
+        if (!active) return;
+        const bottom = scrollwrap.getBoundingClientRect().bottom;
+        const top = tools.getBoundingClientRect().bottom;
+        if (active.bottom > bottom) scrollwrap.scrollTop += Math.ceil(active.bottom - bottom);
+        else if (active.top < top) scrollwrap.scrollTop -= Math.ceil(top - active.top);
+      };
+      restore();
+      window.requestAnimationFrame(restore);
+    }
 
     const applyFilter = () => {
       const query = input.value.trim().toLocaleLowerCase();
