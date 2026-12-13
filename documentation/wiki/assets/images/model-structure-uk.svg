@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1078" viewBox="-28 -115 365 281" role="img" aria-labelledby="title desc">
-<title id="title">SimPaths UK model structure</title>
-<desc id="desc">Conceptual annual module cycle. The wealth module includes housing, private pensions, other assets and debt. The macro module distinguishes long term growth from short term fluctuations. Purple dashed outlines indicate components under development: short term fluctuations, other well-being outcomes, inter-vivos transfers and pension-rule imputation. Long term growth uses external economic assumptions. Circles group processes; arrows do not specify the exact execution schedule.</desc>
-<defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L5 2.5L0 5Z" fill="#263238"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1078" viewBox="-28 -115 365 281" class="module-diagram__structure" role="img" aria-labelledby="uk-structure-title" aria-describedby="uk-structure-desc" data-search-exclude="">
+<title id="uk-structure-title">SimPaths UK model structure</title>
+<desc id="uk-structure-desc">Conceptual annual module cycle. The wealth module includes housing, private pensions, other assets and debt. The macro module distinguishes long term growth from short term fluctuations. Purple dashed outlines indicate components under development: short term fluctuations, other well-being outcomes, inter-vivos transfers and pension-rule imputation. Long term growth uses external economic assumptions. Circles group processes; arrows do not specify the exact execution schedule.</desc>
+<defs><marker id="uk-structure-arrow" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L5 2.5L0 5Z" fill="#263238"/></marker></defs>
 <rect x="-28" y="-115" width="365" height="281" fill="white"/>
-<g stroke="#263238" stroke-width=".28" fill="none" marker-end="url(#arrow)">
+<g stroke="#263238" stroke-width=".28" fill="none" marker-end="url(#uk-structure-arrow)">
 <path d="M204.43 -89.36V-74.08"/>
 <path d="M149.06 -93.77V-84H204.43"/>
 <path d="M229.36 -49.15H279.5V-15.88"/>
@@ -68,7 +68,7 @@
 <rect x="20" y="11" width="38" height="12" rx="0" fill="white" stroke="#85538f" stroke-width=".4" stroke-dasharray="1.5 .8"/>
 <rect x="264.2" y="86" width="36" height="10" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
 <rect x="263.4222412109375" y="136" width="38" height="12" rx="0" fill="white" stroke="#85538f" stroke-width=".4" stroke-dasharray="1.5 .8"/>
-<g stroke="#263238" stroke-width=".28" fill="none" marker-end="url(#arrow)"><path d="M225.78 106H204.43V84.66"/><path d="M193.63 129.58V140.8"/><path d="M175.63 145.99H158"/><path d="M137.14 142.04V129.58"/></g>
+<g stroke="#263238" stroke-width=".28" fill="none" marker-end="url(#uk-structure-arrow)"><path d="M225.78 106H204.43V84.66"/><path d="M193.63 129.58V140.8"/><path d="M175.63 145.99H158"/><path d="M137.14 142.04V129.58"/></g>
 <text x="204.42767333984375" y="-65.55000305175781" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.42767333984375" dy="0">Ageing</tspan></text>
 <text x="128.55044555664062" y="8.497651100158691" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="128.55044555664062" dy="0">Partnership</tspan></text>
 <text x="128.55044555664062" y="20.192028045654297" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="128.55044555664062" dy="0">Fertility</tspan></text>

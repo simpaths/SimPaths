@@ -115,7 +115,7 @@ html.sp-page-validation .md-typeset li > ul { margin-top: 0.45em; }
   text-align: left; hyphens: none;
 }
 .md-typeset .funding-lead {
-  max-width: var(--sp-reading-measure); margin: 0; color: var(--funding-copy);
+  margin: 0; color: var(--funding-copy);
   font-size: var(--sp-reading-copy-size); line-height: var(--sp-reading-line-height);
 }
 .md-typeset .funding-grid {

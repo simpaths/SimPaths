@@ -11,7 +11,7 @@
 }
 /* Coordinates are in the source diagram's units, with origin at (-28, -115). */
 .module-diagram__map { position: relative; --u: calc(100cqw / 365); }
-.md-typeset .module-diagram__map img { display: block; width: 100%; height: auto; }
+.md-typeset .module-diagram__structure { display: block; width: 100%; height: auto; }
 .module-diagram__flow { display: none; }
 .module-diagram__map a {
   position: absolute; transform: translate(-50%, -50%); border-radius: var(--radius, 50%);
@@ -46,7 +46,7 @@
 .md-typeset .model-overview__components li a { font-weight: var(--sp-label-weight); }
 @container (max-width: 34rem) {
   .module-diagram__map { height: max(14.1rem, 281 * var(--u)); }
-  .md-typeset .module-diagram__map img { display: none; }
+  .md-typeset .module-diagram__structure { display: none; }
   .md-typeset .module-diagram__flow { display: block; position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sp-wine-soft); }
   .md-typeset .module-diagram__map a {
     display: grid; place-items: center; width: calc(98 * var(--u)); height: calc(44 / 281 * 100%);

@@ -21,7 +21,7 @@ The framework is coded in Java using the [JAS-mine](../jasmine-reference/index.m
 <figure class="module-diagram">
   <figcaption>Select a module to explore its methods. For the order of calculations, see the <a href="../developer-guide/internals/simpaths-model/">event schedule</a>.</figcaption>
   <div class="module-diagram__map">
-    <img src="../assets/images/model-structure-uk.svg" alt="UK model structure. Arrows show how the groups of processes connect across years. The full diagram uses purple dashed outlines for processes under development." width="1400" height="1078" decoding="async">
+--8<-- "documentation/wiki/assets/images/model-structure-uk.svg"
     <!-- Link coordinates use the original SVG viewBox. Each span also covers its printed label.
          The compact layout folds the same links into three columns. -->
     <svg class="module-diagram__flow" viewBox="-28 -115 365 281" preserveAspectRatio="none" aria-hidden="true">

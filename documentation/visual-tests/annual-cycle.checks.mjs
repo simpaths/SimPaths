@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 test("model overview keeps the diagram, notes and module links usable", async ({ page }) => {
+  const diagramRequests = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname.endsWith("/model-structure-uk.svg")) diagramRequests.push(request.url());
+  });
   await page.goto("/overview/");
   await expect(page.locator('script[src*="annual-cycle.js"]')).toHaveCount(0);
   const diagram = page.locator("figure.module-diagram");
@@ -12,8 +16,9 @@ test("model overview keeps the diagram, notes and module links usable", async ({
     await expect(page).toHaveURL(/#model-structure$/);
   }
   await expect(diagram).toBeInViewport();
-  const image = diagram.locator("img");
-  await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  const image = diagram.locator("svg.module-diagram__structure");
+  await expect(image).toHaveCount(1);
+  expect(diagramRequests).toEqual([]);
   await expect(page.getByRole("link", { name: /Full diagram/ })).toHaveAttribute("href", /model-structure-uk\.svg$/);
   await expect(diagram.getByRole("group", { name: "UK model methods" }).getByRole("link")).toHaveCount(12);
 
@@ -58,7 +63,7 @@ test("the structure links to the methods at the centre of each module", async ({
   const restingBorder = await wealth.evaluate(link => getComputedStyle(link).boxShadow);
   await wealth.hover();
   await expect(wealth).toHaveCSS("box-shadow", restingBorder);
-  if (await page.locator("figure.module-diagram img").isVisible()) {
+  if (await page.locator(".module-diagram__structure").isVisible()) {
     await expect(wealth).toHaveCSS("mix-blend-mode", "soft-light");
     await expect(wealth).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   } else {
@@ -80,10 +85,12 @@ test("the structure links to the methods at the centre of each module", async ({
 });
 
 test("model overview remains readable and navigable without JavaScript", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto("/overview/");
-  await expect(page.locator("figure.module-diagram")).toBeVisible();
+  const structure = page.getByRole("img", { name: "SimPaths UK model structure", exact: true });
+  await expect(structure).toBeVisible();
+  await expect(structure).toHaveAccessibleDescription(/Conceptual annual module cycle/);
   await page.getByRole("link", { name: "Wealth module", exact: true }).click();
   await expect(page).toHaveURL(/\/overview\/modules\/wealth\/$/);
   await page.goBack();

@@ -1382,9 +1382,12 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   const layout = () => page.evaluate(() => {
     const styles = selector => getComputedStyle(document.querySelector(selector));
     const columns = selector => styles(selector).gridTemplateColumns.split(" ").length;
+    const lead = document.querySelector(".funding-lead").getBoundingClientRect();
     return {
-      leadWidth: document.querySelector(".funding-lead").clientWidth,
-      ledgerWidth: document.querySelector(".funding-list").clientWidth,
+      leadAligned: [...document.querySelectorAll(".funding-list")].every(list => {
+        const bounds = list.getBoundingClientRect();
+        return Math.abs(lead.left - bounds.left) < 1 && Math.abs(lead.right - bounds.right) < 1;
+      }),
       entryColumns: columns(".funding-entry"),
       panelBackground: styles(".funding-panel--current").backgroundColor,
       entryBackground: styles(".funding-entry").backgroundColor,
@@ -1402,9 +1405,8 @@ test("funding uses a compact linked ledger without changing grant details", asyn
     };
   });
   const desktop = await layout();
-  expect(desktop.leadWidth).toBeLessThan(desktop.ledgerWidth);
   expect(desktop).toMatchObject({
-    entryColumns: 3,
+    leadAligned: true, entryColumns: 3,
     panelBackground: "rgba(0, 0, 0, 0)", entryBackground: "rgba(0, 0, 0, 0)",
     entryColor: "rgb(53, 59, 56)", titleColor: "rgb(53, 59, 56)",
     listTopRule: "1px", rowBottomRule: "1px",
@@ -1417,13 +1419,12 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   await expect(firstGrant).toHaveCSS("outline-style", "solid");
   await page.screenshot({ path: testInfo.outputPath("funding-desktop.png"), fullPage: true, animations: "disabled" });
   await page.setViewportSize({ width: 900, height: 900 });
-  expect(await layout()).toMatchObject({entryColumns: 3, overflow: 0});
+  expect(await layout()).toMatchObject({leadAligned: true, entryColumns: 3, overflow: 0});
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const mobile = await layout();
-    expect(mobile.leadWidth).toBe(mobile.ledgerWidth);
     expect(mobile).toMatchObject({
-      entryColumns: 2,
+      leadAligned: true, entryColumns: 2,
       metadataFirst: true, fullWidthRows: true, overflow: 0
     });
   }

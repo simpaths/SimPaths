@@ -51,10 +51,10 @@ extra_css:
   - assets/css/03-content.css?v=9793434d3409
   - assets/css/04-landing-components.css?v=27c27baed6de
   - assets/css/05-site-chrome.css?v=cf3e57b77621
-  - assets/css/06-page-sections.css?v=8d0b3b2a23c0
+  - assets/css/06-page-sections.css?v=e37ed0154586
   - assets/css/07-roadmap.css?v=20261130-reading-spacing
   - assets/css/08-home.css?v=dc10cddafef7
-  - assets/css/09-model-explorer.css?v=e94aa9efccb3
+  - assets/css/09-model-explorer.css?v=172f0cde262d
   - assets/css/10-developer-guide.css?v=20261130-reading-spacing
 
 extra_javascript:
