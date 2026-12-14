@@ -82,7 +82,7 @@ Look for `Finished simulating population` in the terminal. Open `csv/Demographic
 | Problem | What to check |
 | --- | --- |
 | Unable to access `singlerun.jar` | Run the command in the directory where [Maven built the executables](environment-setup.md#3-build-the-executables). |
-| Population or donor files missing | Check <code>input/<wbr>InitialPopulations/<wbr>training/</code> and <code>input/<wbr>UKMOD/<wbr>UKMODoutput/<wbr>training/</code>. A CSV directly in <code>input/<wbr>InitialPopulations/</code> switches setup to research data. |
+| Population or donor files missing | Check <code>input/<wbr>initial_populations/<wbr>training/</code> and <code>input/<wbr>UKMOD/<wbr>UKMODoutput/<wbr>training/</code>. A CSV directly in <code>input/<wbr>initial_populations/</code> switches setup to research data. |
 | Policy schedule missing | Check that <code>input/<wbr>UKMOD/<wbr>UKMODpolicySchedule.xlsx</code> is present. |
 | Unexpected start year | Check <code>input/<wbr>DatabaseCountryYear.xlsx</code>. Changing the year requires a new setup. |
 

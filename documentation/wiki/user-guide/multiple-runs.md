@@ -115,7 +115,7 @@ java -jar multirun.jar \
 
 Run `-DBSetup` again before your batch if you have changed any of the following:
 
-- files in `input/InitialPopulations/`
+- files in `input/initial_populations/`
 - files in `input/UKMOD/UKMODoutput/`
 - `input/UKMOD/UKMODpolicySchedule.xlsx`
 - input paths in `parameter_args`

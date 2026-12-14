@@ -86,7 +86,7 @@ class NotJava {}
         self.assertEqual(colours.declared_types(source), {"Outer", "State", "Source", "Value"})
 
     def test_neutral_fragments_are_not_guessed(self):
-        for value in ("input/InitialPopulations/training/", "output/logs/run_&lt;seed&gt;.txt", "singlerun.jar",
+        for value in ("input/initial_populations/training/", "output/logs/run_&lt;seed&gt;.txt", "singlerun.jar",
                       "Person.java", "--rewrite-policy-schedule", "-f", "java -jar multirun.jar",
                       "5.2.0", "UK", "SomethingUnrecognised", "bootstrapAll"):
             with self.subTest(value=value):

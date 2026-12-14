@@ -32,7 +32,7 @@ global min_year 2011
 global max_year 2023
 
 * Directory structure
-global dir_input_data   "D:\CeMPA\SimPaths\input\InitialPopulations"
+global dir_input_data   "D:\CeMPA\SimPaths\input\initial_populations"
 global dir_working_data "$dir_w/${country}/working_data"
 global dir_output       "$dir_w/${country}"
 

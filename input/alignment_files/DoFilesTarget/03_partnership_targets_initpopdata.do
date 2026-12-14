@@ -42,7 +42,7 @@ global min_year 2011
 global max_year 2023
 
 * Directory structure
-global dir_input_data   "$dir_w/input/InitialPopulations"
+global dir_input_data   "$dir_w/input/initial_populations"
 global dir_do_files     "$dir_w/input/alignment_files/DoFilesTarget"
 global dir_working_data "$dir_do_files/working_data"
 global dir_output       "$dir_w/input/alignment_files"
@@ -172,7 +172,7 @@ putexcel A2=("Workbook") B2=("alignment_targets_partnered_share.xlsx")
 putexcel A3=("Data sheet") B3=("partnered_share")
 putexcel A4=("Relevant do file") B4=("input/alignment_files/DoFilesTarget/03_partnership_targets_initpopdata.do")
 putexcel A5=("Helper do file") B5=("input/alignment_files/DoFilesTarget/00_popproj_weights.do")
-putexcel A6=("Source data") B6=("input/InitialPopulations/population_initial_${country}_${min_year}.csv to population_initial_${country}_${max_year}.csv; input/alignment_files/align_popProjections.xlsx (sheet ${country})")
+putexcel A6=("Source data") B6=("input/initial_populations/population_initial_${country}_${min_year}.csv to population_initial_${country}_${max_year}.csv; input/alignment_files/align_popProjections.xlsx (sheet ${country})")
 putexcel A7=("Years covered") B7=("${min_year}-${max_year}")
 putexcel A8=("Unit of analysis") B8=("Adult person-year")
 putexcel A9=("Eligible population") B9=("Adults aged 18+")

@@ -17,7 +17,7 @@
 maxNumberOfRuns: 1        # number of sequential simulation runs
 executeWithGui: false     # true = launch JAS-mine GUI; false = headless (required on servers/CI)
 randomSeed: 606           # seed for the first run; incremented automatically if randomSeedInnov is true
-startYear: 2019           # first year of simulation (must have matching input/donor data)
+startYear: 2021           # first year of simulation (must have matching input/donor data)
 endYear: 2022             # last year of simulation (inclusive)
 popSize: 50000            # simulated population size (larger = more accurate, slower)
 # countryString: "United Kingdom"   # Auto-detected from donor DB if omitted
@@ -214,7 +214,7 @@ collector_args:
 
 parameter_args:
 #  input_directory: input                                         # path to input data folder
-#  input_directory_initial_populations: input/InitialPopulations  # path to initial population CSVs
+#  input_directory_initial_populations: input/initial_populations  # path to initial population CSVs
 #  ukmod_output_directory: input/UKMOD/UKMODoutput    # path to UKMOD output files
 #  trainingFlag: false      # if true, use training data from input/…/training/ subfolders
                             # (set automatically by test configs; do not set for research runs)

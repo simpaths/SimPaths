@@ -40,7 +40,7 @@ global min_year 2011
 global max_year 2023
 
 * Directory structure
-global dir_input_data   "D:\CeMPA\SimPaths\input\InitialPopulations"
+global dir_input_data   "D:\CeMPA\SimPaths\input\initial_populations"
 global dir_working_data "$dir_w/${country}/working_data"
 global dir_output       "$dir_w/${country}"
 
@@ -108,7 +108,7 @@ putexcel A1=("Field") B1=("Value")
 putexcel A2=("Workbook") B2=("alignment_targets_inSchool_NotPopProjAgeNormalised.xlsx")
 putexcel A3=("Data sheet") B3=("students")
 putexcel A4=("Relevant do file") B4=("input/alignment_files/DoFilesTarget/02_inSchool_targets_initpopdata_NotPopProjAgeNormalised.do")
-putexcel A5=("Source data") B5=("input/InitialPopulations/population_initial_UK_2011.csv to population_initial_UK_2023.csv")
+putexcel A5=("Source data") B5=("input/initial_populations/population_initial_UK_2011.csv to population_initial_UK_2023.csv")
 putexcel A6=("Years covered") B6=("2011-2023")
 putexcel A7=("Unit of analysis") B7=("Person-year")
 putexcel A8=("Eligible population") B8=("People aged 16-29 with nonmissing labc4; one record kept per idpers in each annual file")

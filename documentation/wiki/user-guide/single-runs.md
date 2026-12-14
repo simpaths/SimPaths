@@ -18,7 +18,7 @@ This example uses a UK research population for 2019. Replace `2019` with the yea
 java -jar singlerun.jar -Setup -c UK -s 2019 -g false
 ```
 
-Check for setup errors and confirm that `input/DatabaseCountryYear.xlsx` records the intended year. If setup selects training data, check that the research population CSV is directly under `input/InitialPopulations/`.
+Check for setup errors and confirm that `input/DatabaseCountryYear.xlsx` records the intended year. If setup selects training data, check that the research population CSV is directly under `input/initial_populations/`.
 
 ## Run without the graphical interface
 

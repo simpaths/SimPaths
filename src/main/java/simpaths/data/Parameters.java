@@ -385,7 +385,7 @@ public class Parameters {
     public static String INPUT_DIRECTORY = WORKING_DIRECTORY + File.separator + "input" + File.separator;
     public static final String AGE_HEALTH_COST_PROFILE_FILENAME = "age_by_sex_health_cost_profile.xlsx";
     public static boolean trainingFlag = false;
-    public static String INPUT_DIRECTORY_INITIAL_POPULATIONS = INPUT_DIRECTORY + "InitialPopulations" + File.separator; //Path to directory containing initial population for each year
+    public static String INPUT_DIRECTORY_INITIAL_POPULATIONS = INPUT_DIRECTORY + "initial_populations" + File.separator; //Path to directory containing initial population for each year
     public static String ALIGNMENT_DIRECTORY = INPUT_DIRECTORY + "alignment_files" + File.separator;
     public static String UKMOD_DIRECTORY = INPUT_DIRECTORY + "UKMOD" + File.separator;
     public static String UKMOD_OUTPUT_DIRECTORY = UKMOD_DIRECTORY + "UKMODoutput" + File.separator;
@@ -3869,7 +3869,7 @@ public class Parameters {
         regHealthEQ5D = new LinearRegression(coeffCovarianceEQ5D);
     }
     private static void updateInputSubdirectories() {
-        INPUT_DIRECTORY_INITIAL_POPULATIONS = INPUT_DIRECTORY + "InitialPopulations" + File.separator;
+        INPUT_DIRECTORY_INITIAL_POPULATIONS = INPUT_DIRECTORY + "initial_populations" + File.separator;
         ALIGNMENT_DIRECTORY = INPUT_DIRECTORY + "alignment_files" + File.separator;
         UKMOD_DIRECTORY = INPUT_DIRECTORY + "UKMOD" + File.separator;
         UKMOD_OUTPUT_DIRECTORY = UKMOD_DIRECTORY + "UKMODoutput" + File.separator;

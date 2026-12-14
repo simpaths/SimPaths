@@ -57,7 +57,7 @@ SimPaths/
 │   │   ├── UKMODoutput/              # Tax-benefit model outputs
 │   │   │   └── training/               # Training UKMOD outputs
 │   │   └── UKMODpolicySchedule*.xlsx # Policy schedules
-│   ├── InitialPopulations/             # Starting population data
+│   ├── initial_populations/            # Starting population data
 │   │   ├── compile/                    # Stata pipeline: builds initial populations
 │   │   │   └── do_emphist/             # Employment history reconstruction sub-pipeline
 │   │   └── training/                   # De-identified training population
@@ -212,7 +212,7 @@ SimPaths/
 | `model_parameters/ukhls_lhw_distribution.xlsx` | UKHLS observed-hours distribution |
 
 **Subdirectories**:
-- `InitialPopulations/`: Starting population databases
+- `initial_populations/`: Starting population databases
 - `alignment_files/`: Alignment targets and Stata scripts that generate them
 - `UKMOD/`: UKMOD policy schedules and tax-benefit donor population data
 - `lifetime_incomes/`: Lifetime-income estimation inputs
@@ -311,11 +311,11 @@ The pipeline has three independent parts: (1) initial populations, (2) regressio
 | **WAS** (Wealth and Assets Survey) | Biennial survey of household wealth; waves 1 to 7 (UKDA-7215-stata) | Requires EUL licence from UK Data Service |
 | **UKMOD** | Tax-benefit microsimulation system | See [Tax-Benefit Donors (UK)](wiki/getting-started/data/tax-benefit-donors-uk.md) on the website |
 
-### Part 1 — Initial populations (`input/InitialPopulations/compile/`)
+### Part 1 — Initial populations (`input/initial_populations/compile/`)
 
 **What it produces:** Annual CSV files `population_initial_UK_<year>.csv` used as the starting population for each simulation run.
 
-**Master script:** `input/InitialPopulations/compile/00_master.do`
+**Master script:** `input/initial_populations/compile/00_master.do`
 
 The pipeline runs in numbered stages:
 
@@ -332,7 +332,7 @@ The pipeline runs in numbered stages:
 | `08_wealth_to_ukhls.do` | Merges WAS wealth into UKHLS records |
 | `09_finalise_input_data.do` | Final cleaning and formatting |
 | `10_check_yearly_data.do` | Per-year consistency checks |
-| `99_training_data.do` | Produces the de-identified training population committed to `input/InitialPopulations/training/` |
+| `99_training_data.do` | Produces the de-identified training population committed to `input/initial_populations/training/` |
 
 #### Employment history sub-pipeline (`compile/do_emphist/`)
 
@@ -410,7 +410,7 @@ These must exist before any simulation run. If they are missing, re-run setup.
 
 ### Training mode
 
-The repository includes de-identified training data under `input/InitialPopulations/training/` and `input/UKMOD/UKMODoutput/training/`. If no initial-population CSV files are found in the main input location, SimPaths automatically switches to training mode. Training mode supports development and CI but is not intended for research interpretation.
+The repository includes de-identified training data under `input/initial_populations/training/` and `input/UKMOD/UKMODoutput/training/`. If no initial-population CSV files are found in the main input location, SimPaths automatically switches to training mode. Training mode supports development and CI but is not intended for research interpretation.
 
 ### Logging
 

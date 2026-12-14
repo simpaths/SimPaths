@@ -32,7 +32,7 @@
 *
 * SET-UP:         1. Set global dir_w to the root of this SimPaths project
 *                 2. The initial populations are read from
-*                    input/InitialPopulations of that project. The workbook is
+*                    input/initial_populations of that project. The workbook is
 *                    written to input/alignment_files/DoFilesTarget; copy it to
 *                    input/alignment_files/ for SimPaths to use it
 *
@@ -57,7 +57,7 @@ global max_year 2023
 global min_age_to_retire 50
 
 * Directory structure
-global dir_input_data   "$dir_w/input/InitialPopulations"
+global dir_input_data   "$dir_w/input/initial_populations"
 global dir_working_data "$dir_w/input/alignment_files/DoFilesTarget/working_data"
 global dir_output       "$dir_w/input/alignment_files/DoFilesTarget"
 
@@ -118,7 +118,7 @@ putexcel A1=("Field") B1=("Value")
 putexcel A2=("Workbook") B2=("alignment_targets_retirement_NotPopProjAgeNormalised.xlsx")
 putexcel A3=("Data sheet") B3=("retirement")
 putexcel A4=("Relevant do file") B4=("input/alignment_files/DoFilesTarget/05_retirement_targets_initpopdata_NotPopProjAgeNormalised.do")
-putexcel A5=("Source data") B5=("input/InitialPopulations/population_initial_${country}_${min_year}.csv to population_initial_${country}_${max_year}.csv")
+putexcel A5=("Source data") B5=("input/initial_populations/population_initial_${country}_${min_year}.csv to population_initial_${country}_${max_year}.csv")
 putexcel A6=("Years covered") B6=("${min_year}-${max_year}")
 putexcel A7=("Unit of analysis") B7=("Person-year")
 putexcel A8=("Population age") B8=("${min_age_to_retire}+")

@@ -48,7 +48,7 @@ SimPaths/
 │   └── SimPathsUK_Schedule.xlsx           # Detailed schedule of events and corresponding classes
 │
 ├── input/                          # Input data and parameters
-│   ├── InitialPopulations/         # Starting population data
+│   ├── initial_populations/        # Starting population data
 │   │   ├── training/               # De-identified training population (included in repo)
 │   │   └── compile/                # Stata pipeline: builds populations, estimates regressions
 │   │       ├── do_emphist/         # Employment history reconstruction sub-pipeline
@@ -210,7 +210,7 @@ SimPaths/
 
 **Subdirectories**:
 
-- `InitialPopulations/`: Starting population databases
+- `initial_populations/`: Starting population databases
 - `UKMODoutput/`: Tax-benefit donor population data
 - `DoFilesTarget/`: Stata-generated alignment targets
 
@@ -294,11 +294,11 @@ The pipeline has three main parts: initial populations, regression coefficients 
 | **WAS** (Wealth and Assets Survey) | Biennial survey of household wealth; waves 1 to 7 (UKDA-7215-stata) | Requires EUL licence from UK Data Service |
 | **UKMOD** | Tax-benefit microsimulation system | See [Tax-Benefit Donors (UK)](../getting-started/data/tax-benefit-donors-uk.md) on the website |
 
-### Part 1 — Initial populations (`input/InitialPopulations/compile/`)
+### Part 1 — Initial populations (`input/initial_populations/compile/`)
 
 **What it produces:** Annual CSV files `population_initial_UK_<year>.csv` used as the starting population for each simulation run.
 
-**Master script:** `input/InitialPopulations/compile/00_master.do`
+**Master script:** `input/initial_populations/compile/00_master.do`
 
 The pipeline runs in numbered stages:
 
@@ -315,7 +315,7 @@ The pipeline runs in numbered stages:
 | `08_wealth_to_ukhls.do` | Merges WAS wealth into UKHLS records |
 | `09_finalise_input_data.do` | Final cleaning and formatting |
 | `10_check_yearly_data.do` | Per-year consistency checks |
-| `99_training_data.do` | Produces the de-identified training population committed to `input/InitialPopulations/training/` |
+| `99_training_data.do` | Produces the de-identified training population committed to `input/initial_populations/training/` |
 
 #### Employment history sub-pipeline (`compile/do_emphist/`)
 
@@ -326,7 +326,7 @@ Reconstructs each respondent's monthly employment history from January 2007 onwa
 | `00_Master_emphist.do` | Master; sets parameters and calls sub-scripts |
 | `01_Intdate.do` – `07_Empcal1a.do` | Sequential stages: interview dating, BHPS linkage, employment spell reconstruction, new-entrant identification |
 
-### Part 2: Regression coefficients (`input/InitialPopulations/compile/RegressionEstimates/`)
+### Part 2: Regression coefficients (`input/initial_populations/compile/RegressionEstimates/`)
 
 The master script is `00_master_regression_estimates.do`. It defines the estimation samples and output paths, loads process conditions, and calls the numbered scripts. Review and adapt its local paths before use.
 
@@ -380,7 +380,7 @@ The setup route matters: single-run startup can rebuild a policy schedule, where
 
 ### Training mode
 
-The repository includes de-identified training data under `input/InitialPopulations/training/` and `input/UKMOD/UKMODoutput/training/`. If no initial-population CSV files are found in the main input location, SimPaths automatically switches to training mode. Training mode supports development and CI but is not intended for research interpretation.
+The repository includes de-identified training data under `input/initial_populations/training/` and `input/UKMOD/UKMODoutput/training/`. If no initial-population CSV files are found in the main input location, SimPaths automatically switches to training mode. Training mode supports development and CI but is not intended for research interpretation.
 
 ### Logging
 

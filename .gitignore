@@ -109,11 +109,11 @@ local.properties
 # Locally stored "Eclipse launch configurations"
 *.launch
 input/~$reg_socialcare.xlsx
-input/InitialPopulations/compile/data/pool_indall.dta
+input/initial_populations/compile/data/pool_indall.dta
 input/~$scenario_uprating_factor.xlsx
 /input/UKMODoutput/*.txt
 /input/UKMOD/UKMODoutput/*.txt
-/input/InitialPopulations/*.csv
+/input/initial_populations/*.csv
 /input/population_IT.csv
 /input/population_UK.csv
 /input/*.db
@@ -140,19 +140,19 @@ src/main/java/simpaths/data/startingpop/DataParser.new
 src/main/java/simpaths/data/startingpop/DataParser.old
 input/UKMODoutput/limit/*
 /input/UKMOD/UKMODoutput/limit/*
-input/InitialPopulations/limit/*
-input/InitialPopulations/baseline/*
+input/initial_populations/limit/*
+input/initial_populations/baseline/*
 input/UKMODoutput/baseline/*
 .Rproj.user
 /input/UKMODoutput/test
 /input/UKMOD/UKMODoutput/test
-/input/InitialPopulations/test
+/input/initial_populations/test
 
 # macOS
 .DS_Store
 
-input/InitialPopulations/original/*
-input/InitialPopulations/base/*
+input/initial_populations/original/*
+input/initial_populations/base/*
 input/lifetime_incomes/sample/1994.csv
 input/lifetime_incomes/sample/1995.csv
 input/lifetime_incomes/sample/1996.csv
