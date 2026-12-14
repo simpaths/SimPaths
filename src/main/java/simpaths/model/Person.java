@@ -6274,6 +6274,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return Parameters.HOURS_IN_WEEK - getCareHoursProvidedWeekly() - getHoursWorkedWeekly();
     }
 
+    public double getLabourSupplyLeisureHoursPerWeek() {
+        return Parameters.LABOUR_SUPPLY_LEISURE_HOURS_IN_WEEK - getCareHoursProvidedWeekly() - getHoursWorkedWeekly();
+    }
+
     public void setSampleExit(SampleExit demExitSample) {
         if (!SampleExit.NotYet.equals(this.demExitSample))
             throw new RuntimeException("Attempt to exit person from the simulated sample twice");
