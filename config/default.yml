@@ -17,7 +17,7 @@
 maxNumberOfRuns: 1        # number of sequential simulation runs
 executeWithGui: false     # true = launch JAS-mine GUI; false = headless (required on servers/CI)
 randomSeed: 606           # seed for the first run; incremented automatically if randomSeedInnov is true
-startYear: 2021           # first year of simulation (must have matching input/donor data)
+startYear: 2019           # first year of simulation (must have matching input/donor data)
 endYear: 2022             # last year of simulation (inclusive)
 popSize: 50000            # simulated population size (larger = more accurate, slower)
 # countryString: "United Kingdom"   # Auto-detected from donor DB if omitted
