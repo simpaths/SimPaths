@@ -5138,6 +5138,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return labHrsWorkEnumWeekL1.getHours(this);
     }
 
+    public int getLabHrsWorkWeekL1() {
+        if (labHrsWorkWeekL1 == null)
+            throw new RuntimeException("request for lagged weekly work hours before it has been initialised");
+        return labHrsWorkWeekL1;
+    }
+
     public int getLabourSupplyHoursWeekly() {
         return (labHrsWorkEnumWeek != null) ? labHrsWorkEnumWeek.getHours(this) : 0;
     }

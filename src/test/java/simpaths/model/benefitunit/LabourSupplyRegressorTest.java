@@ -6,6 +6,7 @@ import simpaths.model.Person;
 import simpaths.model.enums.Labour;
 import simpaths.model.enums.Occupancy;
 
+import java.lang.reflect.Field;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,6 +54,28 @@ class LabourSupplyRegressorTest {
     }
 
     @Test
+    void laggedHoursRegressorsUseExactStoredHoursForIndependentCoupleChoices() {
+        Person male = person(Labour.TEN, 41, 13);
+        Person female = person(Labour.ZERO, 0, 0);
+        when(male.atRiskOfWork()).thenReturn(true);
+        when(female.atRiskOfWork()).thenReturn(false);
+        BenefitUnit maleChoice = unit(Occupancy.Couple, male, female);
+        assertEquals(41.0, maleChoice.getDoubleValue(BenefitUnit.Variables.Liwwh_Male_1), 0.0);
+
+        Person nonRiskMale = person(Labour.ZERO, 0, 0);
+        Person workingFemale = person(Labour.TEN, 47, 11);
+        when(nonRiskMale.atRiskOfWork()).thenReturn(false);
+        when(workingFemale.atRiskOfWork()).thenReturn(true);
+        BenefitUnit femaleChoice = unit(Occupancy.Couple, nonRiskMale, workingFemale);
+        assertEquals(47.0, femaleChoice.getDoubleValue(BenefitUnit.Variables.Liwwh_Female_1), 0.0);
+
+        when(nonRiskMale.atRiskOfWork()).thenReturn(true);
+        assertEquals(0.0, femaleChoice.getDoubleValue(BenefitUnit.Variables.Liwwh_Female_1), 0.0);
+        when(female.atRiskOfWork()).thenReturn(true);
+        assertEquals(0.0, maleChoice.getDoubleValue(BenefitUnit.Variables.Liwwh_Male_1), 0.0);
+    }
+
+    @Test
     void coupleLaggedHoursRegressorsMatchEveryJointAlternative() {
         List<Labour> alternatives = List.of(
                 Labour.ZERO, Labour.TEN, Labour.TWENTY, Labour.THIRTY,
@@ -87,10 +110,20 @@ class LabourSupplyRegressorTest {
         assertEquals(0.0, zeroHoursCouple.getDoubleValue(BenefitUnit.Variables.Liwwh_Female_10), 0.0);
     }
 
+    @Test
+    void rawLaggedHoursGetterReturnsTheStoredWeeklyValue() throws Exception {
+        Person person = mock(Person.class, CALLS_REAL_METHODS);
+        Field laggedHours = Person.class.getDeclaredField("labHrsWorkWeekL1");
+        laggedHours.setAccessible(true);
+        laggedHours.set(person, 37);
+
+        assertEquals(37, person.getLabHrsWorkWeekL1());
+    }
+
     private static Person person(Labour alternative, int laggedHours, int yearsWorked) {
         Person person = mock(Person.class);
         when(person.getLabourSupplyWeekly()).thenReturn(alternative);
-        when(person.getL1LabourSupplyHoursWeekly()).thenReturn(laggedHours);
+        when(person.getLabHrsWorkWeekL1()).thenReturn(laggedHours);
         when(person.getLiwwh()).thenReturn(yearsWorked);
         return person;
     }
