@@ -1,10 +1,8 @@
 package simpaths.data;
 
 import microsim.data.MultiKeyCoefficientMap;
-import microsim.data.excel.ExcelAssistant;
 import org.apache.commons.math3.util.FastMath;
 import org.junit.jupiter.api.Test;
-import simpaths.model.Person;
 
 import java.util.Arrays;
 
@@ -31,16 +29,6 @@ class ParametersTest {
         assertThrows(RuntimeException.class, () -> Parameters.validateRegressors(badMap, "A map designed to contain invalid values", "Sheet1"));
         assertDoesNotThrow(() -> Parameters.validateRegressors(goodMap, "A map designed to contain valid values", "Sheet1"));
 
-    }
-
-    @Test
-    void currentUnemploymentRegressionSupportsPredictedPtr() {
-        MultiKeyCoefficientMap map = ExcelAssistant.loadCoefficientMap(
-                "input/regression_files/reg_unemployment.xlsx", "J1", 1);
-
-        assertDoesNotThrow(() -> Parameters.validateRegressors(
-                map, "input/regression_files/reg_unemployment.xlsx", "J1"));
-        assertDoesNotThrow(() -> Person.Variables.valueOf("indPTRsPredictedL1"));
     }
 
     @Test

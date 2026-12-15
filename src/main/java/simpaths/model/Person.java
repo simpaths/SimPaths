@@ -93,8 +93,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @NullInitialised @Enumerated(EnumType.STRING) private Les_c5 labC5;        //Activity status with unemployment distinguished from inactivity
     @Lag(field="labC5") @Transient private Les_c5 labC5L1;                   //Lag(1) of five-category activity status
     @Enumerated(EnumType.STRING) @Column(name="labUnempFlagILO") private Indicator labUnempFlagILO; // ILO unemployment flag from initial population
-    @Transient private Double indPTRsL1; // Legacy lagged individual participation tax rate
-    @Transient private Double indPTRsPredictedL1; // Lagged predicted individual participation tax rate used by process J1
+    @Transient private Double indPTRsL1; // Lagged individual participation tax rate used by process J1
     @Enumerated(EnumType.STRING) private Les_c7_covid labC7Covid; //Activity (employment) status used in the Covid-19 models
     @Lag(field="labC4") @Transient private Les_c4 labC4L1;		//Lag(1) of activity_status
     @Lag(field="labC7Covid") @Transient private Les_c7_covid labC7CovidL1;     //Lag(1) of 7-category activity status
@@ -466,8 +465,6 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                     : Les_c5.Inactive;
         labC5L1 = labC5;
         labUnempFlagILO = originalPerson.labUnempFlagILO;
-        indPTRsL1 = originalPerson.indPTRsL1;
-        indPTRsPredictedL1 = originalPerson.indPTRsPredictedL1;
         if (demAge < Parameters.MIN_AGE_TO_LEAVE_EDUCATION)
             eduLeftEduFlag = false;
         else if (demAge > Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION)
@@ -3270,7 +3267,6 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         demNChildL1_demMaleFlag,
         demNChild0to2L1_demMaleFlag,
         indPTRsL1,
-        indPTRsPredictedL1,
         realGDPGrowth,
         unemploymentRate,
         // New-naming variables and interaction terms from refactored estimation files (PR #465)
@@ -4682,9 +4678,6 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             case indPTRsL1 -> {
                 return Objects.requireNonNullElse(indPTRsL1, 0.0);
             }
-            case indPTRsPredictedL1 -> {
-                return Objects.requireNonNullElse(indPTRsPredictedL1, 0.0);
-            }
             case wealthPrptyFlagL1 -> {
                 return Boolean.TRUE.equals(demPrptyFlagL1) ? 1. : 0.;
             }
@@ -5209,14 +5202,6 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setIndPTRsL1(Double indPTRsL1) {
         this.indPTRsL1 = indPTRsL1;
-    }
-
-    public Double getIndPTRsPredictedL1() {
-        return indPTRsPredictedL1;
-    }
-
-    public void setIndPTRsPredictedL1(Double indPTRsPredictedL1) {
-        this.indPTRsPredictedL1 = indPTRsPredictedL1;
     }
 
     public void setLabC7Covid(Les_c7_covid labC7Covid) { this.labC7Covid = labC7Covid; }
