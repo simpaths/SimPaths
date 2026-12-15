@@ -3,7 +3,7 @@
 *	FILE TO OBTAIN TRAINING DATA FOR SIMPATHS
 *
 *	AUTH: Justin van de Ven (JV)
-*	LAST EDIT: 4/12/2026 (DP)
+*	LAST EDIT: 14 Dec 2026 DP 
 *
 *******************************************************************************/
 
