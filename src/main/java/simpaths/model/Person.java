@@ -3482,7 +3482,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yPersAndPartnerGrossDiffMonthL1,
     }
 
-    Les_c5 getLaggedLabourStatusC5() {
+    public Les_c5 getLaggedLabourStatusC5() {
         if (labC5L1 != null)
             return labC5L1;
         if (Les_c4.EmployedOrSelfEmployed.equals(labC4L1))
@@ -5151,6 +5151,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
          else return 1;
     }
 
+    public Indicator getDemParentsKnownFlagL1() {
+        return this.demParentsKnownFlagL1;
+    }
+
     public void setDemMaleFlag(Gender demMaleFlag) {
         this.demMaleFlag = demMaleFlag;
     }
@@ -5196,8 +5200,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         this.labUnempFlagILO = labUnempFlagILO;
     }
 
-    public Double getIndPTRsL1() {
-        return indPTRsL1;
+    public double getIndPTRsL1() {
+        return Objects.requireNonNullElse(this.indPTRsL1, 0.0);
     }
 
     public void setIndPTRsL1(Double indPTRsL1) {
@@ -5244,6 +5248,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public Education getEduHighestC4() {
         return eduHighestC4;
+    }
+
+    public Education getEduHighestC4L1() {
+        return eduHighestC4L1;
     }
 
     public void setEduHighestC4(Education eduHighestC4) {
@@ -5622,6 +5630,11 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         }
         return val;
     }
+
+    public Double getHealthWbScore0to36L1() {
+        return this.healthWbScore0to36L1;
+    }
+
     public Double getDemLifeSatScore0to10() {
         Double val;
         if (demLifeSatScore0to10 == null) {
@@ -5648,6 +5661,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             val = healthPhysicalPcs;
         }
         return val;
+    }
+
+    public Double getDemLifeSatScore0to10L1() {
+        return demLifeSatScore0to10L1;
     }
 
 
@@ -5760,6 +5777,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return val;
     }
 
+    public double getCareHrsProvidedWeekL1() {
+        return Objects.requireNonNullElse(this.careHrsProvidedWeekL1, 0.0);
+    }
+
     public void setCareFromInformalFlag(boolean val) {
         careFromInformalFlag = val;
     }
@@ -5819,6 +5840,18 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         this.careNeedFlag = careNeedFlag;
     }
 
+    public Indicator getCareNeedFlagL1() {
+        return this.careNeedFlagL1;
+    }
+
+    public Indicator getCareProvidedFlagL1() {
+        return this.careProvidedFlagL1;
+    }
+
+    public SocialCareReceipt getCareReceivedFlag() {
+        return this.careReceivedFlag;
+    }
+
     public void setEduReturnFlag(Indicator eduReturnFlag) {
         this.eduReturnFlag = eduReturnFlag;
     }
@@ -5860,6 +5893,18 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         if (getPartner()!=null)
             return Dcpst.Partnered;
         return Dcpst.Single;
+    }
+
+    public Indicator getDemEnterPartnerFlagL1() {
+        return this.demEnterPartnerFlagL1;
+    }
+
+    public Dcpst getDemPartnerStatusL1() {
+        return this.demPartnerStatusL1;
+    }
+
+    public Dcpst getDemPartnerStatusL2() {
+        return this.demPartnerStatusL2;
     }
 
     public void setI_demPartnerStatus(Dcpst demPartnerStatus) {
@@ -5940,8 +5985,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yNonBenPersGrossMonth = val;
     }
 
-    public Double getYNonBenPersGrossMonthL1() {
-        return yNonBenPersGrossMonthL1;
+    public double getYNonBenPersGrossMonthL1() {
+        return Objects.requireNonNullElse(yNonBenPersGrossMonthL1, 0.0);
+    }
+
+    public double getyNonBenParentsGrossMonthL1() {
+        return Objects.requireNonNullElse(yNonBenParentsGrossMonthL1, 0.0);
     }
 
     public Double getYMiscPersGrossMonth() {
@@ -5962,8 +6011,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             throw new IllegalArgumentException("yMiscPersGrossMonth is not finite");
     }
 
-    public Double getYMiscPersGrossMonthL1() {
-        return yMiscPersGrossMonthL1;
+    public double getYMiscPersGrossMonthL1() {
+        return Objects.requireNonNullElse(yMiscPersGrossMonthL1, 0.0);
     }
 
     public double getYEmpPersGrossMonth() {
@@ -5992,6 +6041,22 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         wealthPensValue = v;
     }
 
+    public double getYCapitalPersMonthL1() {
+        return Objects.requireNonNullElse(this.yCapitalPersMonthL1, 0.0);
+    }
+
+    public double getYCapitalPersMonthL2() {
+        return Objects.requireNonNullElse(this.yCapitalPersMonthL2, 0.0);
+    }
+
+    public double getYPensPersGrossMonthL1() {
+        return Objects.requireNonNullElse(this.yPensPersGrossMonthL1, 0.0);
+    }
+
+    public double getYPensPersGrossMonthL2() {
+        return Objects.requireNonNullElse(this.yPensPersGrossMonthL2, 0.0);
+    }
+
     public double getYEmpPersGrossMonthL1() {
         return yEmpPersGrossMonthL1;
     }
@@ -6004,8 +6069,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return yEmpPersGrossMonthL3;
     }
 
-    public Double getYPersAndPartnerGrossDiffMonthL1() {
-        return yPersAndPartnerGrossDiffMonthL1;
+    public double getYPersAndPartnerGrossDiffMonthL1() {
+        return Objects.requireNonNullElse(this.yPersAndPartnerGrossDiffMonthL1, 0.0);
     }
 
     public Lesdf_c4 getLabStatusPartnerAndOwnC4() {
@@ -6042,6 +6107,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yNonBenPersGrossMonthL1 = val;
     }
 
+    public Education getEduHighestPartnerC4L1() {
+        return eduHighestPartnerC4L1;
+    }
+
     public void setEduHighestPartnerC4L1(Education eduHighestPartnerC4L1) {
         this.eduHighestPartnerC4L1 = eduHighestPartnerC4L1;
     }
@@ -6054,8 +6123,16 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yPersAndPartnerGrossDiffMonthL1 = val;
     }
 
+    public int getDemPartnerNYearL1() {
+        return Objects.requireNonNullElse(this.demPartnerNYearL1, 0);
+    }
+
     public void setDemPartnerNYearL1(Integer demPartnerNYearL1) {
         this.demPartnerNYearL1 = demPartnerNYearL1;
+    }
+
+    public int getDemAgePartnerDiffL1() {
+        return Objects.requireNonNullElse(this.demAgePartnerDiffL1, 0);
     }
 
     public void setDemAgePartnerDiffL1(Integer demAgePartnerDiffL1) {
@@ -6068,6 +6145,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setLabWageFullTimeHrly(double potentialHourlyEarnings) {
         this.labWageFullTimeHrly = potentialHourlyEarnings;
+    }
+
+    public boolean getDemPrptyFlagL1() {
+        return Objects.requireNonNullElse(this.demPrptyFlagL1, false);
     }
 
     public double getLabWageFullTimeHrlyL1() {
@@ -6301,6 +6382,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         }
     }
 
+    public LabourMarket getLabourMarket() {
+        return this.model.getLabourMarket();
+    }
+
     public void setI_demNchild0to17(Integer nbr) {
         i_demNchild0to17 = nbr;
     }
@@ -6308,7 +6393,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         i_demNChild0to2 = idctr;
     }
 
-    private Ydses_c5 getYBuQuintilesMonthC5L1() {
+    public Ydses_c5 getYBuQuintilesMonthC5L1() {
         if (model!=null) {
             if (benefitUnit==null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
@@ -6368,7 +6453,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return (benefitUnit != null) ? benefitUnit.getWealthPrptyFlagL1() : null;
     }
 
-    private Ydses_c5 getYBuQuintilesMonthC5Current() {
+    public Ydses_c5 getYBuQuintilesMonthC5Current() {
         if (model != null) {
             if (benefitUnit == null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
@@ -6384,7 +6469,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         i_yBuQuintilesC5 = yHhQuintilesC5L1;
     }
 
-    private Dhhtp_c4 getDemCompHhC4L1() {
+    public Dhhtp_c4 getDemCompHhC4L1() {
         if (model!=null) {
             if (benefitUnit==null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
@@ -6405,7 +6490,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         i_demCompHhC4L1 = demCompHhC4L1;
     }
 
-    private Integer getYPvrtyFlagL1() {
+    public Integer getYPvrtyFlagL1() {
         if (yPvrtyFlagL1 != null) return yPvrtyFlagL1;
         // No personal history yet (year 1, newborn, immigrant): fall back to the current unit's own lag
         // (non-null if it is an established unit the person has just joined), otherwise no signal.
@@ -6419,7 +6504,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     // Compare the person's own lagged income against the current unit's current value, rather than the
     // current unit's own lag, which is blank for a unit formed partway through this year.
-    private double getYearlyChangeInLogEDI() {
+    public double getYearlyChangeInLogEDI() {
         if (benefitUnit == null) return 0.;
         double current = benefitUnit.getEquivalisedDisposableIncomeYearly();
         Double lagged = getYDispEquivYearL1();
@@ -6430,14 +6515,14 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     // Exclude only missing values: a genuine fall below zero is a decrease, as in Stata (exp_incchange).
-    private boolean isDecreaseInYearlyEquivalisedDisposableIncome() {
+    public boolean isDecreaseInYearlyEquivalisedDisposableIncome() {
         if (benefitUnit == null) return false;
         Double current = benefitUnit.getYDispEquivYear();
         Double lagged = getYDispEquivYearL1();
         return (current != null && lagged != null && current < lagged);
     }
 
-    private Integer getNumberChildrenAllL1() {
+    public Integer getNumberChildrenAllL1() {
         if (benefitUnit != null) {
             if (numberChildrenAllL1 != null) return numberChildrenAllL1;
             if (demAge != null && demAge < Parameters.AGE_TO_BECOME_RESPONSIBLE) return 0;
@@ -6452,7 +6537,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         i_demNchild = nbr;
     }
 
-    private Integer getNumberChildrenAll() {
+    public Integer getNumberChildrenAll() {
         if (model != null) {
             if (benefitUnit==null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
@@ -6472,7 +6557,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         i_demNchild0to2L1 = nbr;
     }
 
-    private Integer getNumberChildren02L1() {
+    public Integer getNumberChildren02L1() {
         if (model != null) {
             if (benefitUnit==null)
                 throw new RuntimeException("attempt to access unassigned benefit unit");
@@ -6499,7 +6584,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         }
     }
 
-    private Double getInverseMillsRatio() {
+    public Double getInverseMillsRatio() {
 
         double score;
         if(Gender.Male.equals(demMaleFlag)) {
@@ -6727,7 +6812,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return (labWageOfferLowFlag !=null) && labWageOfferLowFlag;
     }
 
-    private boolean checkHighestParentalEducationEquals(Education ee) {
+    public boolean checkHighestParentalEducationEquals(Education ee) {
         if (eduHighestFatherC4 !=null && eduHighestMotherC4 !=null) {
             if (eduHighestFatherC4.getRank() > eduHighestMotherC4.getRank())
                 return ee.equals(eduHighestFatherC4);
@@ -6810,7 +6895,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public long getSeed() {return (statSeed !=null) ? statSeed : 0L;}
 
-    private Double gethealthPsyDstrss_lag1() {
+    public Double gethealthPsyDstrss_lag1() {
         if (healthPsyDstrss0to12L1 == null)
             throw new RuntimeException("attempt to access dhmGhq_lag1 before it has been initialised");
         return healthPsyDstrss0to12L1;
@@ -6980,7 +7065,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         }
     }
 
-    private Quintiles getEmploymentEarningsQuintile() {
+    public Quintiles getEmploymentEarningsQuintile() {
         return getEmploymentEarningsQuintile(false);
     }
 
@@ -7105,5 +7190,11 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setWealthNonPensValueL1(Double wealthNonPensValueL1) {
         this.wealthNonPensValueL1 = wealthNonPensValueL1;
+    }
+
+    public boolean hasReachedRetirementAge() {
+        var retirementAge = (int) Parameters.getTimeSeriesValue(this.getYear(), this.getDemMaleFlag().toString(),
+                TimeSeriesVariable.FixedRetirementAge);
+        return this.getDemAge() >= retirementAge;
     }
 }
