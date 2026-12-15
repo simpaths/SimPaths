@@ -167,6 +167,12 @@ Whether the education equations (E1a/E1b) should use parental rather than own-un
 
 `SimPathsModel.Processes.CalculateAtRiskOfPoverty` now runs right after `CalculateChangeInEDI` and before `FinancialDistress`. It calls `collector.calculateAtRiskOfPoverty()` and throws if no collector is attached. Any new process that reads the current poverty flag must be scheduled after this event. Unit tests don't run the yearly schedule, so only the integration test checks this ordering.
 
+### Leisure in the labour-supply utility
+
+The estimation do-files define leisure as `24*7 − lhw − aidhrs` (168 hours, no sleep deduction), so `Person.getLeisureHoursPerWeek()` uses `Parameters.LABOUR_SUPPLY_LEISURE_ENDOWMENT_WEEKLY` (168), not `HOURS_IN_WEEK` (126 waking hours, still used to cap informal care *received* in S2d and in the intertemporal module). The singles and adult-children samples set negative leisure to 0 and the couples sample does not; `BenefitUnit.leisureForLabourSupplyUtility` does the same (issue #599).
+
+The `labHrsWorkWeekL1_*` coefficients come from `asclogit ..., casevars(temp_l1_lhw [sp_temp_l1_lhw])` with `temp_l1_lhw = L1.lhw`: one coefficient per non-base alternative on the previous year's continuous weekly hours (`Person.getHoursWorkedWeeklyL1()`), not years worked (`getLiwwh()`). `BenefitUnit.LaggedHoursTerm` parses the names: `_k` for singles (alternative k), `_Male_XY` / `_Female_XY` for couples (male bracket X, female bracket Y, both must match). Brackets index `Labour.values()`; alternative 0 (`00`) is the base.
+
 ### Equivalence scale
 
 `BenefitUnit.getEquivalisedWeight()` and `Household.getEquivalisedDisposableIncomeYearly()` must both use the OECD scale: 1.0 for the first adult, 0.5 for each further person aged 14+, 0.3 per child under 14 (issue #541).
