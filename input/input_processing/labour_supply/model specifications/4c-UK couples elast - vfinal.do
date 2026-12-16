@@ -66,7 +66,7 @@ sp_hrs_36plus_temp_dhe_mcs
 
 */
 
-asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq) casevars(/*liwwh sp_liwwh liwwh2 sp_liwwh2*/ temp_l1_lhw sp_temp_l1_lhw ) nocons 
+asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq)  basealternative(0) casevars(/*liwwh sp_liwwh liwwh2 sp_liwwh2*/ temp_l1_lhw sp_temp_l1_lhw ) nocons 
 *****************************************************************************************************************************************************
 
 estat alt

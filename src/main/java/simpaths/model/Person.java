@@ -5497,17 +5497,18 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     /**
-     * Previous year's weekly labour supply, or null before it has been initialised (unlike
-     * {@link #getL1LabourSupplyHoursWeekly()}, which throws).
+     * Previous year's weekly labour supply, or null before it has been initialised.
      */
     public Labour getLabHrsWorkEnumWeekL1() {
         return labHrsWorkEnumWeekL1;
     }
 
-    public int getL1LabourSupplyHoursWeekly() {
-        if (labHrsWorkEnumWeekL1 ==null)
-            throw new RuntimeException("request for labourSupplyWeekly_L1 before it has been initialised");
-        return labHrsWorkEnumWeekL1.getHours(this);
+    /**
+     * Previous year's realised weekly hours of work, as {@code temp_l1_lhw = L1.lhw} in the
+     * labour-supply estimation (continuous, not the bracket's representative hours). 0 if unknown.
+     */
+    public double getHoursWorkedWeeklyL1() {
+        return (labHrsWorkWeekL1 != null && labHrsWorkWeekL1 > 0) ? (double) labHrsWorkWeekL1 : 0.0;
     }
 
     public int getLabourSupplyHoursWeekly() {
@@ -5903,6 +5904,16 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public boolean isPensioner() {
         return demPensionerFlag;
+    }
+
+    /**
+     * Pensioner indicator for the labour-supply utility terms FixedCost_Pensioner and HrsBelow36_Pensioner
+     * (single, _Male and _Female versions). The estimation's temp_pensioner2 flags receipt of any pension;
+     * Java approximates it by having reached state pension age OR demPensionerFlag (retired or in receipt
+     * of a private pension).
+     */
+    public double getLabourSupplyPensionerIndicator() {
+        return (getDoubleValue(Variables.Reached_Retirement_Age) > 0. || Boolean.TRUE.equals(demPensionerFlag)) ? 1. : 0.;
     }
     public void setDemPensionerFlag(boolean demPensionerFlag) {
         this.demPensionerFlag = demPensionerFlag;
@@ -6757,8 +6768,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         return ( (labHrsWorkWeek != null) && labHrsWorkWeek > 0 ) ? (double) labHrsWorkWeek : 0.0;
     }
 
+    /**
+     * Weekly leisure as defined in the labour-supply estimation: 168 hours minus hours worked and
+     * informal care provided. Not floored here; BenefitUnit floors it at zero for singles, as the
+     * estimation does for singles and adult children but not for couples.
+     */
     public double getLeisureHoursPerWeek() {
-        return Parameters.HOURS_IN_WEEK - getCareHoursProvidedWeekly() - getHoursWorkedWeekly();
+        return Parameters.LABOUR_SUPPLY_LEISURE_ENDOWMENT_WEEKLY - getCareHoursProvidedWeekly() - getHoursWorkedWeekly();
     }
 
     public void setSampleExit(SampleExit demExitSample) {

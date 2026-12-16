@@ -3755,7 +3755,7 @@ keep ivfio idhh idperson idpartner idfather idmother dct drgn1 dwt  dgn dgnsp da
     econ_benefits econ_benefits_nonuc econ_benefits_uc ///
 	sedcsmpl sedrsmpl scedsmpl obs_earnings_hourly l1_obs_earnings_hourly ///
 	dhh_owned dukfr dchpd dagpns dagpns_sp CPI lesnr_c2 dlltsd_sp dlltsd01_sp  flag* scghq2_dv_miss_flag ///
-	Int_Date dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls dot dot01 unemp unemp01 financial_distress new_rel ybunb parents_ypnb parents_known dnc02 dnc dhhtp_c4 dhhtp_c8 
+	Int_Date dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls dot dot01 unemp unemp01 financial_distress new_rel ybunb parents_ypnb parents_known dnc02 dnc dhhtp_c4 dhhtp_c8 demPensionerFlag
 
 sort swv idhh idperson 
 
@@ -3767,7 +3767,7 @@ foreach var in idhh idperson idpartner idfather idmother dct drgn1 dwt dgn dgnsp
 	ypnbihs_dv yptciihs_dv yplgrs_dv swv sedex ssscp sprfm sedag stm dagsp lhw l1_lhw pno ppno hgbioad1 hgbioad2 der obs_earnings_hourly l1_obs_earnings_hourly ///
 	dhh_owned econ_benefits econ_benefits_nonuc econ_benefits_uc ///
 	scghq2_dv_miss_flag dchpd dagpns dagpns_sp CPI lesnr_c2 dlltsd_sp dlltsd01_sp ypncp ypncp_lvl ypnoab ypnoab_lvl ybunb_asinh flag* dhe_mcs dhe_pcs dhe_mcssp dhe_pcssp dls ///
-	dot dot01 unemp unemp01 new_rel ybunb parents_ypnb parents_known dnc02 dnc dhhtp_c4 dhhtp_c8  {
+	dot dot01 unemp unemp01 new_rel ybunb parents_ypnb parents_known dnc02 dnc dhhtp_c4 dhhtp_c8 demPensionerFlag {
 		qui recode `var' (-9/-1=-9) (.=-9) 
 }
 

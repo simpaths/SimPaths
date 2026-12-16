@@ -167,6 +167,18 @@ Whether the education equations (E1a/E1b) should use parental rather than own-un
 
 `SimPathsModel.Processes.CalculateAtRiskOfPoverty` now runs right after `CalculateChangeInEDI` and before `FinancialDistress`. It calls `collector.calculateAtRiskOfPoverty()` and throws if no collector is attached. Any new process that reads the current poverty flag must be scheduled after this event. Unit tests don't run the yearly schedule, so only the integration test checks this ordering.
 
+### Leisure in the labour-supply utility
+
+The estimation do-files define leisure as `24*7 − lhw − aidhrs` (168 hours, no sleep deduction), so `Person.getLeisureHoursPerWeek()` uses `Parameters.LABOUR_SUPPLY_LEISURE_ENDOWMENT_WEEKLY` (168), not `HOURS_IN_WEEK` (126 waking hours, still used to cap informal care *received* in S2d and in the intertemporal module). The singles and adult-children samples set negative leisure to 0 and the couples sample does not; `BenefitUnit.leisureForLabourSupplyUtility` does the same (issue #599).
+
+The `labHrsWorkWeekL1_*` coefficients come from `asclogit ..., casevars(temp_l1_lhw [sp_temp_l1_lhw])` with `temp_l1_lhw = L1.lhw`: one coefficient per non-base alternative on the previous year's continuous weekly hours (`Person.getHoursWorkedWeeklyL1()`), not years worked (`getLiwwh()`). `BenefitUnit.LaggedHoursTerm` parses the names: `_k` for singles (alternative k), `_Male_XY` / `_Female_XY` for couples (male bracket X, female bracket Y, both must match). Brackets index `Labour.values()`; alternative 0 (`00`) is the base.
+
+The `SingleDep` sheet (`4b`, singles with a dependent partner) is estimated on the one partner at risk of work in a couple and applied to such couples, so its single-person terms (`Leisure`, `FixedCost_Disabled`, `HrsBelow36_HealthPhysicalPcs`, ...) read that partner via `BenefitUnit.getSingleUtilityAdultOrNull()`, not only the adult of a single unit.
+
+All income terms of the labour-supply utility (`IncomeDiv100`, `IncomeSqDiv10000`, the leisure × income and income × demographics interactions) use disposable income only (`getDisposableIncomeMonthlyUpratedToBasePriceYear()`), as `hhcon` (summed `ils_dispy`) in the estimation. Childcare and social care costs are not subtracted there; they enter only through the tax-donor match.
+
+The pensioner terms (`FixedCost_Pensioner`, `HrsBelow36_Pensioner`, mapped to `FixedCost_RetirementAge` / `Hrs_below36_RetirementAge` and their `_Male`/`_Female` versions) use `Person.getLabourSupplyPensionerIndicator()`: reached state pension age OR `demPensionerFlag`. This approximates Stata's `temp_pensioner2` (receives any pension).
+
 ### Equivalence scale
 
 `BenefitUnit.getEquivalisedWeight()` and `Household.getEquivalisedDisposableIncomeYearly()` must both use the OECD scale: 1.0 for the first adult, 0.5 for each further person aged 14+, 0.3 per child under 14 (issue #541).

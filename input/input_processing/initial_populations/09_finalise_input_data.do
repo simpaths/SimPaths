@@ -6,7 +6,7 @@
 * COUNTRY:              UK
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          22  Oct 2026 DP 
+* LAST UPDATE:          14 Dec 2026 DP 
 * NOTE:					Called from 00_master.do - see master file for further details
 ***************************************************************************************
 
@@ -332,6 +332,7 @@ forvalues yy = $firstSimYear/$lastSimYear {
 	
 	
 /*Rename variables following the new Codebook */
+
 	* --- Identifiers ---
 rename idhh idHh
 rename idbenefitunit idBu
@@ -387,6 +388,7 @@ rename les_c4 labC4
 rename les_c5 labC5                               
 //rename lessp_c4 labStatusPartnerC4
 rename adultchildflag demAdultChildFlag
+//demPensionerFlag doesn't need renaming 
 //rename multiplier demPopSurveyShare
 rename dwt wgtHhCross
 rename dot demEthnC4
