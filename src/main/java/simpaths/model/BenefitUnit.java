@@ -2989,25 +2989,18 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return (getMaleLeisureHoursWeekly()) * (getFemaleLeisureHoursWeekly());
             }
             case Leisure -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMaleLeisureHoursWeekly();
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemaleLeisureHoursWeekly();
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult == null ? 0. : leisureForLabourSupplyUtility(adult.getLeisureHoursPerWeek(), true);
             }
             case LeisureSq -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMaleLeisureHoursWeekly() * getMaleLeisureHoursWeekly();
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemaleLeisureHoursWeekly() * getFemaleLeisureHoursWeekly();
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                if (adult == null) return 0.;
+                double leisure = leisureForLabourSupplyUtility(adult.getLeisureHoursPerWeek(), true);
+                return leisure * leisure;
             }
             case Leisure_IncomeDiv100 -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMaleLeisureHoursWeekly() * getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemaleLeisureHoursWeekly() * getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult == null ? 0. : leisureForLabourSupplyUtility(adult.getLeisureHoursPerWeek(), true) * getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
             }
             case FemaleLeisure -> {                            //24*7 - labour supply weekly for Female
                 return getFemaleLeisureHoursWeekly();
@@ -3134,18 +3127,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 } else return 0.;
             }
             case FixedCost_Disabled -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0) ? getMale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0) ? getFemale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 ? adult.getHealthDsblLongtermFlag().ordinal() : 0.;
             }
             case FixedCost_RetirementAge -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0) ? getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0) ? getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 ? adult.getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
             }
             case FixedCost_Disabled_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0) {
@@ -3336,18 +3323,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 }
             }
             case Hrs_below36_Disabled -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) ? getMale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) ? getFemale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getHealthDsblLongtermFlag().ordinal() : 0.;
             }
             case Hrs_below36_RetirementAge -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) ? getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) ? getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
             }
             case Hrs_below36_Disabled_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
@@ -3360,21 +3341,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 } else return 0.;
             }
             case Hrs36Plus_HealthMentalMcs -> {
-                Person adult = getSingleAdultOrNull();
+                Person adult = getSingleUtilityAdultOrNull();
                 return adult != null && adult.getLabourSupplyHoursWeekly() >= 36 ? adult.getHealthMentalMcs() : 0.;
             }
             case Hrs36Plus_HealthPhysicalPcs -> {
-                Person adult = getSingleAdultOrNull();
+                Person adult = getSingleUtilityAdultOrNull();
                 return adult != null && adult.getLabourSupplyHoursWeekly() >= 36 ? adult.getHealthPhysicalPcs() : 0.;
             }
             case HrsBelow36_HealthMentalMcs -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
-                            ? getMale().getHealthMentalMcs() : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
-                            ? getFemale().getHealthMentalMcs() : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getHealthMentalMcs() : 0.;
             }
             case HrsBelow36_HealthMentalMcs_Male -> {
                 return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
@@ -3385,13 +3361,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                         ? getFemale().getHealthMentalMcs() : 0.;
             }
             case HrsBelow36_HealthPhysicalPcs -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
-                            ? getMale().getHealthPhysicalPcs() : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
-                            ? getFemale().getHealthPhysicalPcs() : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getHealthPhysicalPcs() : 0.;
             }
             case HrsBelow36_HealthPhysicalPcs_Male -> {
                 return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
@@ -4087,12 +4058,27 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 (female != null) ? female.getHoursWorkedWeeklyL1() : 0.0);
     }
 
-    /** The adult of a single-adult benefit unit, or null for a couple. */
-    private Person getSingleAdultOrNull() {
+    /**
+     * The adult described by the single-person labour-supply terms (Leisure, FixedCost_Disabled,
+     * HrsBelow36_HealthPhysicalPcs, ...): the only adult of a single unit, or, in a couple where
+     * only one partner is at risk of work, that partner. The SingleDep equation (4b, singles with a
+     * dependent partner) is estimated on that partner and applied to these couples. Null for a
+     * couple where both or neither partner is at risk of work.
+     */
+    private Person getSingleUtilityAdultOrNull() {
         Person male = getMale();
         Person female = getFemale();
+        return singleUtilityAdult(male, female,
+                male != null && female != null && male.atRiskOfWork(),
+                male != null && female != null && female.atRiskOfWork());
+    }
+
+    static <P> P singleUtilityAdult(P male, P female, boolean maleAtRiskOfWork, boolean femaleAtRiskOfWork) {
         if (male != null && female == null) return male;
         if (female != null && male == null) return female;
+        if (male == null) return null;
+        if (maleAtRiskOfWork && !femaleAtRiskOfWork) return male;
+        if (femaleAtRiskOfWork && !maleAtRiskOfWork) return female;
         return null;
     }
 

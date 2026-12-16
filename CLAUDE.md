@@ -173,6 +173,8 @@ The estimation do-files define leisure as `24*7 − lhw − aidhrs` (168 hours, 
 
 The `labHrsWorkWeekL1_*` coefficients come from `asclogit ..., casevars(temp_l1_lhw [sp_temp_l1_lhw])` with `temp_l1_lhw = L1.lhw`: one coefficient per non-base alternative on the previous year's continuous weekly hours (`Person.getHoursWorkedWeeklyL1()`), not years worked (`getLiwwh()`). `BenefitUnit.LaggedHoursTerm` parses the names: `_k` for singles (alternative k), `_Male_XY` / `_Female_XY` for couples (male bracket X, female bracket Y, both must match). Brackets index `Labour.values()`; alternative 0 (`00`) is the base.
 
+The `SingleDep` sheet (`4b`, singles with a dependent partner) is estimated on the one partner at risk of work in a couple and applied to such couples, so its single-person terms (`Leisure`, `FixedCost_Disabled`, `HrsBelow36_HealthPhysicalPcs`, ...) read that partner via `BenefitUnit.getSingleUtilityAdultOrNull()`, not only the adult of a single unit.
+
 ### Equivalence scale
 
 `BenefitUnit.getEquivalisedWeight()` and `Household.getEquivalisedDisposableIncomeYearly()` must both use the OECD scale: 1.0 for the first adult, 0.5 for each further person aged 14+, 0.3 per child under 14 (issue #541).
