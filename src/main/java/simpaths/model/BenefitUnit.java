@@ -2804,15 +2804,14 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 Person ref = getRefPerson();
                 return  (ref.getDemAge() >= 80) ? 1. : 0.;
             }
+            // Labour-supply utility income terms: disposable income only, as hhcon (summed ils_dispy) in the
+            // estimation, so the same income as in the leisure x income terms; care costs are not subtracted.
             case IncomeDiv100 -> {                             //Disposable monthly income from donor household divided by 100
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
             }
             case IncomeSqDiv10000 -> {                        //Income squared divided by 10000
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                            getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) *
-                        (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                            getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * 1.e-4;
+                double income = getDisposableIncomeMonthlyUpratedToBasePriceYear();
+                return income * income * 1.e-4;
             }
             case IncomeDiv100_MeanPartnersAgeDiv100 -> {        //Income divided by 100 interacted with mean age of male and female in the household divided by 100
                 if(getFemale() == null) {        //Single so no need for mean age
@@ -2835,12 +2834,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 }
             }
             case IncomeDiv100_NChildren017, IncomeDiv100_dnc -> {                 //Income divided by 100 interacted with the number of children aged 0-17
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * (double)getNumberChildren(0,17) * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * (double)getNumberChildren(0,17) * 1.e-2;
             }
             case IncomeDiv100_DChildren2Under -> {            //Income divided by 100 interacted with dummy for presence of children aged 0-2 in the household
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getIndicatorChildren(0,2).ordinal() * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getIndicatorChildren(0,2).ordinal() * 1.e-2;
             }
 
             case AlignmentFixedCostMen -> {
@@ -3132,7 +3129,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCost_RetirementAge -> {
                 Person adult = getSingleUtilityAdultOrNull();
-                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 ? adult.getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 ? adult.getLabourSupplyPensionerIndicator() : 0.;
             }
             case FixedCost_Disabled_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0) {
@@ -3146,12 +3143,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCost_RetirementAge_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0) {
-                    return getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getMale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case FixedCost_RetirementAge_Female -> {
                 if (getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0) {
-                    return getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getFemale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case FixedCostMale_NorthernRegions -> {
@@ -3328,7 +3325,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case Hrs_below36_RetirementAge -> {
                 Person adult = getSingleUtilityAdultOrNull();
-                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getLabourSupplyPensionerIndicator() : 0.;
             }
             case Hrs_below36_Disabled_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
@@ -3374,12 +3371,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case Hrs_below36_RetirementAge_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
-                    return getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getMale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case Hrs_below36_RetirementAge_Female -> {
                 if (getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) {
-                    return getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getFemale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case HoursMaleByIncome -> {
@@ -3511,24 +3508,19 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 // Additional variables for re-estimated LS processes
             }
             case IncomeDiv100_MaleAgeDiv100 -> {
-                    return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                            getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getMale().getDemAge() * 1.e-4;
+                    return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getMale().getDemAge() * 1.e-4;
             }
             case IncomeDiv100_MaleAgeSqDiv10000 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getMale().getDemAge() * 1.e-6;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getMale().getDemAge() * 1.e-6;
             }
             case IncomeDiv100_FemaleAgeDiv100 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getFemale().getDemAge() * 1.e-4;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getFemale().getDemAge() * 1.e-4;
             }
             case IncomeDiv100_FemaleAgeSqDiv10000 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getFemale().getDemAge() * 1.e-6;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getFemale().getDemAge() * 1.e-6;
             }
             case IncomeDiv100_dnc02 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getIndicatorChildren(0,1).ordinal() * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getIndicatorChildren(0,1).ordinal() * 1.e-2;
             }
             case LnDispInc -> {
                 if (yDispMonth == null)
@@ -4657,17 +4649,6 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     public double getAdjustedDisposableIncomeMonthlyUpratedToBasePriceYear() {
         return getDisposableIncomeMonthlyUpratedToBasePriceYear();
-    }
-
-    public double getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear() {
-        double cost = 0.0;
-        if (Parameters.flagFormalChildcare)
-            cost += xChildCareWeek;
-        if (Parameters.flagSocialCare)
-            cost += xCareWeek;
-        if (Math.abs(cost) > 0.01)
-            cost *= Parameters.WEEKS_PER_MONTH / Parameters.getTimeSeriesValue(model.getYear(), TimeSeriesVariable.Inflation);
-        return cost;
     }
 
     void setStates() {

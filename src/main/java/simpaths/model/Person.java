@@ -5905,6 +5905,16 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     public boolean isPensioner() {
         return demPensionerFlag;
     }
+
+    /**
+     * Pensioner indicator for the labour-supply utility terms FixedCost_Pensioner and HrsBelow36_Pensioner
+     * (single, _Male and _Female versions). The estimation's temp_pensioner2 flags receipt of any pension;
+     * Java approximates it by having reached state pension age OR demPensionerFlag (retired or in receipt
+     * of a private pension).
+     */
+    public double getLabourSupplyPensionerIndicator() {
+        return (getDoubleValue(Variables.Reached_Retirement_Age) > 0. || Boolean.TRUE.equals(demPensionerFlag)) ? 1. : 0.;
+    }
     public void setDemPensionerFlag(boolean demPensionerFlag) {
         this.demPensionerFlag = demPensionerFlag;
     }
