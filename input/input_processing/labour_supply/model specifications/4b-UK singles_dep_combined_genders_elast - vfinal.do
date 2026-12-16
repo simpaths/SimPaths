@@ -71,7 +71,7 @@ hrs_below36_temp_dhe_mcs
 
 // fixc_temp_dhe_pcs fixc_temp_dhe_mcs hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs hrs_below36_temp_dhe_pcs hrs_below36_temp_dhe_mcs hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs
 
-asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq) /*casevars(liwwh liwwh2 temp_l1_lhw)*/ nocons 
+asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq)  basealternative(0) /*casevars(liwwh liwwh2 temp_l1_lhw)*/ nocons 
 ****************************************************************************************************************
 
 estat alt

@@ -76,7 +76,7 @@ hrs_36plus_temp_dhe_mcs
 
 //fixc_temp_dhe_pcs fixc_temp_dhe_mcs fixed_cost  fixed_cost hrs_36plus hrs_below36 hrs_below36_temp_dhe_pcs hrs_below36_temp_dhe_mcs
 
-asclogit temp_choicehh  $vars  if dgn==`gender', case(temp_idorigperson2) alt(temp_seq) casevars(/*liwwh liwwh2*/ temp_l1_lhw) nocons 
+asclogit temp_choicehh  $vars  if dgn==`gender', case(temp_idorigperson2) alt(temp_seq) basealternative(0) casevars(/*liwwh liwwh2*/ temp_l1_lhw) nocons 
  
 ********************************************************************************************************************************
 //hhcon_100_age_100 hhcon_100_age2_10000hhcon_100_temp_n_ch hhcon_100_temp_d_ch2 temp_dhe_pcs temp_dhe_mcs 
