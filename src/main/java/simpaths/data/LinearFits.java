@@ -13,6 +13,7 @@ import microsim.dev.statistics.regression.Regressor;
 import simpaths.model.Person;
 
 public class LinearFits {
+    final LinearFit<Person> regLifetimeIncome1a, regLifetimeIncome1b, regLifetimeIncome2a, regLifetimeIncome2b;
     final LinearFit<Person> regWagesMalesE;
 
     private static Path regfile(String filename) {
@@ -34,6 +35,11 @@ public class LinearFits {
     }
 
     public LinearFits(RandomGenerator rng) throws IOException {
+        regLifetimeIncome1a = lfPerson("reg_lifetime_incomes.xlsx", "LI1a", rng);
+        regLifetimeIncome1b = lfPerson("reg_lifetime_incomes.xlsx", "LI1b", rng);
+        regLifetimeIncome2a = lfPerson("reg_lifetime_incomes.xlsx", "LI2a", rng);
+        regLifetimeIncome2b = lfPerson("reg_lifetime_incomes.xlsx", "LI2b", rng);
+
         regWagesMalesE = lfPerson("reg_wages.xlsx", "W1mb", rng);
     }
 }
