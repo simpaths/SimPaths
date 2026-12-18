@@ -30,6 +30,18 @@ popSize: 50000            # simulated population size (larger = more accurate, s
 
 model_args:
 
+  # --- WELLSIM macro model ---
+  # UK bundles cover 2011Q1–2023Q1. Match the bundle directory to startYear.
+  # For a 2011 start, set mm_macroBundleDir to "input/UK/MacroModel-2011q1".
+#    mm_macroModel: "off"             # off | ramsey | dsge | ramsey_dsge
+#    mm_macroBundleDir: ""            # empty uses the 2023Q1 bundle at input/UK/MacroModel
+#    mm_dsgeShockScenario: ""         # DSGE shock CSV in the selected bundle
+#    mm_ramseyScenario: ""            # Ramsey scenario CSV in the selected bundle
+#    mm_useMacroPathRecorder: false   # write MacroPaths.csv, also available with macro mode off
+#    mm_macroLogging: "off"           # off | state | verbose
+#    mm_ramseyFeedbackPersistence: 1.0
+#    mm_ramseyFeedbackReferenceYear: 0  # 0 uses the first year with a UK labour-market update
+
   # --- Time trend controls ---
 #    maxAge: 130                              # maximum age kept in simulation; persons above this are removed
 #    fixTimeTrend: true                       # if true, freezes the time trend in regression equations
