@@ -166,6 +166,7 @@ wealth_args:
 innovation_args:
 #    randomSeedInnov: true                # if true, increment randomSeed by 1 for each successive run
                                           # (default true — each run gets a distinct seed)
+#    randomSeedStep: 10                   # the change in randomSeedFixed per multi-run simulation
 #    flagDatabaseSetup: false             # if true, run database setup instead of simulation
                                           # (equivalent to -DBSetup on the command line)
 #    intertemporalElasticityInnov: false  # if true, applies interest rate shocks across runs:
@@ -213,6 +214,7 @@ collector_args:
 # ── parameter_args: file paths and global flags ───────────────────────────────
 
 parameter_args:
+#  bootstrapAll: false
 #  input_directory: input                                         # path to input data folder
 #  input_directory_initial_populations: input/InitialPopulations  # path to initial population CSVs
 #  ukmod_output_directory: input/UKMOD/UKMODoutput    # path to UKMOD output files

@@ -369,6 +369,7 @@ public class Parameters {
     //Bootstrap all the regression coefficients if true
 
     public static boolean bootstrapAll = false;
+    public static boolean multiRunMode = false;
 
     //Scheduling
     public static final int MODEL_ORDERING = 0;

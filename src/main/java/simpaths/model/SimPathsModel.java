@@ -1606,7 +1606,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         // initialise objects
 
         long seed0 = SimulationEngine.getRnd().nextLong();
-        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalBenefitUnit.getSeed() : seed0;
+        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry) && !Parameters.multiRunMode) ? originalBenefitUnit.getSeed() : seed0;
 
         BenefitUnit newBenefitUnit = new BenefitUnit(originalBenefitUnit, seed, sampleEntry);
         newBenefitUnit.setHousehold(newHousehold);
@@ -1618,7 +1618,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         for (Person originalPerson : originalPersons) {
 
             seed0 = SimulationEngine.getRnd().nextLong();
-            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalPerson.getSeed() : seed0;
+            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry) && !Parameters.multiRunMode) ? originalPerson.getSeed() : seed0;
             Person newPerson = new Person(originalPerson, seed, sampleEntry);
             newPerson.setBenefitUnit(newBenefitUnit);
             persons.add(newPerson);
