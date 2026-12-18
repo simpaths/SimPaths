@@ -451,7 +451,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         // creates initial population (Person and BenefitUnit objects) based on data in input database.
         // Note that the population may be cropped to simulate a smaller population depending on user choices in the GUI.
         ignoreTargetsAtPopulationLoad = !alignPopulation;
-        createInitialPopulationDataStructures();
+         createInitialPopulationDataStructures();
         newbornHealthDonors = new NewbornHealthDonors(persons);
         elapsedTime1 = System.currentTimeMillis();
         System.out.println("Time to create initial population structures: " + (elapsedTime1 - elapsedTime0)/1000. + " seconds.");
@@ -1558,7 +1558,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     /**********************************************************
      *
-     * METHOD TO CLONE EXISTING HOUSEHOLD AND ADD TO SIMULATED POPULATION
+     * METHOD TO CLONE EXISTING HOUSEHOLD AND ADD TO SIMULATED POPULATION - used for population initialisation
      *
      *********************************************************/
     private void cloneHousehold(Household originalHousehold, SampleEntry sampleEntry) {
@@ -1584,7 +1584,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     /**********************************************************
      *
-     * METHOD TO CLONE EXISTING BENEFIT UNIT AND ADD TO SIMULATED POPULATION
+     * METHOD TO CLONE EXISTING BENEFIT UNIT AND ADD TO SIMULATED POPULATION - used for population alignment
      *
      *********************************************************/
     private BenefitUnit cloneBenefitUnit(BenefitUnit originalBenefitUnit, Household newHousehold, SampleEntry sampleEntry) {
@@ -1605,8 +1605,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // initialise objects
 
-        double seed0 = SimulationEngine.getRnd().nextDouble();
-        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalBenefitUnit.getSeed() : (long)(seed0*100000);
+        long seed0 = SimulationEngine.getRnd().nextLong();
+        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry) && !Parameters.multiRunMode) ? originalBenefitUnit.getSeed() : seed0;
 
         BenefitUnit newBenefitUnit = new BenefitUnit(originalBenefitUnit, seed, sampleEntry);
         newBenefitUnit.setHousehold(newHousehold);
@@ -1617,8 +1617,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         Set<Person> originalPersons = originalBenefitUnit.getMembers();
         for (Person originalPerson : originalPersons) {
 
-            seed0 = SimulationEngine.getRnd().nextDouble();
-            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalPerson.getSeed() : (long)(seed0*100000);
+            seed0 = SimulationEngine.getRnd().nextLong();
+            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry) && !Parameters.multiRunMode) ? originalPerson.getSeed() : seed0;
             Person newPerson = new Person(originalPerson, seed, sampleEntry);
             newPerson.setBenefitUnit(newBenefitUnit);
             persons.add(newPerson);
