@@ -134,6 +134,7 @@ nav:
           - Wealth: overview/modules/wealth.md
           - Mental Health: overview/modules/mental-health.md
           - Statistical Display: overview/modules/statistical-display.md
+      - European Models: overview/eu-model.md
       - Model Parameterisation: overview/parameterisation.md
       - Development Roadmap: overview/roadmap.md
       - How to Cite: overview/how-to-cite.md

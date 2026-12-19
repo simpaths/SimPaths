@@ -20,6 +20,8 @@ For people who have reached the model's minimum age for this process and have le
 
 Self-rated health and disability are updated together in the UK health process.
 
+The European models define disability from self-reported inability to work and exclude retired people; see [European Models](../eu-model.md#retirement-and-disability).
+
 ## Process diagram
 
 The diagram shows the UK health and disability process.

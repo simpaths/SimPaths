@@ -31,3 +31,7 @@ The [tax–benefit donor files](tax-benefit-donors-uk.md) contain UKMOD results 
 Review the [model parameters and alignment targets](../../overview/parameterisation.md) for your study period. Record the code revision, input releases, policy schedule and run settings together.
 
 Once the inputs are ready, [set up a single run](../../user-guide/single-runs.md) or [configure an experiment](../../user-guide/multiple-runs.md) with a chosen population size, start and end years, seed and output settings.
+
+## European models
+
+The European models for Poland, Spain and Italy are run from the SimPathsEU repository, with EU-SILC populations and EUROMOD donors. See [European Models](../../overview/eu-model.md#input-data).
