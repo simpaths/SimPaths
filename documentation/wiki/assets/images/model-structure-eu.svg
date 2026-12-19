@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1078" viewBox="-28 -115 365 281" class="eu-model-structure" role="img" aria-labelledby="eu-structure-title" aria-describedby="eu-structure-desc" data-search-exclude="">
+<title id="eu-structure-title">SimPaths EU model structure</title>
+<desc id="eu-structure-desc">Conceptual annual module cycle of the European models for Poland, Spain and Italy, laid out as in the UK diagram. From the start, the cycle runs through the demographic, education, health, household composition and retirement modules, then the macro module, labour supply and income and consumption, and back to the demographic module in the next year. Home ownership is part of household composition. Taxes and benefits are imputed from EUROMOD results. Circles group processes; arrows do not specify the exact execution schedule.</desc>
+<defs><marker id="eu-structure-arrow" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L5 2.5L0 5Z" fill="#263238"/></marker></defs>
+<rect x="-28" y="-115" width="365" height="281" fill="white"/>
+<g stroke="#263238" stroke-width=".28" fill="none" marker-end="url(#eu-structure-arrow)"><path d="M204.43 -89.36V-74.08"/><path d="M229.36 -49.15H279.5V-15.88"/><path d="M254.2 9.42H228.25"/><path d="M178.87 9.42H155.49"/><path d="M128.49 36.42V72.5H180.04"/><path d="M229.42 72.5H282.42V110.23"/><path d="M257.73 134.92H224.09"/><path d="M104.11 134.92H39V97"/><path d="M39 45V-49.15H179.5"/></g>
+<rect x="104.10857391357422" y="111.98883056640625" width="119.97419738769531" height="45.861114501953125" rx="22.930557250976562" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="204.42767333984375" cy="-49.152774810791016" rx="24.930553436279297" ry="24.930553436279297" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="279.5034484863281" cy="9.416278839111328" rx="25.303890228271484" ry="25.303890228271484" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="203.56192016601562" cy="9.416278839111328" rx="24.694442749023438" ry="24.694442749023438" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="128.48565673828125" cy="9.416278839111328" rx="27" ry="27" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="204.73388671875" cy="72.50497436523438" rx="24.694442749023438" ry="24.694442749023438" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="282.4222412109375" cy="134.9193878173828" rx="24.694442749023438" ry="24.694442749023438" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<ellipse cx="39" cy="71" rx="26" ry="26" fill="#e5f2ff" stroke="#263238" stroke-width=".4"/>
+<path d="M204.42767333984375 -109.3611068725586L222.42767333984375 -99.3611068725586L204.42767333984375 -89.3611068725586L186.42767333984375 -99.3611068725586Z" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="186.42767333984375" y="-70.55555725097656" width="36" height="10.0111083984375" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="186.42767333984375" y="-58.73137664794922" width="36" height="10.0111083984375" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="186.9722137451172" y="-47.33888626098633" width="36" height="10.0111083984375" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="185.4722137451172" y="-36.23332977294922" width="39" height="10.0111083984375" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="261.5034484863281" y="-4.928533554077148" width="36" height="10.383331298828125" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="261.5034484863281" y="11.046453475952148" width="36" height="10.383331298828125" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="184.5" y="0.6200000000000001" width="39" height="7.6" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="186" y="10.620000000000001" width="36" height="7.6" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="110.55044555664062" y="-9.68" width="36" height="10" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="110.55044555664062" y="1.3199999999999994" width="36" height="8.4" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="110.55044555664062" y="10.719999999999999" width="36" height="8.4" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="110.55044555664062" y="20.12" width="36" height="8.4" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="186.42417907714844" y="57.278900146484375" width="36" height="10.383331298828125" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="186.42767333984375" y="74.56002044677734" width="36" height="10.106643676757812" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="263.4222412109375" y="128.92" width="38" height="12" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="119.14404296875" y="119.19713592529297" width="36" height="10.383331298828125" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="175.6321258544922" y="119.19713592529297" width="36" height="10.383331298828125" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="175.6321258544922" y="140.80087280273438" width="36" height="10.383331298828125" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="116.28467178344727" y="142.03823471069336" width="41.71874237060547" height="7.908607482910156" rx="3.954303741455078" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="20" y="60.2" width="38" height="9.6" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<rect x="20" y="72.2" width="38" height="9.6" rx="0" fill="white" stroke="#263238" stroke-width=".4"/>
+<g stroke="#263238" stroke-width=".28" fill="none" marker-end="url(#eu-structure-arrow)"><path d="M193.63 129.58V140.8"/><path d="M175.63 145.99H158"/><path d="M137.14 142.04V129.58"/></g>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.42767333984375" y="-97.82">Start</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.42767333984375" y="-64.01">Ageing</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.42767333984375" y="-52.19">Death</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.9722137451172" y="-40.79">Internal mobility</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.9722137451172" y="-29.69">External migration</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="279.5034484863281" y="1.8">Student status</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="279.5034484863281" y="15.43">Educational</tspan><tspan x="279.5034484863281" y="20.13">achievement</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204" y="5.96">Self-rated health</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204" y="15.96">Disability</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="128.55044555664062" y="-5.49">Leaving parental</tspan><tspan x="128.55044555664062" y="-0.79">home</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="128.55044555664062" y="7.06">Partnership</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="128.55044555664062" y="16.46">Fertility</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="128.55044555664062" y="25.86">Home ownership</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.42417907714844" y="64.01">Retirement</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="204.42767333984375" y="81.15">Public pensions</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="282.4222412109375" y="134.11">Long term</tspan><tspan x="282.4222412109375" y="138.81">growth</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="137.14404296875" y="125.93">Hours supplied</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="193.6321258544922" y="125.93">Wages</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="193.6321258544922" y="147.53">Taxes &amp; Benefits</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="137.14404296875" y="147.53">Potential income</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="39" y="66.54">Disposable income</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="39" y="78.54">Consumption</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="162.8383331298828" y="-69.78">Demographic</tspan><tspan x="162.8383331298828" y="-65.08">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="313.3258361816406" y="-4.04">Education</tspan><tspan x="313.3258361816406" y="0.66">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="165.15956115722656" y="-4.04">Health</tspan><tspan x="165.15956115722656" y="0.66">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="88.19444274902344" y="-6.65">Household</tspan><tspan x="88.19444274902344" y="-1.95">composition</tspan><tspan x="88.19444274902344" y="2.75">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="236.36109924316406" y="50.96">Retirement</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="317.70001220703125" y="114.56">Macro</tspan><tspan x="317.70001220703125" y="119.26">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="92.08761596679688" y="114.76">Labour supply</tspan><tspan x="92.08761596679688" y="119.46">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.5" font-weight="700" fill="#18252b"><tspan x="-3.5" y="54.88">Income and</tspan><tspan x="-3.5" y="59.58">consumption</tspan><tspan x="-3.5" y="64.28">module</tspan></text>
+<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="4.4" font-weight="400" fill="#18252b"><tspan x="151.49444580078125" y="-52.19">t+1</tspan></text>
+<g font-family="Arial, Helvetica, sans-serif" fill="#18252b"><text x="-18" y="-102" font-size="5.4" font-weight="700">SimPaths EU</text><text x="-18" y="-95" font-size="4">Model structure · Poland, Spain and Italy · December 2026</text></g>
+</svg>

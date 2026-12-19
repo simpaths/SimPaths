@@ -10,7 +10,7 @@ hide:
 
 SimPaths is an open-source framework for modelling individual and household life course events. It projects life histories, tracing changes in people’s careers, family relationships, health and financial circumstances. Researchers can compare tax and benefit policies and test how sensitive the projections are to parameter estimates. The modular design also lets them vary how SimPaths models decisions about work, leisure, consumption and saving.
 
-The framework is coded in Java using the [JAS-mine](../jasmine-reference/index.md) simulation libraries. The [UK model](#model-structure) and its European counterparts share this framework, with country-specific data, estimated relationships and policy systems. Module availability also differs: the mental-health, social-care and separate asset projections described here are UK extensions.
+The framework is coded in Java using the [JAS-mine](../jasmine-reference/index.md) simulation libraries. The [UK model](#model-structure) and its [European counterparts](eu-model.md) for Poland, Spain and Italy share this framework, with country-specific data, estimated relationships and policy systems. Module availability also differs: the mental-health, social-care and separate asset projections described here are UK extensions.
 
 <div class="module-diagram__heading" markdown>
 ## UK model structure {#model-structure}

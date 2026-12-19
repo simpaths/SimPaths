@@ -16,6 +16,8 @@ With implicit expectations, entry to retirement is described by a probit model. 
 
 With explicit forward-looking expectations, retirement is treated as a control variable. Retired people may receive pension income under either specification.
 
+In the European models, retirement is permanent and retired people leave the labour-supply choice; see [European Models](../eu-model.md#retirement-and-disability).
+
 ### Retirement alignment
 
 When retirement alignment is enabled, the intercept of the retirement probit models is shifted so that the share of retired people in the eligible age range follows targets computed from the initial populations. The adjustment is estimated through the final alignment year and then retained for subsequent years. This alignment applies to the probit specification; retirement chosen through forward-looking optimisation is determined by the decision model.
@@ -27,6 +29,8 @@ When pension income is projected using regression equations, separate processes 
 For people entering retirement, a logit model first determines whether private pension income is received. It conditions on state pension age, education, lagged employment status, lagged household composition, lagged health, lagged hourly wage potential, region and year. A linear regression using the same observed characteristics then projects the amount.
 
 Under the UK forward-looking specification, an assumed share of benefit-unit wealth is converted at retirement into a life annuity, or a joint-life annuity for couples. Annuity rates are actuarially fair given cohort-specific mortality rates and an assumed internal rate of return.
+
+The European models do not project private pension income: they set it to zero, and public pensions come from the EUROMOD donors.
 
 The UK model also supports separate [private pension wealth projections](wealth.md#private-pensions). With these enabled and forward-looking optimisation disabled, pension income is obtained from the pension-access and in-payment processes. These use the person's pension state and are implemented in [`PrivatePension`](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/model/person/PrivatePension.java).
 

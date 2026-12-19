@@ -1,6 +1,6 @@
 # Model Parameterisation
 
-Each country model combines estimated behavioural relationships, demographic and alignment targets, tax-benefit donor data, and scenario assumptions. The file inventory and preparation links below refer to the UK model; the European models' inputs are maintained in the [SimPathsEU repository](https://github.com/simpaths/SimPathsEU/tree/main/input).
+Each country model combines estimated behavioural relationships, demographic and alignment targets, tax-benefit donor data, and scenario assumptions. The file inventory and preparation links below refer to the UK model; the European models' inputs are maintained in the [SimPathsEU repository](https://github.com/simpaths/SimPathsEU/tree/develop/input) and summarised in [European Models](eu-model.md#input-data).
 
 The [UK input directory](https://github.com/simpaths/SimPaths/tree/develop/input) contains the model's parameter files. The [parameter-loading code](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/data/Parameters.java) selects workbooks and worksheets according to the enabled modules and scenario settings.
 
