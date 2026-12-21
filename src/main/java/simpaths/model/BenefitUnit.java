@@ -260,7 +260,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     public BenefitUnit(Person p1, Person p2) {
 
         // initialise benefit unit
-        this(benefitUnitIdCounter++, (long)(p1.getBenefitUnitRandomUniform()*100000));
+        this(benefitUnitIdCounter++, Innovations.seedFromDraw(p1.getBenefitUnitRandomUniform()));
         region = p1.getRegion();
         if (region != p2.getRegion())
             throw new RuntimeException("ERROR - region of responsible male and female must match!");
