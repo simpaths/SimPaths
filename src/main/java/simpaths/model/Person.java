@@ -298,7 +298,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     // used to create new people who enter the simulation during UpdateMaternityStatus
     public Person(Gender gender, Person mother) {
 
-        this(personIdCounter++, (long)(100000*mother.getFertilityRandomUniform2()));
+        this(personIdCounter++, Innovations.seedFromDraw(mother.getFertilityRandomUniform2()));
 
         demEnterSample = SampleEntry.Birth;
         demMaleFlag = gender;
@@ -2665,7 +2665,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             } else {
                 newHousehold = new Household();
             }
-            long seed = (long)(getBenefitUnitRandomUniform()*100000);
+            long seed = Innovations.seedFromDraw(getBenefitUnitRandomUniform());
             newBenefitUnit = new BenefitUnit(this, seed);
             if (model.getBenefitUnits().contains(newBenefitUnit)) {
                 throw new RuntimeException("New benefit unit already found in benefitUnits - Hint: Primary keys may be corrupted");
