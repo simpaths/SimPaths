@@ -93,6 +93,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @NullInitialised @Enumerated(EnumType.STRING) private Les_c5 labC5;        //Activity status with unemployment distinguished from inactivity
     @Lag(field="labC5") @Transient private Les_c5 labC5L1;                   //Lag(1) of five-category activity status
     @Enumerated(EnumType.STRING) @Column(name="labUnempFlagILO") private Indicator labUnempFlagILO; // ILO unemployment flag from initial population
+    @Transient private Integer unemploymentDrawYear;
     @Transient private Double indPTRsL1; // Lagged individual participation tax rate used by process J1
     @Enumerated(EnumType.STRING) private Les_c7_covid labC7Covid; //Activity (employment) status used in the Covid-19 models
     @Lag(field="labC4") @Transient private Les_c4 labC4L1;		//Lag(1) of activity_status
@@ -1149,6 +1150,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     private void updateUnemploymentState() {
         labWageOfferLowFlag = false;
+        unemploymentDrawYear = null;
         if (!Parameters.flagUnemployment)
             return;
 
@@ -1164,6 +1166,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         double prob = Parameters.getRegUnemploymentJ1().getProbability(this, Variables.class);
         boolean unemployed = statInnovations.getDoubleDraw(22) < prob;
         labUnempFlagILO = unemployed ? Indicator.True : Indicator.False;
+        unemploymentDrawYear = getYear();
 
         // The wage-offer state is still needed by the intertemporal decision
         // module, but J1 itself is an individual process rather than a
@@ -2477,6 +2480,12 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             return false;
         if (Les_c5.Student.equals(labC5) && !Parameters.enableIntertemporalOptimisations)
             return false;
+        if (Parameters.flagUnemployment
+                && unemploymentDrawYear != null
+                && unemploymentDrawYear == getYear()
+                && Indicator.True.equals(labUnempFlagILO)) {
+            return false;
+        }
 //  Previously, we had a condition that if the person had a long-term health disability or care needs, they were not at risk of work. However, this was commented out to allow for scenarios where social care costs are suppressed. The logic was as follows:
 //        if (Indicator.True.equals(healthDsblLongtermFlag) && !Parameters.flagSuppressSocialCareCosts)
 //            return false;
