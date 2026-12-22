@@ -153,7 +153,7 @@ model_args:
 # single-run GUI.
 
 wealth_args:
-#    capInitialHousingResiduals: false      # cap the imputed HW1c persistent state at population load only
+#    capInitialHousingResiduals: true       # set false to disable the HW1c cap at population load
 #    initialHousingResidualCapRmseMultiplier: 2.6  # symmetric cap in multiples of the HW1c innovation RMSE
 #    capInitialMortgageResiduals: false     # independently cap the imputed HW2c persistent state
 #    initialMortgageResidualCapRmseMultiplier: 2.6 # symmetric cap in multiples of the HW2c innovation RMSE

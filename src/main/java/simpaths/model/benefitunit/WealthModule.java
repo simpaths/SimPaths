@@ -24,7 +24,7 @@ public final class WealthModule {
 
     private static Logger log = LogManager.getLogger(WealthModule.class);
 
-    private boolean capInitialHousingResiduals = false;
+    private boolean capInitialHousingResiduals = true;
     private double initialHousingResidualCapRmseMultiplier = 2.6;
     private boolean capInitialMortgageResiduals = false;
     private double initialMortgageResidualCapRmseMultiplier = 2.6;
