@@ -7,7 +7,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *                       WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Liang Shi (LS), Justin van de Ven (JV), Daria Popova (DP)
-* LAST UPDATE:          14/10/2026 (JV)
+* LAST UPDATE:          16/12/2026 (LS)
 * NOTE:					Called from 00_master.do - see master file for further details
 *
 *	File currently compiles data to merge from 2016
@@ -88,8 +88,8 @@ foreach file in "${dir_was_data}/was_round_5_hhold_eul_feb_20.dta" ///
 
 	/* value of main home */
 	desc dvhvalue
-	gen main_mort = totmort + allendw
-	label var main_mort "total mortgage debt owed on main home"
+	gen double main_mort = totmort
+	label var main_mort "Outstanding mortgage debt on main home"
 
 	/* other variables for wage regression	*/
 	gen house = accom==1
@@ -114,7 +114,7 @@ foreach file in "${dir_was_data}/was_round_5_hhold_eul_feb_20.dta" ///
 	gen hrp_intermediate = (hrpnssec3==2)
 	label var hrp_intermediate "household head Socio-economic Class 2 of 3 (intermediate occupations)"
 
-	keep case year dvhvalue main_mort flat room house_d house_s house_t accm_o accm_m accm_r accm_f hrp_manager hrp_intermediate
+	keep case year dvhvalue main_mort allendw flat room house_d house_s house_t accm_o accm_m accm_r accm_f hrp_manager hrp_intermediate
 	
 	sort case
 	save "${dir_data}/was_temp_hh`ww'.dta", replace
@@ -614,8 +614,10 @@ foreach file in "${dir_was_data}/was_round_5_person_eul_oct_2020.dta" ///
 		label var highcost_debt_proxy "Benefit-unit proxy high-cost debt: persistent cards + mail order + explicit high-cost loans"
 		label var lowcost_debt "Benefit-unit proxy low-cost debt: hire-purchase agreements and non-student/non-high-cost loans"
 
-		gen assts = dvffassets + dvfinfval - cc_debt_i - hp_debt_i - loan_debt_i - mail_debt_i
-		egen assets = sum(assts), by (case bu)
+		gen double assts = dvffassets + dvfinfval - cc_debt_i - hp_debt_i - loan_debt_i - mail_debt_i
+		egen double assets = total(assts), by(case bu)
+		// Add the household endowment after summing individual assets, in the benefit unit holding the main home.
+		replace assets = assets + allendw if hrp_bu > 0 & allendw > 0 & !missing(hrp_bu, allendw)
 		label var assets "net value of financial and non-financial (non-property) assets"
 
 		// pension assets

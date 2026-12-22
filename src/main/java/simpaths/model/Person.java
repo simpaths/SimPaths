@@ -217,7 +217,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @NullInitialised @Column(name="contRateOPEe") private Double wealthPensOpEeContRate;           //employee contribution rate to occupation pension
     @NullInitialised @Column(name="contRateOPEr") private Double wealthPensOpErContRate;           //employer contribution rate to occupation pension
     @NullInitialised @Column(name="contRatePP") private Double wealthPensPpContRate;             //employee contribution rate to personal pension
-    @Column(name="demPensionerFlag") private Boolean demPensionerFlag;                                    // indicator that person has previously been identified as retired or in receipt of a private pension
+    @Column(name="demPensionerFlag") private Boolean demPensionerFlag;                                    // indicator that person has ever received a private pension (absorbing); retirement is held in labC4/labC5
 
     // non-pension wealth
     @NullInitialised private Double wealthNonPensValue;
@@ -500,12 +500,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         yCapitalPersMonthL1 = originalPerson.yCapitalPersMonthL1;
         yCapitalPersMonthL2 = originalPerson.yCapitalPersMonthL2;
         yCapitalPersMonthInitialL1 = originalPerson.yCapitalPersMonthInitialL1;
-        if (demAge > MAX_AGE_FLEXIBLE_LABOUR_SUPPLY)
-            demPensionerFlag = true;
-        else if (demAge < MIN_AGE_TO_RETIRE)
-            demPensionerFlag = false;
-        else
-            demPensionerFlag = originalPerson.demPensionerFlag;
+        // demPensionerFlag records receipt of a private pension, as in the initial populations
+        // (02_create_UKHLS_variables.do), so it is copied whatever the age. Retirement is held in labC4.
+        demPensionerFlag = Boolean.TRUE.equals(originalPerson.demPensionerFlag);
 
         yPensPersGrossMonth = Objects.requireNonNullElse(originalPerson.yPensPersGrossMonth, 0.0);
         yPensPersGrossMonthL1 = originalPerson.yPensPersGrossMonthL1;
@@ -2325,7 +2322,24 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 }
             }
         }
+        updatePensionerFlag();
         return yPensPersGrossMonth;
+    }
+
+    /**
+     * Private pension income (level, per month) above which a person is flagged as a pensioner, as
+     * {@code ypnoab > 0.01} in 02_create_UKHLS_variables.do.
+     */
+    static final double PENSIONER_FLAG_MIN_PENSION_INCOME_MONTHLY = 0.01;
+
+    /**
+     * Sets demPensionerFlag once the person receives a private pension. The flag is absorbing, as in the
+     * initial populations, where it is carried forward from the previous wave. Call after the year's
+     * private pension income ({@code yPensPersGrossMonth}) is set.
+     */
+    public void updatePensionerFlag() {
+        if (FastMath.sinh(yPensPersGrossMonth) > PENSIONER_FLAG_MIN_PENSION_INCOME_MONTHLY)
+            demPensionerFlag = true;
     }
 
 
@@ -2355,7 +2369,6 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     private void updateNewRetiree() {
 
         double pensionIncMonth = 0.0;
-        demPensionerFlag = true;
         if (Parameters.projectPensionWealth) {
 
             if (privatePension == null)
@@ -3050,7 +3063,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         Reached_Retirement_Age,						//Indicator whether individual is at or above retirement age
         Reached_Retirement_Age_Sp,					//Indicator whether spouse is at or above retirement age
         RealIncomeChange, //Note: the above return a 0 or 1 value, but income variables will return the change in income or 0
-        RealIncomeDecrease_D, // First difference of log real equivalised disposable income (FinDis)
+        RealIncomeDecrease_D, // Old name of RealIncomeChange (D.log_income); renamed on load, see Parameters.translateLegacyRealIncomeNames
         RealIncomeDecreaseFlag,
         ReceiveCare,
         UnemployedToEmployed,
@@ -4161,9 +4174,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 return getYearlyChangeInLogEDI();
             }
             case RealIncomeDecrease_D -> {
-                // The updated FinDis workbook uses the Stata name
-                // RealIncomeDecrease_D for D.log_income.  This is a
-                // continuous log-income change, not the binary decrease flag.
+                // Old Stata name for D.log_income (now RealIncomeChange). The financial
+                // distress and health workbooks in the old notation are renamed on load
+                // (Parameters.translateLegacyRealIncomeNames), so this case is a fallback.
                 return getYearlyChangeInLogEDI();
             }
             case RealIncomeDecreaseFlag -> {
@@ -4284,8 +4297,10 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
             case realGDPGrowth -> {
                 // Parameters stores the GDP series rebased to 2015=1.0; J1 uses the
-                // equivalent UK real-GDP index on a 2015=100 scale.
-                return 100.0 * Parameters.getTimeSeriesValue(getYear(), TimeSeriesVariable.GDP);
+                // equivalent UK real-GDP index on a 2015=100 scale, held at its
+                // UNEMPLOYMENT_GDP_INDEX_LAST_YEAR value in later years.
+                int gdpYear = Math.min(getYear(), Parameters.UNEMPLOYMENT_GDP_INDEX_LAST_YEAR);
+                return 100.0 * Parameters.getTimeSeriesValue(gdpYear, TimeSeriesVariable.GDP);
             }
             case Cut1 -> {
                 // ordered probit/logit cut points ignored when calculating score
@@ -5528,7 +5543,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             setLabC5(Les_c5.EmployedOrSelfEmployed);
         } else if (Les_c4.Student.equals(getLabC4())) {
             setLabC5(Les_c5.Student);
-        } else if (demPensionerFlag) {
+        } else if (isRetiredForLabourStatus()) {
             // Retirement is not absorbing: a retired person may work, become
             // unemployed through J1, or remain retired, but cannot become
             // inactive or a student.
@@ -5543,6 +5558,17 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             setLabC4(Les_c4.NotEmployed);
             setLabC5(Indicator.True.equals(labUnempFlagILO) ? Les_c5.Unemployed : Les_c5.Inactive);
         }
+    }
+
+    /**
+     * True if a person without hours of work stays retired: retired this year by the Retirement process
+     * (which runs before the labour market) or retired last year, including retired persons who were
+     * unemployed (labC4 Retired, labC5 Unemployed). A retiree who worked last year becomes inactive when
+     * they stop working, unless R1a/R1b retires them again. demPensionerFlag (private pension receipt)
+     * does not by itself make a person retired.
+     */
+    private boolean isRetiredForLabourStatus() {
+        return Les_c4.Retired.equals(labC4) || Les_c4.Retired.equals(labC4L1);
     }
 
     /**
@@ -5903,14 +5929,14 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     public boolean isPensioner() {
-        return demPensionerFlag;
+        return Boolean.TRUE.equals(demPensionerFlag);
     }
 
     /**
      * Pensioner indicator for the labour-supply utility terms FixedCost_Pensioner and HrsBelow36_Pensioner
      * (single, _Male and _Female versions). The estimation's temp_pensioner2 flags receipt of any pension;
-     * Java approximates it by having reached state pension age OR demPensionerFlag (retired or in receipt
-     * of a private pension).
+     * Java approximates it by having reached state pension age (state pension) OR demPensionerFlag (has
+     * received a private pension).
      */
     public double getLabourSupplyPensionerIndicator() {
         return (getDoubleValue(Variables.Reached_Retirement_Age) > 0. || Boolean.TRUE.equals(demPensionerFlag)) ? 1. : 0.;

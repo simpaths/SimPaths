@@ -220,7 +220,7 @@ predict  residuals , residuals
 gen squared_residuals = residuals^2
 
 preserve 
-keep if receives_ypncp == 1
+keep if e(sample)		// I1b estimation sample
 sum squared_residuals [w = dwt]
 di "RMSE for Amount of capital income" sqrt(r(mean))
 putexcel set "$dir_results/reg_RMSE.xlsx", sheet("UK") modify
@@ -271,7 +271,7 @@ predict  residuals , residuals
 gen squared_residuals = residuals^2
 
 preserve 
-keep if receives_ypnoab == 1
+keep if e(sample)		// I2b estimation sample
 sum squared_residuals [w = dwt]
 di "RMSE for Amount of private pension income" sqrt(r(mean))
 putexcel set "$dir_results/reg_RMSE.xlsx", sheet("UK") modify
@@ -313,7 +313,7 @@ logit receives_ypnoab ///
   if ${i3a_if_condition} [pw=${weight}], vce(cluster idperson) base
 	
 process_regression, domain("income") process("I3a") sheet("I3a") ///
-	title("Process I3a: Amount of private pension income, not retired L1") ///
+	title("Process I3a: Prob. receive private pension income, not retired L1") ///
 	gofrow(15) goflabel("I3a - Receive private pension income ") ///
 	ifcond("${i3a_if_condition}") probit	
 	
@@ -352,7 +352,7 @@ reg ypnoab ///
 		  if ${i3b_if_condition} [pw=${weight}], vce(cluster idperson)
 	
 process_regression, domain("income") process("I3b") sheet("I3b") ///
-	title("Process I3b: Amount of private pension income, retired L1") ///
+	title("Process I3b: Amount of private pension income, not retired L1") ///
 	gofrow(19) goflabel("I3b - Amount of private pension income") ///
 	ifcond("${i3b_if_condition}")		
 	
@@ -362,7 +362,7 @@ predict  residuals , residuals
 gen squared_residuals = residuals^2
 
 preserve 
-keep if receives_ypnoab == 1
+keep if e(sample)		// I3b estimation sample
 sum squared_residuals [w = dwt]
 di "RMSE for Amount of private pension income" sqrt(r(mean))
 putexcel set "$dir_results/reg_RMSE.xlsx", sheet("UK") modify

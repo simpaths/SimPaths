@@ -433,7 +433,7 @@ graph export "$results_ls/singles-ind/his_hoursfit_bothgenders_indep.png", as(pn
 twoway (histogram mean_hrs_elas_0 if temp_choicehh==1 & sample_0==1 ,  color(green) ) ///
 		   (histogram mean_hrs_elas_1 if temp_choicehh==1 & sample_1==1, ///
 		    fcolor(none) lcolor(black)), legend(order(1 "female single" 2 "male single" )) ///
-		   subtitle("Hours elasticity")
+		   subtitle("Wage elasticity of hours")
 graph export "$results_ls/singles-ind/hrs_elas_single_indep.png", as(png) replace
 
 
@@ -499,12 +499,12 @@ bysort dec_hhcon0:su mean_hrs_elas_0 if sample_0==1 &temp_choicehh==1
 bysort dec_hhcon1:su mean_hrs_elas_1 if sample_1==1 &temp_choicehh==1
 //box plot
 label var dec_hhcon0 "income decile"
-graph box mean_hrs_elas_0 if temp_choicehh==1, ytitle(wage elasticity) over(dec_hhcon0)  subtitle("Independent singles, Women") note("Income decile" ///
+graph box mean_hrs_elas_0 if temp_choicehh==1, ytitle("Wage elasticity of hours") over(dec_hhcon0)  subtitle("Independent singles, Women") note("Income decile" ///
 "Lines indicate upper adjacent value, 75th percentile, median, 25th percentile, lower adjacent value.") 
 
 		   graph export "$results_ls/singles-ind/wage_elas0_indep.png", as(png) replace
 		   
-graph box mean_hrs_elas_1 if temp_choicehh==1, ytitle(wage elasticity) over(dec_hhcon1) subtitle("Independent singles, Men") note("Income decile" ///
+graph box mean_hrs_elas_1 if temp_choicehh==1, ytitle("Wage elasticity of hours") over(dec_hhcon1) subtitle("Independent singles, Men") note("Income decile" ///
 "Lines indicate upper adjacent value, 75th percentile, median, 25th percentile, lower adjacent value.") 
 
 graph export "$results_ls/singles-ind/wage_elas1_indep.png", as(png) replace

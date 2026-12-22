@@ -505,7 +505,7 @@ twoway (histogram temp_hh_alt if temp_choicehh==1, ///
         percent width(0.8) fcolor(none) lcolor(black)), ///
        legend(order(1 "observed" 2 "predicted")) ///
        subtitle("Couples, both LS flexible") ///
-       note("(women hours, men hours)")
+       note("(men hours, women hours)") xtitle("weekly hours worked (men/women)")
 
 	
 graph save "$results_ls/couples/his_hoursfit.gph", replace		   

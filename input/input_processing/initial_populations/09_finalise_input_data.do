@@ -6,7 +6,7 @@
 * COUNTRY:              UK
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          14 Dec 2026 DP 
+* LAST UPDATE:          16 Dec 2026 DP 
 * NOTE:					Called from 00_master.do - see master file for further details
 ***************************************************************************************
 
@@ -240,7 +240,179 @@ Total	563264     100.00	100.00
 	*/
 /**************************************************************************************************************************/
 
-* Create lags for income vars 
+/***********************************Winsorise wages & incomes ***********************************************/
+/*
+Each variable is winsorised separately for each year (stm), using weighted (dwt)
+percentiles of positive, non-missing values:
+- hourly wages (obs_earnings_hourly): bottom-coded at p1 and top-coded at p99
+- capital income (ypncp_lvl): top-coded at p99 (low capital income is possible)
+- private pension income (ypnoab_lvl): top-coded at p99
+For each variable and year we record N winsorised and min/max before and after.
+The summary table is exported to "${dir_work}/winsorisation_by_year.xlsx" at the end.
+*/
+
+count if missing(stm) | stm <= 0 	// these observations are not winsorised
+
+levelsof stm if !missing(stm) & stm > 0, local(wins_years)
+
+* Set up file to collect the summary (one row per variable and year)
+tempname wins_post
+tempfile wins_results
+postfile `wins_post' str24 variable int year double(n_positive p1 p99 n_wins_low n_wins_high ///
+	min_before max_before min_after max_after) using `wins_results', replace
+
+
+* -------------------------------------------------------------------------------
+* Hourly wages: bottom-code at p1, top-code at p99, by year
+* -------------------------------------------------------------------------------
+sum obs_earnings_hourly if obs_earnings_hourly > 0, detail		// before
+
+foreach yr of local wins_years {
+
+	// Weighted percentiles, positive non-missing wages only
+	quietly summarize obs_earnings_hourly [aw = dwt] if obs_earnings_hourly > 0 & !missing(obs_earnings_hourly) & stm == `yr', detail
+	local n_pos      = r(N)
+	local wageMin    = r(p1)
+	local wageMax    = r(p99)
+	local min_before = r(min)
+	local max_before = r(max)
+
+	// Number of observations to be winsorised
+	quietly count if obs_earnings_hourly > 0 & obs_earnings_hourly < `wageMin' & stm == `yr'
+	local n_low = r(N)
+	quietly count if obs_earnings_hourly > `wageMax' & !missing(obs_earnings_hourly) & stm == `yr'
+	local n_high = r(N)
+
+	// Winsorise
+	quietly replace obs_earnings_hourly = `wageMin' if obs_earnings_hourly > 0 & obs_earnings_hourly < `wageMin' & stm == `yr'
+	quietly replace obs_earnings_hourly = `wageMax' if obs_earnings_hourly > `wageMax' & !missing(obs_earnings_hourly) & stm == `yr'
+
+	// Min and max after winsorisation
+	quietly summarize obs_earnings_hourly if obs_earnings_hourly > 0 & !missing(obs_earnings_hourly) & stm == `yr'
+
+	display "Wages `yr': p1 = `wageMin', p99 = `wageMax', N bottom-coded = `n_low', N top-coded = `n_high'"
+
+	post `wins_post' ("obs_earnings_hourly") (`yr') (`n_pos') (`wageMin') (`wageMax') (`n_low') (`n_high') ///
+		(`min_before') (`max_before') (r(min)) (r(max))
+}
+
+sum obs_earnings_hourly if obs_earnings_hourly > 0, detail		// after
+
+* Recalculate Gross personal employment income following winsorisation of hourly wages
+
+cap drop yplgrs yplgrs_dv
+gen yplgrs = obs_earnings_hourly * (lhw*4.33)
+
+// Already adjusted for inflation, as hourly wages have been adjusted by CPI
+assert yplgrs >= 0 if !missing(yplgrs)
+
+// Inverse hyperbolic sine transformation
+gen yplgrs_dv = asinh(yplgrs)
+la var yplgrs_dv "Gross personal employment income"
+
+// Check missing values
+count if yplgrs_dv == .
+fre les_c5 if yplgrs_dv == .
+
+assert yplgrs_dv == 0 if les_c5 == 2 | les_c5 == 3 | les_c5 == 5
+assert obs_earnings_hourly == 0 if les_c5 == 2 | les_c5 == 3 | les_c5 == 5
+
+
+* -------------------------------------------------------------------------------
+* Gross personal non-employment capital income: top-code at p99, by year
+*    (allow for low capital income, so no bottom-coding)
+* -------------------------------------------------------------------------------
+summarize ypncp_lvl if ypncp_lvl > 0, detail		// before
+
+foreach yr of local wins_years {
+
+	// Weighted percentiles, positive non-missing values only
+	quietly summarize ypncp_lvl [aw = dwt] if ypncp_lvl > 0 & !missing(ypncp_lvl) & stm == `yr', detail
+	local n_pos      = r(N)
+	local incomeMax  = r(p99)
+	local min_before = r(min)
+	local max_before = r(max)
+
+	// Number of observations to be winsorised
+	quietly count if ypncp_lvl > `incomeMax' & !missing(ypncp_lvl) & stm == `yr'
+	local n_high = r(N)
+
+	// Winsorise
+	quietly replace ypncp_lvl = `incomeMax' if ypncp_lvl > `incomeMax' & !missing(ypncp_lvl) & stm == `yr'
+
+	// Min and max after winsorisation
+	quietly summarize ypncp_lvl if ypncp_lvl > 0 & !missing(ypncp_lvl) & stm == `yr'
+
+	display "Capital income `yr': p99 = `incomeMax', N top-coded = `n_high'"
+
+	post `wins_post' ("ypncp_lvl") (`yr') (`n_pos') (.) (`incomeMax') (0) (`n_high') ///
+		(`min_before') (`max_before') (r(min)) (r(max))
+}
+
+// Recalculate IHS version
+replace ypncp = asinh(ypncp_lvl)
+
+// Check distributions
+summarize ypncp_lvl if ypncp_lvl>0, detail		// after
+summarize ypncp if ypncp >0 , detail
+
+
+* -------------------------------------------------------------------------------
+* Gross personal private pension income: top-code at p99, by year
+* -------------------------------------------------------------------------------
+summarize ypnoab_lvl if ypnoab_lvl > 0, detail		// before
+
+foreach yr of local wins_years {
+
+	// Weighted percentiles, positive non-missing values only
+	quietly summarize ypnoab_lvl [aw = dwt] if ypnoab_lvl > 0 & !missing(ypnoab_lvl) & stm == `yr', detail
+	local n_pos      = r(N)
+	local incomeMax  = r(p99)
+	local min_before = r(min)
+	local max_before = r(max)
+
+	// Number of observations to be winsorised
+	quietly count if ypnoab_lvl > `incomeMax' & !missing(ypnoab_lvl) & stm == `yr'
+	local n_high = r(N)
+
+	// Winsorise
+	quietly replace ypnoab_lvl = `incomeMax' if ypnoab_lvl > `incomeMax' & !missing(ypnoab_lvl) & stm == `yr'
+
+	// Min and max after winsorisation
+	quietly summarize ypnoab_lvl if ypnoab_lvl > 0 & !missing(ypnoab_lvl) & stm == `yr'
+
+	display "Pension income `yr': p99 = `incomeMax', N top-coded = `n_high'"
+
+	post `wins_post' ("ypnoab_lvl") (`yr') (`n_pos') (.) (`incomeMax') (0) (`n_high') ///
+		(`min_before') (`max_before') (r(min)) (r(max))
+}
+
+// Recalculate IHS version
+replace ypnoab = asinh(ypnoab_lvl)
+
+// Check distributions
+summarize ypnoab_lvl if ypnoab_lvl > 0, detail		// after
+summarize ypnoab if ypnoab > 0, detail
+
+
+* -------------------------------------------------------------------------------
+* Export winsorisation summary to Excel
+* -------------------------------------------------------------------------------
+postclose `wins_post'
+
+preserve
+	use `wins_results', clear
+	label variable n_positive  "N positive non-missing values"
+	label variable p1          "Weighted p1 (bottom-coding threshold, wages only)"
+	label variable p99         "Weighted p99 (top-coding threshold)"
+	label variable n_wins_low  "N bottom-coded"
+	label variable n_wins_high "N top-coded"
+	list, sepby(variable) noobs abbreviate(12)
+	export excel using "${dir_work}/winsorisation_by_year.xlsx", firstrow(varlabels) sheet("winsorisation", replace)
+restore
+/***************************************************************************************************************************/
+
+/****************************** Create lags for income vars *************************************************/
 
 duplicates report idperson stm
 xtset idperson stm

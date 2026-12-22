@@ -971,7 +971,7 @@ program define process_heckman
     gen residuals = lwage_hour - lwage_hour_hat
     gen squared_residuals = residuals^2
     preserve
-    keep if `ifcond'
+    keep if in_sample_`process' == 1		// estimation sample only (excludes top-coded wages)
     sum squared_residuals
     local rmse = sqrt(r(mean))
     di "RMSE for `process': " `rmse'

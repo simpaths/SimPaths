@@ -57,7 +57,8 @@ assert lhw!=. & yem!=. & yse!=. if temp_singles==1 //make sure lhw, yse, yse are
 ************
 * Leisure  *
 ************
-gen leisure=24*7-lhw - temp_aidhrs															//define leisure for utility function		
+gen leisure=24*7-lhw - temp_aidhrs	
+replace leisure=0 if leisure<0 														//define leisure for utility function		
 label variable leisure "male leisure"
 
 **************************
@@ -146,7 +147,7 @@ label variable temp_mean_age2 "partners' mean age^2"
 gen mean_age_100=temp_mean_age/100
 label variable mean_age_100 "partners' mean age/100"
 
-gen mean_age2_10000=temp_mean_age2/100
+gen mean_age2_10000=temp_mean_age2/10000
 label variable mean_age2_10000 "partners' mean age^2/10000"
 		
 //rescale male age and age^2
@@ -601,8 +602,8 @@ gen Hrs_below36_Disabled_Male = hrs_below36_disabled
 gen Hrs_below36_Disabled_Female = sp_hrs_below36_disabled 
 gen FixedCost_Retirement_Age_Male = fixc_temp_dagpns
 gen FixedCost_Retirement_Age_Female = sp_fixc_temp_dagpns
-gen Hrs_below36_Retirement_Age_Male = hrs_below36_dagpns
-gen Hrs_below36_Retirement_Age_Female = sp_hrs_below36_dagpns
+gen Hrs_below36_Retirement_Age_Male = hrs_below36_temp_dagpns
+gen Hrs_below36_Retirement_Age_Female = sp_hrs_below36_temp_dagpns
 */
 
 save UK_couples_wage`i',replace

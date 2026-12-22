@@ -382,9 +382,9 @@ gen Hrs_36plus_Female = hrs_36plus if dgn==0
 gen Hrs_36plus_Male = hrs_36plus if dgn==1
 gen Liwwh = liwwh 
 gen FixedCost_disabled2 = fixc_temp_disabled2
-gen Hrs_below36_disabled2 = hrs_below36_disabled2
+gen Hrs_below36_disabled2 = hrs_below36_temp_disabled2
 gen FixedCost_Retirement_Age = fixc_temp_dagpns
-gen Hrs_below36_Retirement_Age = hrs_below36_dagpns
+gen Hrs_below36_Retirement_Age = hrs_below36_temp_dagpns
 */
 
 //subsample: singles_indep
