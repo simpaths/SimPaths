@@ -25,9 +25,12 @@ April 1st 2010 to March 31st 2020.
 global UKHLSwaves "a b c d e f g h i j k l m n o" /*all waves*/
 global UKHLS_panel_waves "b c d e f g h i j k l m n o"
 
-global UKHLS_orig_data "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls"
+//global UKHLS_orig_data "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls"
+global UKHLS_orig_data "C:\Dasha\UK-original-data\UKDA-6614-stata\stata\stata14_se\ukhls"
 
-global local_data "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing\labour_supply\data"
+//global local_data "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing\labour_supply\data"
+global local_data "C:\Dasha\ESSEX\_Simpaths\_Simpaths_UK\input_processing\labour_supply\data"
+
 cd "$local_data"
 
 **********************************************************

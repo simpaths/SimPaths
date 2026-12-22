@@ -6,7 +6,7 @@
 * COUNTRY:              UK
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          18 Nov 2026 DP
+* LAST UPDATE:          16 Dec 2026 DP
 * NOTES:				Called from 00_master.do - see master file for further details
 *						Use -9 for missing values 
 *
@@ -3007,8 +3007,15 @@ lab var  ypnoab "Gross personal private pension income"
 
 
 /****************************** Pensioner flag **************************************/
+/*
 gen demPensionerFlag = (ypnoab>0.01) + (les_c4==4)
 replace demPensionerFlag = 1 if (demPensionerFlag>0)
+*/
+//revised on Dec 16, 2026
+xtset idperson swv
+sort idperson swv 
+gen demPensionerFlag = (ypnoab>0.01)  & !missing(ypnoab)
+replace demPensionerFlag = 1 if L.demPensionerFlag ==1
 
 
 /******************************Home ownership dummy***************************/

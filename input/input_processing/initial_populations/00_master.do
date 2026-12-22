@@ -8,7 +8,7 @@
 * DATA:         	    UKHLS EUL version - UKDA-6614-stata [to wave o]
 *						WAS EUL version - UKDA-7215-stata [to wave 7]
 * AUTHORS: 				Daria Popova, Justin van de Ven
-* LAST UPDATE:          14 Dec 2026 DP 
+* LAST UPDATE:          16 Dec 2026 DP 
 ***************************************************************************************
 *   -----------------------------------------------------------------------------
 *    Assumptions imposed to align the initial populations with simulation rules 
@@ -102,7 +102,8 @@ set matsize 1000
 
 * Path to input processing folder 
 *global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
-global path "C:\MyFiles\99 DEV ENV\JAS-MINE\data work"
+global path "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing"
+//global path "C:\MyFiles\99 DEV ENV\JAS-MINE\data work"
 
 * Working directory
 global dir_work "${path}/initial_populations"
@@ -121,15 +122,18 @@ global dir_graphs "${dir_work}/graphs"
 
 * Directory containing UKHLS data
 *global dir_ukhls_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\ukhls"
-global dir_ukhls_data "D:\DP\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
+global dir_ukhls_data "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
+//global dir_ukhls_data "D:\DP\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\ukhls" //original_data
 
 * Directory containing BHPS data
 *global dir_bhps_data "J:\01 DATA\UK\ukhls\wave15\stata\stata14_se\bhps"
-global dir_bhps_data  "D:\DP\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
+global dir_bhps_data  "D:\Dasha\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
+//global dir_bhps_data  "D:\DP\UK-original-data\USoc\UKDA-6614-stata\stata\stata14_se\bhps" //original_data_bhps
 
 * Directory containing WAS data
 *global dir_was_data "J:\01 DATA\UK\was\wave8\stata\stata13_se"
-global dir_was_data "D:\DP\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
+global dir_was_data "D:\Dasha\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
+//global dir_was_data "D:\DP\UK-original-data\WAS\UKDA-7215-stata\stata\stata13_se"
 
 * Directory containing processed employment history data
 global dir_data_emphist "${dir_data}/emphist"
@@ -256,7 +260,7 @@ matrix careHourlyWageRates = ( ///
 global run_start_date "`c(current_date)'"
 global run_start_time "`c(current_time)'"
 
-/* */
+/
 * prepare simulated and observed data 
 do "${dir_do}/01_prepare_UKHLS_pooled_data.do"
 * process UKHLS data

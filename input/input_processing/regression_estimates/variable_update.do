@@ -239,14 +239,7 @@ gen yPersAndPartnerGrossDiffMonthL1 = L1.Ynbcpdf_dv
 /*--------------------------------------------------*/
 /* Capital income                                   */
 /*--------------------------------------------------*/
-
-sum ypncp, detail
-
-scalar p99 = r(p99)
-
-replace ypncp = . if ypncp >= p99 & !missing(ypncp)
-replace Ypncp = . if Ypncp >= p99 & !missing(Ypncp)
-
+// Winsorised by year in initial_populations\do\09_finalise_input_data.do - no further trimming here
 
 gen yCapitalPersMonth = ypncp
 gen yCapitalPersMonthL1 = L1.ypncp
@@ -267,13 +260,7 @@ gen yEmpPersGrossMonthL3 = L3.yplgrs_dv
 /*--------------------------------------------------*/
 /* Pension income                                   */
 /*--------------------------------------------------*/
-
-sum ypnoab, detail
-
-scalar p99 = r(p99)
-
-replace ypnoab = . if ypnoab >= p99 & !missing(ypnoab)
-replace Ypnoab = . if Ypnoab >= p99 & !missing(Ypnoab)
+// Winsorised by year in initial_populations\do\09_finalise_input_data.do - no further trimming here
 
 gen yPensPersGrossMonth = ypnoab
 gen yPensPersGrossMonthL1 = L1.ypnoab
@@ -1484,8 +1471,10 @@ replace NonPovertyToPoverty = . if missing(exp_poverty)
 replace NoPoverty = . if missing(exp_poverty)
 replace PersistentPoverty = . if missing(exp_poverty)
 
-gen RealIncomeChange = exp_incchange == 1
-gen RealIncomeDecrease_D = D.log_income
+//gen RealIncomeChange = exp_incchange == 1
+//gen RealIncomeDecrease_D = D.log_income
+gen RealIncomeChange = D.log_income                                           // change in log real equivalised income
+gen RealIncomeDecreaseFlag = (exp_incchange == 1) if !missing(exp_incchange)  // 1 if real income fell		
 
 gen FinancialDistress = financial_distress == 1
 gen L_FinancialDistress = L.financial_distress == 1 if !missing(L.financial_distress)

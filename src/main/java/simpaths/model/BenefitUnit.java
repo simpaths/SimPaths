@@ -4842,10 +4842,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 }
                 if (male != null) {
                     male.setYPensPersGrossMonth(val);
+                    male.updatePensionerFlag();
                     male.setNonLabourIncome();
                 }
                 if (female != null) {
                     female.setYPensPersGrossMonth(val);
+                    female.updatePensionerFlag();
                     female.setNonLabourIncome();
                 }
             } else {

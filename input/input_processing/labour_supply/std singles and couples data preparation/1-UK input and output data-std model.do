@@ -532,13 +532,9 @@ replace lhw = $max_lhw if lhw > $max_lhw //ensure lhw doesn't go above weekly ma
 *------------------------------------------------------------
 * Observed mopnthly wages  
 *------------------------------------------------------------
-///////////////////////////////////////////////////////////////
-//DP: bug in UKHLS data -  set missing values in yse to zero //
-///////////////////////////////////////////////////////////////
 bys stm: fre yse if yse<0
 fre yse if yse<0
-recode yse (-10 -9 -8 -7 -6 -5 -4 -3 -2 -1 =0)
-fre yse if yse <0  
+fre yem if yem<0
 
 gen temp_y=yse+yem
 
@@ -1018,44 +1014,89 @@ restore
 * Observed hourly wage
 *-------------------------------------------------------------------------------------------
 
+/*
+Wages are winsorised (not trimmed), so no individuals are dropped and households
+stay complete for UKMOD.
+Percentiles are computed separately for each year (stm), weighted by dwt, using
+workers with positive earnings only. Wages are nominal, so by-year percentiles
+avoid pooling different price levels.
+Workers with positive hours but zero/negative earnings are not winsorised
+(temp_work = 0 for them later, so they have no observed wage in the Heckman).
+The log hourly wage used in the Heckman (temp_lnwage) is built below from the
+winsorised wage, so the same capping applies to it.
+
+Previous approach (trimming, pooled unweighted p1/p99) deleted 1,490 observations:
+    summarize temp_obs_wage if lhw > 0  -> before: N 235,505, mean 15.26, max 40258.63
+                                        -> after:  N 233,150, mean 12.58, max 68.22
+*/
+
 gen double temp_obs_wage = temp_y / (lhw * 4.3) if lhw > 0
 
-* Count observations and identify wage outliers
 duplicates report stm idperson
 
-summarize temp_obs_wage if lhw > 0
-/*
+count if lhw > 0 & !missing(lhw) & temp_y <= 0		// hours but no positive earnings: not winsorised
 
-    Variable |        Obs        Mean    Std. Dev.       Min        Max
--------------+---------------------------------------------------------
-temp_obs_w~e |    235,505    15.26363    113.3701          0   40258.63
+summarize temp_obs_wage if !missing(temp_obs_wage) & temp_y > 0, detail		// before
 
-*/
+levelsof stm, local(wins_years)
 
-summarize temp_obs_wage if lhw > 0, detail
-local p1  = r(p1)
-local p99 = r(p99)
+* Set up file to collect the summary (one row per year)
+tempname wins_post
+tempfile wins_results
+postfile `wins_post' str16 variable int year double(n_positive p1 p99 n_wins_low n_wins_high ///
+	min_before max_before min_after max_after) using `wins_results', replace
 
-* Keep workers with wages within the 1st–99th percentile range
-* Retain non-workers
-gen byte keepwage = ///
-    (inrange(temp_obs_wage, `p1', `p99') & lhw > 0) | lhw == 0 
+foreach yr of local wins_years {
 
-keep if keepwage == 1 //(1,490 observations deleted)
+	// Weighted percentiles, workers with positive earnings only
+	quietly summarize temp_obs_wage [aw = dwt] if !missing(temp_obs_wage) & temp_y > 0 & stm == `yr', detail
+	local n_pos      = r(N)
+	local wageMin    = r(p1)
+	local wageMax    = r(p99)
+	local min_before = r(min)
+	local max_before = r(max)
 
-duplicates report stm idperson
-drop keepwage
+	// Number of observations to be winsorised
+	quietly count if temp_obs_wage < `wageMin' & !missing(temp_obs_wage) & temp_y > 0 & stm == `yr'
+	local n_low = r(N)
+	quietly count if temp_obs_wage > `wageMax' & !missing(temp_obs_wage) & temp_y > 0 & stm == `yr'
+	local n_high = r(N)
 
-* Check resulting hours and wages
-summarize temp_obs_wage if lhw > 0
- 
-/*. summarize temp_obs_wage if lhw > 0
+	// Winsorise
+	replace temp_obs_wage = `wageMin' if temp_obs_wage < `wageMin' & !missing(temp_obs_wage) & temp_y > 0 & stm == `yr'
+	replace temp_obs_wage = `wageMax' if temp_obs_wage > `wageMax' & !missing(temp_obs_wage) & temp_y > 0 & stm == `yr'
 
-    Variable |        Obs        Mean    Std. Dev.       Min        Max
--------------+---------------------------------------------------------
-temp_obs_w~e |    233,150    12.57874     9.12021          0   68.21628
+	// Min and max after winsorisation
+	quietly summarize temp_obs_wage if !missing(temp_obs_wage) & temp_y > 0 & stm == `yr'
 
-*/
+	display "Hourly wage `yr': p1 = `wageMin', p99 = `wageMax', N bottom-coded = `n_low', N top-coded = `n_high'"
+
+	post `wins_post' ("temp_obs_wage") (`yr') (`n_pos') (`wageMin') (`wageMax') (`n_low') (`n_high') ///
+		(`min_before') (`max_before') (r(min)) (r(max))
+}
+
+summarize temp_obs_wage if !missing(temp_obs_wage) & temp_y > 0, detail		// after
+
+* Flag top-coded wages (at the p99 cap in their year): excluded from the Heckman
+* (trimming top 1%), but kept in the data for UKMOD
+bys stm: egen double temp_wage_max_yr = max(temp_obs_wage) if temp_y > 0
+gen byte temp_wage_topcoded = (temp_obs_wage == temp_wage_max_yr) & !missing(temp_obs_wage) & temp_y > 0
+drop temp_wage_max_yr
+tab stm temp_wage_topcoded
+
+* Export winsorisation summary to Excel
+postclose `wins_post'
+
+preserve
+	use `wins_results', clear
+	label variable n_positive  "N workers with positive earnings"
+	label variable p1          "Weighted p1 (bottom-coding threshold)"
+	label variable p99         "Weighted p99 (top-coding threshold)"
+	label variable n_wins_low  "N bottom-coded"
+	label variable n_wins_high "N top-coded"
+	list, noobs abbreviate(12)
+	export excel using "${results_wi}/wage_winsorisation_by_year.xlsx", firstrow(varlabels) sheet("winsorisation", replace)
+restore
 
 
 *------------------------------------------------------------
@@ -1066,7 +1107,12 @@ temp_obs_w~e |    233,150    12.57874     9.12021          0   68.21628
 * yem: monthly employment income
 * temp_lhw_dobs: discretised hours worked per week
 * 4.3 = 365 / (7 * 12)
-gen temp_lnwage = log(temp_y / (temp_lhw_dobs * 4.3)) if temp_y > 0
+* Built from the winsorised hourly wage, keeping discretised hours:
+* temp_obs_wage * lhw = temp_y / 4.3 for workers who were not winsorised, so for
+* them this equals log(temp_y / (temp_lhw_dobs * 4.3)) as before; winsorised
+* workers get the log wage implied by their capped earnings.
+//gen temp_lnwage = log(temp_y / (temp_lhw_dobs * 4.3)) if temp_y > 0  // before winsorisation
+gen temp_lnwage = log(temp_obs_wage * lhw / temp_lhw_dobs) if temp_y > 0
 label variable temp_lnwage "Log hourly wage"
 
 * Check log hourly wage by observed hours worked
@@ -1438,7 +1484,7 @@ tab2 temp_pensioner1 temp_pensioner2, nof r
 * Disability dummy 
 //this is analogous to dlltsd in initial populations 
 gen temp_disabled1 = 0 
-replace temp_disabled1 = 1 & les==8
+replace temp_disabled1 = 1 if les==8
 
 //this is analogous to dlltsd01 in initial populations 
 gen temp_disabled2 = 0 
@@ -1452,9 +1498,10 @@ replace temp_disabled2 = 1 if bdict01>0  //Incapacity Benefit 2021
 replace temp_disabled2 = 1 if bdict02>0  //Contributory ESA 2021
 replace temp_disabled2 = 1 if bdiwi>0  //Industrial injuries pension 
 replace temp_disabled2 = 1 if bdisv>0  //Severe disablement allowance
+replace temp_disabled2 = 1 if les==8
 
 lab var temp_disabled1 "Disabled (self-defined)"
-lab var temp_disabled2 "Disabled (on benefits)"
+lab var temp_disabled2 "Disabled (self-defined or on benefits)"
 
 tab2 temp_disabled1 temp_disabled2
 tab2 temp_disabled1 temp_disabled2, nof r
@@ -1668,28 +1715,34 @@ save beforeheckman,replace
 *------------------------------------------------------------	
 use beforeheckman,clear
 
-* Flag to identify observations to be included in the estimation sample 
-/* The sample should include only individuals who are observed in two periods*/
-cap drop obs_count 
-cap gen one=1
-bys idperson: egen obs_count = sum(one) 
-
-gen in_sample = (obs_count > 1 & stm>10)
-
+* Estimation sample: only individuals also observed in the previous year, so that
+* "not previously working" means observed last year without a wage (as in
+* regression_estimates\do\08_reg_wages.do).
+* Note: this is already implied by the lagged health covariates (temp_l1_dhe_pcs/mcs
+* are missing if not observed last year); the flag makes the restriction explicit.
+* It is applied in the heckman if-conditions only, so wages are still predicted for everyone.
+xtset idperson stm
+cap drop observed_l1
+gen observed_l1 = !missing(L1.stm)
+fre observed_l1
 
 * Flag to distinguish the two samples
-cap gen previouslyWorking =  temp_l1_lnwage!=. 
+cap drop previouslyWorking
+gen previouslyWorking = (temp_l1_lnwage != .)
+fre previouslyWorking
 
 /*
-. fre previouslyWorking
+ fre previouslyWorking
 
 previouslyWorking
-			
-                   Freq.    Percent	Valid	Cum.
-			
-Valid   0          260075	71.44	71.44	71.44
-        1          103953	28.56	28.56	100.00
-Total              364028	100.00	100.00	          
+-----------------------------------------------------------
+              |      Freq.    Percent      Valid       Cum.
+--------------+--------------------------------------------
+Valid   0     |     469947      72.03      72.03      72.03
+        1     |     182493      27.97      27.97     100.00
+        Total |     652440     100.00     100.00           
+-----------------------------------------------------------
+      
 */
 bys previouslyWorking: fre temp_l1_lhw 
 bys previouslyWorking: sum temp_l1_obs_wage 
@@ -1699,8 +1752,7 @@ bys previouslyWorking: sum temp_l1_lnwage
 *** 1) Heckman estimated on the sub-sample of individuals who were not observed working in previous period. 
 ****   Wage equation does not control for lagged wage
 *************************************************************************************************************
-//Note that the wage regression used as input by Simpaths also includes parental education and health status which are not available in UKMOD input data but potentially could be merged from the original UKHLS
-//this is skipped for now
+//Note that the wage regression used as input by Simpaths also includes parental education
 //dlltsd is omitted - too few cases in general 
 //ded is omitted - too few people who are still in education have wages 
 //add interactions of education with age 
@@ -1779,7 +1831,7 @@ temp_region12
 	;
 #delimit cr // cr stands for carriage return
 
-heckman temp_lnwage `covariates' if dgn==`gender' & temp_not_flexible==0 & previouslyWorking==0,	///
+heckman temp_lnwage `covariates' if dgn==`gender' & temp_not_flexible==0 & previouslyWorking==0 & observed_l1==1 & temp_wage_topcoded==0,	///
 select(`selection')  twostep
 
 
@@ -2060,7 +2112,7 @@ temp_region12
 	;
 #delimit cr // cr stands for carriage return
 
-heckman temp_lnwage `covariates' if dgn==`gender' & temp_not_flexible==0 & previouslyWorking==1,	///
+heckman temp_lnwage `covariates' if dgn==`gender' & temp_not_flexible==0 & previouslyWorking==1 & observed_l1==1 & temp_wage_topcoded==0,	///
 select(`selection')  twostep
 
 * Save estimated part-time coefficient
