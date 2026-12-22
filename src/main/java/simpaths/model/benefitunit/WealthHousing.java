@@ -1,5 +1,6 @@
 package simpaths.model.benefitunit;
 
+import microsim.statistics.IDoubleSource;
 import simpaths.data.ManagerRegressions;
 import simpaths.data.Parameters;
 import simpaths.data.RegressionName;
@@ -101,12 +102,21 @@ public class WealthHousing {
             wealthMortgageDebtValue = 0.0;
             wealthPrptyValue = netHousing;
 
-            // consider mortgages
+            // Until the mortgage is known, wealthPrptyValue holds equity, not gross
+            // property value. Use the ownership transition already drawn by HW1.
+            boolean newHomeOwner = !continuingHomeOwner;
+            IDoubleSource mortgageRegressors = variable ->
+                    variable == BenefitUnit.Variables.NewHomeowner
+                            ? (newHomeOwner ? 1.0 : 0.0)
+                            : benefitUnit.getDoubleValue(variable);
             boolean mortgageHolder;
-            boolean newHomeOwner = !wealthHousingL1.isHomeOwner();
-            if (newHomeOwner && !wealthHousingL1.isMortgageHolder()) {
-                mortgageHolder = innovMortgageIncidence < ManagerRegressions.getProbability(
-                        benefitUnit, RegressionName.WealthHousingHW2a);
+            if (netHousing <= 0.0) {
+                // An outright owner must have strictly positive equity.
+                mortgageHolder = true;
+            } else if (newHomeOwner && !wealthHousingL1.isMortgageHolder()) {
+                mortgageHolder = innovMortgageIncidence < ManagerRegressions
+                        .getBinomialRegression(RegressionName.WealthHousingHW2a)
+                        .getProbability(mortgageRegressors, BenefitUnit.Variables.class);
             } else {
                 mortgageHolder = ManagerRegressions.getAnnualEventFromBiennial(
                         benefitUnit, wealthHousingL1.isMortgageHolder(), innovMortgageIncidence,
@@ -118,11 +128,14 @@ public class WealthHousing {
                         ? RegressionName.WealthHousingHW2c
                         : RegressionName.WealthHousingHW2d;
                 score = ManagerRegressions.getLinearRegression(mortgageValueRegression)
-                        .getScore(benefitUnit, BenefitUnit.Variables.class);
+                        .getScore(mortgageRegressors, BenefitUnit.Variables.class);
                 rmse = ManagerRegressions.getRmse(mortgageValueRegression);
-                gauss = Parameters.getStandardNormalDistribution().inverseCumulativeProbability(innovMortgageValue);
-                shock = gauss * rmse;
+                shock = mortgageShock(innovMortgageValue, score, rmse, netHousing);
                 double transformedMortgageDebt = score + shock;
+                double mortgageDebt = Math.exp(transformedMortgageDebt);
+                if (!Double.isFinite(mortgageDebt) || mortgageDebt <= 0.0 || mortgageDebt <= -netHousing)
+                    throw new IllegalStateException("Mortgage projection must leave positive gross property");
+
                 if (continuingMortgage) {
                     double persistence = ManagerRegressions
                             .getLinearRegression(RegressionName.WealthHousingHW2c)
@@ -134,13 +147,33 @@ public class WealthHousing {
                             .getScore(benefitUnit, BenefitUnit.Variables.class);
                     wealthMortgageDebtInnovation = transformedMortgageDebt - continuationScore;
                 }
-                double mortgageDebt = Math.exp(transformedMortgageDebt);
-                if (!Parameters.isFinite(mortgageDebt))
-                    throw new RuntimeException("projection for mortgage debt value is not finite");
                 wealthMortgageDebtValue = mortgageDebt;
             }
             wealthPrptyValue = netHousing + wealthMortgageDebtValue;
         }
+    }
+
+    // Preserve valid HW2 draws. Within the rejected interval, draw / F(cutoff)
+    // is uniform, so it can be reused to sample the acceptable upper tail
+    // without advancing any other innovation or changing the predicted equity.
+    static double mortgageShock(double draw, double score, double rmse, double equity) {
+        var normal = Parameters.getStandardNormalDistribution();
+        double shock = normal.inverseCumulativeProbability(Math.max(draw, Math.ulp(1.0) / 2)) * rmse;
+        if (equity >= 0.0 || Math.exp(score + shock) > -equity)
+            return shock;
+        if (!(rmse > 0.0))
+            throw new IllegalStateException("No feasible mortgage draw for a deterministic amount");
+
+        double cutoff = (Math.log(-equity) - score) / rmse;
+        double rank = draw / normal.cumulativeProbability(cutoff);
+        // Exact endpoints (including equality after rounding) have no interior rank.
+        if (!(rank > 0.0 && rank < 1.0))
+            rank = 0.5;
+        double survival = (1.0 - rank) * normal.cumulativeProbability(-cutoff);
+        // Invert the survival probability directly: 1 - survival can round to 1.
+        if (!(survival > 0.0 && survival < 1.0))
+            throw new IllegalStateException("Mortgage tail probability out of range at cutoff " + cutoff);
+        return -cern.jet.stat.Probability.normalInverse(survival) * rmse;
     }
 
     /**************************************************************
