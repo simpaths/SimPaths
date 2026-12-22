@@ -18,17 +18,20 @@
 *   (cap)ture, (qui)etly, (noi)sily
 
 *Stata packages to install 
-*ssc install fre
-*ssc install tsspell 
-*ssc install carryforward 
-*ssc install outreg2
-*ssc install oparallel
-*ssc install gologit2
-*ssc install winsor
-*ssc install reghdfe
-*ssc install ftools
-*ssc install require
-*
+/*
+ssc install sumdist
+ssc install fre
+ssc install tsspell 
+ssc install carryforward 
+ssc install outreg2
+ssc install oparallel
+ssc install gologit2
+ssc install winsor
+ssc install reghdfe
+ssc install ftools
+ssc install require
+ssc install egenmore
+*/
 * NOTES: 				                        						 
 * 						The income and union parameter do file must be run after
 * 						the wage estimates are obtained because they use 
@@ -50,7 +53,8 @@ set matsize 1000
 
 * Working directory
 
-global path "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing"
+//global path "D:\DP\_SimPaths\_SimPaths_UK\input_processing"
+global path "D:\Dasha\Essex\_SimPaths\_SimPaths_UK\input_processing"
 
 global dir_work "${path}\regression_estimates"
 

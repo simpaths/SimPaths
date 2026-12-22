@@ -209,7 +209,7 @@ Tax donor matching therefore requires a two-step price bridge:
 1. Inflate SimPaths income to policy-year prices before matching.
 2. Deflate the imputed financial values from the matched donor record back to 2015 prices.
 
-The default uprating series is `TimeSeriesVariable.Inflation`, sourced from the `inflation` worksheet in `input/model_parameters/economic_time_series.xlsx`. With `taxDonorUpratingByWage: true` (under `model_args`, default `false`), the matching step uses nominal wage growth (the `WageGrowth` and `Inflation` indices combined) instead of price growth. Imputed values are always deflated with `Inflation` only.
+The default uprating series is `TimeSeriesVariable.Inflation`, sourced from the `inflation` worksheet in `input/model_parameters/economic_time_series.xlsx`: ONS CPI (D7BT, annual average) outturns up to 2025, 2026 grown with the OBR March 2022 forecast, then the 1988–2026 average growth rate. The initial populations are deflated with CPIH instead (L522, matrix `inflation` in `initial_populations/00_master.do`); the two differ by up to about 1.5%. With `taxDonorUpratingByWage: true` (under `model_args`, default `false`), the matching step uses nominal wage growth (the `WageGrowth` and `Inflation` indices combined) instead of price growth. Imputed values are always deflated with `Inflation` only.
 
 ### Lagged regressors are kept on the person
 
@@ -229,6 +229,7 @@ The equations were estimated with lags defined per person (`xtset idperson swv` 
 - **Under 18.** Children and household composition use 0 children and `SingleNoChildren` below `Parameters.AGE_TO_BECOME_RESPONSIBLE`. The other lags use the parents' unit's value.
 - **Home ownership.** `demPrptyFlagL1` is a nullable `Boolean`; read it with `Boolean.TRUE.equals(...)`.
 - **Poverty and income change.** These regressors compare the person's lag with the current unit's current value (`getYPvrtyFlag()`, `getEquivalisedDisposableIncomeYearly()`).
+- **Income-change names.** `RealIncomeChange` is the change in log real equivalised income (`D.log_income`) and `RealIncomeDecreaseFlag` is 1 if that income fell. Workbooks estimated before `variable_update.do` renamed them use `RealIncomeChange` for the flag and `RealIncomeDecrease_D` for the change. `Parameters.translateLegacyRealIncomeNames` renames such sheets on load (recognised by `RealIncomeDecrease_D`), but only in `reg_financial_distress.xlsx`, `reg_health_mental.xlsx` and `reg_health_wellbeing.xlsx`. Re-estimated workbooks in the new notation load unchanged.
 
 Unit tests: `src/test/java/simpaths/model/person/Lagged*Test`.
 
@@ -238,13 +239,19 @@ Whether the education equations (E1a/E1b) should use parental rather than own-un
 
 `labC5` separates unemployment from inactivity; `labC4` does not. Both are `@NullInitialised` each year, with person-level lags `labC4L1` and `labC5L1`. Set them together, as `Person.setLabourSupplyWeekly` does. Retirement decisions and alignment use `labC5`; the combined own-and-partner status still uses `labC4`.
 
-Retirement is not absorbing in the simulation. Someone with `demPensionerFlag` can work or become unemployed, but cannot become inactive or a student. If unemployed, they have `labC5 = Unemployed` while `labC4` stays `Retired`, so the two can legitimately differ.
+Retirement is not absorbing in the simulation. A person retired this year (by R1a/R1b) or last year (`labC4L1 = Retired`) can work or become unemployed, but cannot become inactive or a student (`Person.setLabourSupplyWeekly`). If unemployed, they have `labC5 = Unemployed` while `labC4` stays `Retired`, so the two can legitimately differ. A retiree who works and later stops becomes inactive unless R1a/R1b retires them again.
+
+`demPensionerFlag` means "has ever received a private pension", as in `02_create_UKHLS_variables.do` (`ypnoab > 0.01`, carried forward). It does not imply retirement: the initial populations contain retirees without it and pension recipients who work. `Person.updatePensionerFlag` sets it once private pension income is received, and it is never reset. It enters only the labour-supply pensioner terms (`getLabourSupplyPensionerIndicator`).
 
 ### Current-year poverty status is classified mid-year
 
 `BenefitUnit.yPvrtyFlag` is 1 when equivalised disposable income is below 60% of the weighted median. The flag used to be set only by the collector, after all of the year's events. So `FinancialDistress` and the mental-health and wellbeing equations (`HM1`/`HM2`, `MCS`/`PCS`, `DLS`) read last year's flag, or no flag for a unit formed that year. Entry into and exit from poverty therefore never switched on.
 
 `SimPathsModel.Processes.CalculateAtRiskOfPoverty` now runs right after `CalculateChangeInEDI` and before `FinancialDistress`. It calls `collector.calculateAtRiskOfPoverty()` and throws if no collector is attached. Any new process that reads the current poverty flag must be scheduled after this event. Unit tests don't run the yearly schedule, so only the integration test checks this ordering.
+
+### Unemployment (J1) and the GDP index
+
+J1's `realGDPGrowth` is the *level* of the UK real GDP index (ONS YBEZ, 2015=100), not a growth rate, as in `14_reg_unemployment.do`. Java reads it from the `gdp` sheet of `input/model_parameters/economic_time_series.xlsx` (rebased to 2015). That sheet carries the YBEZ outturns from 2010 to 2025, spliced onto the earlier history at 2010 so that the 2010–2025 ratios match the Stata index, and is then extended at the 1948–2025 average growth rate. Because the level trends upwards, years after `Parameters.UNEMPLOYMENT_GDP_INDEX_LAST_YEAR` (2025, the last estimation year) use the 2025 index; otherwise unemployment would fall towards zero in long projections. This is temporary until J1 is re-estimated on a stationary measure such as the output gap. The GDP series is also used to uprate the initial population when the start year is after the latest population.
 
 ### Leisure in the labour-supply utility
 

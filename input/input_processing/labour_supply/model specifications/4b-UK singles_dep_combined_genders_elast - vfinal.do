@@ -57,21 +57,18 @@ lei_hhcon_100
 hrs_36plus_dgn 
 
 fixc_temp_disabled2 
-hrs_below36_temp_disabled2 
-
-fixc_temp_pensioner2 
-hrs_below36_temp_pensioner2
 
 hrs_below36_temp_dhe_pcs 
 hrs_below36_temp_dhe_mcs
 
-
 	;
 #delimit cr // cr stands for carriage return
 
-// fixc_temp_dhe_pcs fixc_temp_dhe_mcs hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs hrs_below36_temp_dhe_pcs hrs_below36_temp_dhe_mcs hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs
+//  fixc_temp_dhe_pcs fixc_temp_dhe_mcs hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs fixc_temp_pensioner2 hrs_below36_temp_pensioner2///
+//hrs_below36_temp_dhe_pcs hrs_below36_temp_dhe_mcs  hrs_below36_temp_dhe_pcs hrs_below36_temp_dhe_mcs
 
-asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq)  basealternative(0) /*casevars(liwwh liwwh2 temp_l1_lhw)*/ nocons 
+
+asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq)  basealternative(0) /*casevars(liwwh liwwh2 temp_l1_lhw  )*/ nocons 
 ****************************************************************************************************************
 
 estat alt
@@ -140,8 +137,8 @@ gen sample=(e(sample))
 
 putexcel set "$results/reg_labourSupplyUtility", sheet("SingleDep") modify
 
- * Row labels
-putexcel A1  = "REGRESSOR" 
+* Row labels
+putexcel A1  = "REGRESSOR"
 putexcel A2  = "IncomeDiv100"
 putexcel A3  = "IncomeSqDiv10000"
 putexcel A4  = "Leisure"
@@ -149,12 +146,8 @@ putexcel A5  = "LeisureSq"
 putexcel A6  = "Leisure_IncomeDiv100"
 putexcel A7  = "Hrs36Plus_Male"
 putexcel A8  = "FixedCost_Disabled"
-putexcel A9  = "HrsBelow36_Disabled"
-putexcel A10 = "FixedCost_Pensioner"
-putexcel A11 = "HrsBelow36_Pensioner"
-putexcel A12 = "HrsBelow36_HealthPhysicalPcs"
-putexcel A13 = "HrsBelow36_HealthMentalMcs"
-
+putexcel A9  = "HrsBelow36_HealthPhysicalPcs"
+putexcel A10 = "HrsBelow36_HealthMentalMcs"
 
 * Column headers
 putexcel B1 = "COEFFICIENT"
@@ -165,11 +158,8 @@ putexcel F1 = "LeisureSq"
 putexcel G1 = "Leisure_IncomeDiv100"
 putexcel H1 = "Hrs36Plus_Male"
 putexcel I1 = "FixedCost_Disabled"
-putexcel J1 = "HrsBelow36_Disabled"
-putexcel K1 = "FixedCost_Pensioner"
-putexcel L1 = "HrsBelow36_Pensioner"
-putexcel M1 = "HrsBelow36_HealthPhysicalPcs"
-putexcel N1 = "HrsBelow36_HealthMentalMcs"
+putexcel J1 = "HrsBelow36_HealthPhysicalPcs"
+putexcel K1 = "HrsBelow36_HealthMentalMcs"
 
 
 * output coefficients 
@@ -325,9 +315,9 @@ forvalues gender = 0/1 {
     }
 
     twoway ///
-        (histogram graph_lhw_`gender' if temp_choice==1 & sample==1, ///
+        (histogram graph_lhw_`gender' if temp_choice==1 & sample==1 & dgn==`gender', ///
             discrete percent color(green)) ///
-        (histogram graph_pred_lhw_`gender' if temp_choice==1 & sample==1, ///
+        (histogram graph_pred_lhw_`gender' if temp_choice==1 & sample==1 & dgn==`gender', ///
             discrete percent fcolor(none) lcolor(black)), ///
         legend(order(1 "observed" 2 "predicted")) ///
         subtitle("`title'") ///
@@ -351,7 +341,7 @@ graph export "$results_ls/singles-dep/his_hoursfit_bothgenders_dep.png", ///
 //graph of elasticity  //
 /////////////////////////
 twoway (histogram mean_hrs_elas if temp_choicehh==1 & sample==1 ,  fcolor(none) lcolor(black)), ///
-		      subtitle("Hours elasticity")
+		      subtitle("Wage elasticity of hours")
 graph export "$results_ls/singles-dep/hrs_elas_single_dep.png", as(png) replace
 
 
@@ -408,7 +398,7 @@ bysort dec_hhcon:su mean_hrs_elas if sample==1 &temp_choicehh==1
 
 //box plot
 label var dec_hhcon "income decile"
-graph box mean_hrs_elas if temp_choicehh==1, ytitle(wage elasticity) over(dec_hhcon)  subtitle("Couples, only one partner LS flexible") note("Income decile" ///
+graph box mean_hrs_elas if temp_choicehh==1, ytitle("Wage elasticity of hours") over(dec_hhcon)  subtitle("Couples, only one partner LS flexible") note("Income decile" ///
 "Lines indicate upper adjacent value, 75th percentile, median, 25th percentile, lower adjacent value.") 
 
 graph export "$results_ls/singles-dep/wage_elas_dep.png", as(png) replace

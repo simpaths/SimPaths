@@ -212,7 +212,7 @@ public class Parameters {
         "contRateOPEe",                 //initialisation value of employee contribution rate to occupational pension
         "contRateOPEr",                 //initialisation value of employer contribution rate to occupational pension
         "contRatePP",                   //initialisation value of contribution rate to occupational pension
-        "demPensionerFlag",                //indicator that person was either identified as retired or in receipt of a private pension
+        "demPensionerFlag",                //indicator that person has ever received a private pension
         "labEmpNyear",                  //Total years in employment since Jan 2007
 		//"yem", 					    //employment income
 		//"yse", 					    //self-employment income
@@ -243,6 +243,12 @@ public class Parameters {
     public static final int MaxConvergenceAttempts = 2 * MinimumIterationsBeforeTestingConvergenceCriteria;		//Allow the equilibrium convergence criterion to fail the test this number of times before potentially terminating the simulation.
     public static final double RateOfConvergenceFactor = 0.9;
     public static final double MAX_EMPLOYMENT_ALIGNMENT = 5.0; // the amount by which the coefficient used in the employment alignment can be shifted up or down;
+
+    // J1 (unemployment) regresses on the level of the real GDP index, which trends upwards and would push
+    // unemployment towards zero in projections. Until J1 is re-estimated on a stationary measure (e.g. the
+    // output gap), later years use the index of this year, the last year of the estimation data
+    // (14_reg_unemployment.do).
+    public static final int UNEMPLOYMENT_GDP_INDEX_LAST_YEAR = 2025;
 
     //Alignment parameters
     public static final int EMPLOYMENT_ALIGNMENT_END_YEAR = 2023;
@@ -1090,10 +1096,10 @@ public class Parameters {
         //The Raw maps contain the estimates and covariance matrices, from which we bootstrap at the start of each simulation
 
         //Heckman model employment selection
-        coeffCovarianceEmploymentSelectionMalesE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1mb-sel", 1);
-        coeffCovarianceEmploymentSelectionMalesNE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1ma-sel", 1);
-        coeffCovarianceEmploymentSelectionFemalesE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fb-sel", 1);
-        coeffCovarianceEmploymentSelectionFemalesNE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fa-sel", 1);
+        coeffCovarianceEmploymentSelectionMalesE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1mb-sel");
+        coeffCovarianceEmploymentSelectionMalesNE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1ma-sel");
+        coeffCovarianceEmploymentSelectionFemalesE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fb-sel");
+        coeffCovarianceEmploymentSelectionFemalesNE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fa-sel");
 
         // Wages
         coeffCovarianceWagesMalesE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_wages.xlsx", "W1mb", 1);
@@ -1116,10 +1122,10 @@ public class Parameters {
         coeffLabourSupplyUtilityCouples = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_labourSupplyUtility.xlsx", "Couples");
 
         //Heckman model employment selection
-        coeffCovarianceEmploymentSelectionMalesE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1mb-sel", 1);
-        coeffCovarianceEmploymentSelectionMalesNE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1ma-sel", 1);
-        coeffCovarianceEmploymentSelectionFemalesE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fb-sel", 1);
-        coeffCovarianceEmploymentSelectionFemalesNE = ExcelAssistant.loadCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fa-sel", 1);
+        coeffCovarianceEmploymentSelectionMalesE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1mb-sel");
+        coeffCovarianceEmploymentSelectionMalesNE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1ma-sel");
+        coeffCovarianceEmploymentSelectionFemalesE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fb-sel");
+        coeffCovarianceEmploymentSelectionFemalesNE = loadRegressionCoefficientMap(REGRESSION_DIRECTORY + "reg_employment_selection.xlsx", "W1fa-sel");
 
         // Load coefficients for Covid-19 labour supply models
         // Coefficients for process assigning simulated people to self-employment
@@ -3947,6 +3953,7 @@ public class Parameters {
     public static MultiKeyCoefficientMap safeReadExcel(String excelFileName, String sheetName, int keyColumns) {
 
         MultiKeyCoefficientMap map = ExcelAssistant.loadCoefficientMap(excelFileName, sheetName, keyColumns);
+        map = translateLegacyRealIncomeNames(map, excelFileName, sheetName);
 
         validateRegressors(map, excelFileName,  sheetName);
 
@@ -3957,11 +3964,44 @@ public class Parameters {
     public static MultiKeyCoefficientMap safeReadExcel(String excelFileName, String sheetName, int keyColumns, int valueColumns) {
 
         MultiKeyCoefficientMap map = ExcelAssistant.loadCoefficientMap(excelFileName, sheetName, keyColumns, valueColumns);
+        map = translateLegacyRealIncomeNames(map, excelFileName, sheetName);
 
         validateRegressors(map, excelFileName, sheetName);
 
         return map;
 
+    }
+
+    /** Workbooks that may still use the old names of the income-change regressors (see translateLegacyRealIncomeNames). */
+    static final Set<String> LEGACY_REAL_INCOME_WORKBOOKS =
+            Set.of("reg_financial_distress.xlsx", "reg_health_mental.xlsx", "reg_health_wellbeing.xlsx");
+
+    /**
+     * Reads the old notation of the income-change regressors in workbooks estimated before variable_update.do
+     * renamed them. Old: RealIncomeChange = 1 if real equivalised income fell (exp_incchange == 1) and
+     * RealIncomeDecrease_D = D.log_income. New: RealIncomeChange = D.log_income and RealIncomeDecreaseFlag =
+     * 1 if income fell. A sheet in the old notation is recognised by RealIncomeDecrease_D; its rows and
+     * covariance columns are renamed to the new names, keeping every value. Sheets in the new notation, and
+     * other workbooks, are returned unchanged, so re-estimated workbooks need no code change.
+     */
+    static MultiKeyCoefficientMap translateLegacyRealIncomeNames(MultiKeyCoefficientMap map, String excelFileName, String sheetName) {
+        if (map == null || !LEGACY_REAL_INCOME_WORKBOOKS.contains(new File(excelFileName).getName())) return map;
+        if (map.getValue("RealIncomeDecrease_D") == null) return map;
+        if (map.getValue("RealIncomeDecreaseFlag") != null)
+            throw new IllegalArgumentException("Sheet " + sheetName + " in " + excelFileName
+                    + " mixes the old (RealIncomeDecrease_D) and new (RealIncomeDecreaseFlag) income-change notation");
+
+        Map<String, String> rename = Map.of(
+                "RealIncomeChange", "RealIncomeDecreaseFlag",
+                "RealIncomeDecrease_D", "RealIncomeChange");
+        String[] valueNames = Arrays.stream(map.getValuesNames())
+                .map(name -> rename.getOrDefault(name, name)).toArray(String[]::new);
+        MultiKeyCoefficientMap translated = new MultiKeyCoefficientMap(map.getKeysNames(), valueNames);
+        for (var entry : map.entrySet()) {
+            String key = entry.getKey().getKey(0).toString();
+            translated.putValue(rename.getOrDefault(key, key), entry.getValue());
+        }
+        return translated;
     }
 
     /**

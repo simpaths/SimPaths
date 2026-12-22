@@ -66,7 +66,8 @@ hrs_below36_temp_dhe_mcs
 	;
 #delimit cr // cr stands for carriage return
  
-//fixc_temp_dagpns hrs_below36_dagpns  fixc_temp_dhe_pcs fixc_temp_dhe_mcs hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs fixc_temp_dhe_pcs fixc_temp_dhe_mcs
+//fixc_temp_dagpns hrs_below36_dagpns  fixc_temp_dhe_pcs fixc_temp_dhe_mcs 
+///hrs_36plus_temp_dhe_pcs hrs_36plus_temp_dhe_mcs fixc_temp_dhe_pcs fixc_temp_dhe_mcs
 
 asclogit temp_choicehh $vars,  case(temp_idorigperson2) alt(temp_seq)  basealternative(0) /*casevars(liwwh liwwh2 temp_l1_lhw )*/ nocons //liwwh 
 ************************************************************************************************************************************
@@ -345,9 +346,9 @@ forvalues gender = 0/1 {
     }
 
     twoway ///
-        (histogram graph_lhw_`gender' if temp_choice==1 & sample==1, ///
+        (histogram graph_lhw_`gender' if temp_choice==1 & sample==1 & dgn==`gender', ///
             discrete percent color(green)) ///
-        (histogram graph_pred_lhw_`gender' if temp_choice==1 & sample==1, ///
+        (histogram graph_pred_lhw_`gender' if temp_choice==1 & sample==1 & dgn==`gender', ///
             discrete percent fcolor(none) lcolor(black)), ///
         legend(order(1 "observed" 2 "predicted")) ///
         subtitle("`title'") ///
@@ -370,7 +371,7 @@ graph export "$results_ls/singles-adch/his_hoursfit_indep_adult_ch.png", ///
 //graph of elasticity  //
 /////////////////////////
 twoway (histogram mean_hrs_elas if temp_choicehh==1 & sample==1 ,  fcolor(none) lcolor(black)), ///
-		      subtitle("Hours elasticity")
+		      subtitle("Wage elasticity of hours")
 graph export "$results_ls/singles-adch/hrs_elas_indep_adult_ch.png", as(png) replace
 
 
@@ -419,7 +420,7 @@ xtile dec_hhcon = hhcon if sample==1 &temp_choicehh==1, nq(10)  //create decile 
 bysort dec_hhcon:su mean_hrs_elas if sample==1 &temp_choicehh==1
 
 //box plot
-graph box mean_hrs_elas if temp_choicehh==1, ytitle(wage elasticity) over(dec_hhcon) note("Income decile" ///
+graph box mean_hrs_elas if temp_choicehh==1, ytitle("Wage elasticity of hours") over(dec_hhcon) note("Income decile" ///
 "Lines indicate upper adjacent value, 75th percentile, median, 25th percentile, lower adjacent value.") ///
  subtitle("Adult children, Men and Women")
 		   graph export "$results_ls/singles-adch/wage_elas_indep_adult_ch.png", as(png) replace

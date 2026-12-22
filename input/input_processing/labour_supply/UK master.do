@@ -4,7 +4,7 @@
 *            
 *           Author: Zhechun He, Daria Popova   
 *           Credit: Matteo Richiardi, Francesco Figari, David Rodriguez, Ashley Burdett  
-*           Last revision: Daria Popova 3 Nov 2026   
+*           Last revision: Daria Popova 18 Dec 2026   
 ***************************************************************************************
 /*
 Notes:
@@ -33,7 +33,8 @@ discard
 
 *=======================================================================
 *directories
-global main_path "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing" /*MAIN: ADJUST IF NECESSARY */
+*global main_path "D:\Dasha\ESSEX\_SimPaths\_SimPaths_UK\input_processing" /*MAIN: ADJUST IF NECESSARY */
+global main_path "C:\Dasha\ESSEX\_Simpaths\_Simpaths_UK\input_processing" /*MAIN: ADJUST IF NECESSARY */
 
 global path "${main_path}\labour_supply" 
 
@@ -184,13 +185,13 @@ putexcel B31 = ("4/ The disabled (incl those on disability benefits) are LS flex
 putexcel B32 = ("5/ Pensioners are also LS flexible, but controls for pensioner status are added to models.")
 putexcel B33 = ("6/ Disability benefits & OA pensions are set equal to the amount in the observed choice (assumption B2)")
 
-putexcel A35 = ("Last update: 23 Nov 2026 by Daria Popova")
+putexcel A35 = ("Last update: 18 Dec 2026 by Daria Popova")
 
 *=======================================================================
 *           std singles and couples
 *=======================================================================
-/*
 
+/*
 //-input and output data 
 do "$do_files_std\1-UK input and output data-std model.do"  //for std singles and couples, get wage estimates, impute wages in two ways, run UKMOD 
 
@@ -218,7 +219,7 @@ do "$do_files_adult_ch\2-UK singles sample-dropped sample.do"  //get sample for 
 do "$do_files_adult_ch\3-EM single wage elasticity-adult_ch.do" //run UKMOD to get the ils_dispy for sample of singles resulting from a 10% increase in gross wage 
 */ 
 
-/*
+/* 
 *=======================================================================
 *           LS models -clogit - 7 alternatives, final specification used for ESPON = baseline with full-time work dummies and liwwh 
 *=======================================================================

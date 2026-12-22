@@ -4,7 +4,7 @@
 * OBJECT: 			Heckman regressions
 * AUTHORS:			Patryk Bronka, Daria Popova, Justin van de Ven, 
 * 					Aleksandra Kolndrekaj, Ashley Burdett
-* LAST UPDATE:		16 Nov 2026 (DP) 
+* LAST UPDATE:		18 Dec 2026 (DP) 
 ********************************************************************************
 ********************************************************************************
 * NOTES: 			Strategy:
@@ -44,7 +44,7 @@ putexcel A1 = "Description:", bold
 putexcel B1 = "This file contains regression estimates from the first stage of the Heckman selection model used to estimates wages."
 putexcel A2 = "Authors:", bold
 putexcel B2 = "Patryk Bronka, Justin Van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett"
-putexcel A3 = "Last edit: 16 Nov 2026 (DP) "
+putexcel A3 = "Last edit: 18 Dec 2026 (DP) "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -68,7 +68,7 @@ putexcel A1 = "Description:"
 putexcel B1 = "This file contains regression estimates used to calculate potential wages for males and females in the simulation."
 putexcel A2 = "Authors:", bold
 putexcel B2 = "Patryk Bronka, Justin Van de Ven, Daria Popova, Aleksandra Kolndrekaj, Ashley Burdett"
-putexcel A3 = "Last edit: 16 Nov 2026 (DP) "
+putexcel A3 = "Last edit: 18 Dec 2026 (DP) "
 
 putexcel A5 = "Process:", bold
 putexcel B5 = "Description:", bold
@@ -126,15 +126,20 @@ label var hours "Hours worked per week"
 
 * Hourly wage
 gen wage_hour = obs_earnings_hourly
-
-* Winsorize
-sum wage_hour, det
 replace wage_hour = . if wage_hour <= 0
-replace wage_hour = . if wage_hour >= r(p99)
+
+* Flag top-coded wages: winsorised at p99 by year in initial_populations 09, so they
+* all equal the highest wage in their year. Excluded from the wage regressions
+* (trimming top 1%), but keep their wage for lags and predictions.
+bys stm: egen double wage_max_yr = max(wage_hour)
+gen byte wage_topcoded = (wage_hour == wage_max_yr) & !missing(wage_hour)
+drop wage_max_yr
+tab stm wage_topcoded
 
 gen lwage_hour = ln(wage_hour)
 label var lwage_hour "Log gross hourly wage"
 
+sort idperson swv		// restore panel order (bys stm re-sorted the data)
 gen lwage_hour_2 = lwage_hour^2
 label var lwage_hour_2 "Squared log gross hourly wage"
 
@@ -243,7 +248,7 @@ $ethnicity
 
 local filter = "${wages_f_no_prev_if_condition}"
 
-heckman $wage_eqn if `filter', select($seln_eqn) twostep mills(lambda)
+heckman $wage_eqn if `filter' & wage_topcoded == 0, select($seln_eqn) twostep mills(lambda)
 
 process_heckman,  ///
     process("W1fa") ///
@@ -333,7 +338,7 @@ $ethnicity
 
 local filter = "${wages_m_no_prev_if_condition}"
 
-heckman $wage_eqn if `filter', select($seln_eqn) twostep mills(lambda)
+heckman $wage_eqn if `filter' & wage_topcoded == 0, select($seln_eqn) twostep mills(lambda)
 
 process_heckman, ///
     process("W1ma") ///
@@ -417,7 +422,7 @@ $ethnicity
 
 local filter = "${wages_f_prev_if_condition}"
 
-heckman $wage_eqn2 if `filter', select($seln_eqn2) twostep mills(lambda)
+heckman $wage_eqn2 if `filter' & wage_topcoded == 0, select($seln_eqn2) twostep mills(lambda)
 
 process_heckman, ///
     process("W1fb") ///
@@ -502,7 +507,7 @@ $ethnicity
 
 local filter = "${wages_m_prev_if_condition}"
 
-heckman $wage_eqn2 if `filter', select($seln_eqn2) twostep mills(lambda)
+heckman $wage_eqn2 if `filter' & wage_topcoded == 0, select($seln_eqn2) twostep mills(lambda)
 
 process_heckman, ///
     process("W1mb") ///

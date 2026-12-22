@@ -388,7 +388,7 @@ gen Liwwh = liwwh
 gen FixedCost_Disabled = fixc_temp_disabled2
 gen Hrs_below36_Disabled = hrs_below36_disabled
 gen FixedCost_Retirement_Age = fixc_temp_dagpns
-gen Hrs_below36_Retirement_Age = hrs_below36_dagpns
+gen Hrs_below36_Retirement_Age = hrs_below36_temp_dagpns
 */
 
 * Divide this sample into two subsamples:
