@@ -2,8 +2,8 @@
 * PROJECT:  		SimPaths UK
 * SECTION:			Validation - Internal 
 * OBJECT: 			Master file
-* AUTHORS:			Ashley Burdett
-* LAST UPDATE:		Aug 2026
+* AUTHORS:			Ashley Burdett, Liang Shi
+* LAST UPDATE:		Dec 2026
 * COUNTRY: 			UK
 * DESCRIPTION: 		Entry point for the SimPaths UK validation pipeline. Sets
 * 					globals and parameters, then loops over each alignment
@@ -67,7 +67,7 @@ global country_lower = "uk"
 
 * Individual directory 
 * >>> EDIT <<<
-global dir_ind ".../_SimPathsUK"
+global dir_ind "..."
 
 * Main folder
 * >>> EDIT <<<
@@ -94,7 +94,7 @@ global dir_UKHLS_data "$dir_ind/input_processing/initial_populations/data"
 * Optional wealth modules (04_19-04_22). Keep 0 for the original workflow.
 * Configure paths/runs in 00_master_wealth.do before enabling these modules.
 * For wealth validation alone, run that master directly without arguments.
-global run_wealth_validation 0
+global run_wealth_validation 1
 
 global use_assert "0"
 
@@ -120,9 +120,11 @@ global ls_cat_labour ///
 
 * Number of runs (N-1 since numbering starts at 0)
 global max_n_runs 4
+global max_N_runs 5
 
 * Run's common folder name in which data across runs is deposited
-global folder 20260816
+* >>> EDIT <<<
+global folder 20261222
 
 
 /*******************************************************************************
@@ -152,8 +154,9 @@ the output csv file(s). The workflow automatically generates folders with the
 same names as the output data folders containing the relevant validation graphs. 
 */
 
+* >>> EDIT <<
 * Folder name(s) to validate 
-local alignments "care_provision"
+local alignments "all_align_off"
 
 foreach align in `alignments' {
 	
@@ -234,5 +237,7 @@ foreach align in `alignments' {
 * Optional wealth validation has inline run folders and survey settings in its master.
 * It runs after the existing modules and does not require changing their inputs.
 if "${run_wealth_validation}" == "1" {
+	
     do "${dir_do_files}/00_master_wealth.do"
+
 }

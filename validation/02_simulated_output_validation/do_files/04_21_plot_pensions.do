@@ -52,7 +52,7 @@
 * benchmark_source so UKHLS and WAS cannot be confused.
 * No simulation or estimation is run; no particular output folder is embedded.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args ukhls_targets was_person simulation_person graph_dir stats_dir first_year last_year rate_first_year
 local data_root "${dir_data}"
