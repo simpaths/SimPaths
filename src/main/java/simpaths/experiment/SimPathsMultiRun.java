@@ -46,6 +46,7 @@ public class SimPathsMultiRun extends MultiRun {
 	private static int maxNumberOfRuns = 25;
 	private static boolean multiRunMode = false;
 	private static Long randomSeed = 615L;
+	private static long randomSeedStep = 1L;
 	public static boolean executeWithGui = true;
 
 	// innovation args
@@ -84,6 +85,7 @@ public class SimPathsMultiRun extends MultiRun {
 		multiRunMode = true;
 
 		Parameters.bootstrapAll = true;
+		Parameters.multiRunMode = true;
 
 		// process Yaml config file
 		if (!parseYamlConfig(args)) {
@@ -445,10 +447,21 @@ public class SimPathsMultiRun extends MultiRun {
 	}
 
 	public static void updateParameters(Object object, Map<String, Object> args) {
+		// A model start year has side effects: SimPathsModel refreshes the
+		// start-year macro defaults when it changes. Apply it through the setter
+		// before applying any other model_args values, rather than bypassing that
+		// refresh with reflection.
+		if (object instanceof SimPathsModel model && args.containsKey("startYear")) {
+			Object value = args.get("startYear");
+			model.setStartYear(value == null ? null : (Integer) convertToType(value, Integer.class));
+		}
 
 		for (Map.Entry<String, Object> entry : args.entrySet()) {
 			String key = entry.getKey();
 			Object value = entry.getValue();
+			if (object instanceof SimPathsModel && "startYear".equals(key)) {
+				continue;
+			}
 
 			try {
 				Field field = object.getClass().getDeclaredField(key);
@@ -611,7 +624,7 @@ public class SimPathsMultiRun extends MultiRun {
 	private void iterateParameters(Long counter) {
 
 		if (randomSeedInnov) {
-			randomSeed++;
+			randomSeed +=randomSeedStep;
 			System.out.println("Random seed " + randomSeed);
 		}
 		if (intertemporalElasticityInnov) {

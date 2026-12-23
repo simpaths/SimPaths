@@ -1,6 +1,6 @@
 # Model Parameterisation
 
-Each country model combines estimated behavioural relationships, demographic and alignment targets, tax-benefit donor data, and scenario assumptions. The file inventory and preparation links below refer to the UK model; the European models' inputs are maintained in the [SimPathsEU repository](https://github.com/simpaths/SimPathsEU/tree/main/input).
+Each country model combines estimated behavioural relationships, demographic and alignment targets, tax-benefit donor data, and scenario assumptions. The file inventory and preparation links below refer to the UK model; the European models' inputs are maintained in the [SimPathsEU repository](https://github.com/simpaths/SimPathsEU/tree/develop/input) and summarised in [European Models](eu-model.md#input-data).
 
 The [UK input directory](https://github.com/simpaths/SimPaths/tree/develop/input) contains the model's parameter files. The [parameter-loading code](https://github.com/simpaths/SimPaths/blob/develop/src/main/java/simpaths/data/Parameters.java) selects workbooks and worksheets according to the enabled modules and scenario settings.
 
@@ -21,8 +21,9 @@ Training donor data are available in the repository for testing. They are not a 
 | `projections_*.xlsx` | Demographic projections, including fertility and mortality inputs. |
 | `scenario_*.xlsx` | Time paths and assumptions for the selected scenario. |
 | `UKMODpolicySchedule.xlsx` | Maps simulation years to tax-benefit systems. |
-| `social_care_parameters.xlsx` | Social-care policy parameters. |
-| `economic_time_series.xlsx` | Price and wage indices, returns, debt costs and care wages. |
+| `model_parameters/social_care_parameters.xlsx` | Social-care policy parameters. |
+| `model_parameters/economic_time_series.xlsx` | Price and wage indices, returns, debt costs and care wages. |
+| `model_parameters/ukhls_lhw_distribution.xlsx` | UKHLS observed-hours distribution by labour-supply sample and gender. |
 | `alignment_adjustment_series.xlsx` | Time-varying adjustments for alignment processes. |
 
 </div>
@@ -30,6 +31,10 @@ Training donor data are available in the repository for testing. They are not a 
 The [Repository Guide's estimation reference](../developer-guide/repository-guide.md#data-pipeline-reference) maps UK Stata scripts to the outcomes they estimate. A script can update several workbooks, and a workbook can supply several processes.
 
 For example, `reg_health.xlsx` supplies self-rated health and disability; `reg_health_wellbeing.xlsx` supplies SF-12 physical and mental health scores and life satisfaction; and `reg_financial_distress.xlsx` supplies financial distress.
+
+## Macroeconomic assumptions
+
+The UK model reads annual economic assumptions, including real wage growth and inflation, from [`economic_time_series.xlsx`](https://github.com/simpaths/SimPaths/blob/develop/input/model_parameters/economic_time_series.xlsx). These series supply the economic context for individual projections. For example, the model applies the assumed path of real wage growth alongside changes in individual [wage rates](modules/labour-income.md#wage-rates). Short-term macroeconomic fluctuations are marked as under development in the [UK model structure](index.md#model-structure).
 
 ## Interpreting estimates and references
 

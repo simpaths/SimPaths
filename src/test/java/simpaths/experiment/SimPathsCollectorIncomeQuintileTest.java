@@ -18,7 +18,7 @@ class SimPathsCollectorIncomeQuintileTest {
 
     private static BenefitUnit unit(double income, boolean couple) {
         BenefitUnit unit = mock(BenefitUnit.class);
-        when(unit.getI_yNonBenHhGrossAsinhNoNull()).thenReturn(income);
+        when(unit.getI_yNonBenBuGrossAsinhNoNull()).thenReturn(income);
         when(unit.getMale()).thenReturn(mock(Person.class));
         if (couple) when(unit.getFemale()).thenReturn(mock(Person.class));
         return unit;
@@ -66,7 +66,7 @@ class SimPathsCollectorIncomeQuintileTest {
     @Test
     void tiedIncomesShareCutoffsAndUnitsWithoutAdultsDoNotCount() throws Exception {
         BenefitUnit childOnly = mock(BenefitUnit.class);
-        when(childOnly.getI_yNonBenHhGrossAsinhNoNull()).thenReturn(-100.0);
+        when(childOnly.getI_yNonBenBuGrossAsinhNoNull()).thenReturn(-100.0);
         List<BenefitUnit> units = List.of(childOnly, unit(1, false), unit(2, true),
                 unit(2, true), unit(3, false));
         SimPathsModel model = mock(SimPathsModel.class);

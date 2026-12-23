@@ -8,7 +8,7 @@ hide:
 
 <header class="docs-index__masthead">
   <h1>Documentation</h1>
-  <p class="docs-index__intro">SimPaths is an open-source dynamic microsimulation framework written in Java and built on the JAS-mine simulation libraries. This documentation explains how to install, configure and run the model, work with its data and parameters, and understand or extend its implementation. It follows ongoing model development; some features may not yet be included in the latest release.</p>
+  <p class="docs-index__intro"><a href="../getting-started/environment-setup/">Try SimPaths</a> with the UK training data included in the repository, or <a href="../getting-started/data/">use SimPaths for research</a> with inputs prepared for your study. These guides follow the development version, which may differ from the latest release.</p>
 </header>
 
 <section class="docs-index__section docs-index__section--guides" aria-labelledby="guides">
@@ -17,7 +17,7 @@ hide:
   <a class="docs-index__link" href="../getting-started/">
     <strong>Getting Started</strong>
     <span class="docs-index__arrow" aria-hidden="true">→</span>
-    <span class="docs-index__description">Install SimPaths, prepare the required input data, and run a first simulation.</span>
+    <span class="docs-index__description">Run a first simulation with training data or prepare the inputs for a UK study.</span>
   </a>
   <a class="docs-index__link" href="../user-guide/">
     <strong>User Guide</strong>

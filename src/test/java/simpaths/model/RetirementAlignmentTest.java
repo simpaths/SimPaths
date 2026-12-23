@@ -11,6 +11,7 @@ import simpaths.data.Parameters;
 import simpaths.model.decisions.DecisionParams;
 import simpaths.model.enums.Labour;
 import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Les_c5;
 import simpaths.model.enums.TargetShares;
 
 import java.lang.reflect.Field;
@@ -98,7 +99,21 @@ class RetirementAlignmentTest {
         when(person.getDemAge()).thenReturn(age);
         when(person.getLabC4()).thenReturn(status);
         when(person.getLabC4L1()).thenReturn(statusLag1);
+        when(person.getLabC5()).thenReturn(toC5(status));
+        when(person.getLabC5L1()).thenReturn(toC5(statusLag1));
+        when(person.getLaggedLabourStatusC5()).thenReturn(toC5(statusLag1));
         return person;
+    }
+
+    private static Les_c5 toC5(Les_c4 status) {
+        if (status == null)
+            return null;
+        return switch (status) {
+            case EmployedOrSelfEmployed -> Les_c5.EmployedOrSelfEmployed;
+            case Student -> Les_c5.Student;
+            case Retired -> Les_c5.Retired;
+            case NotEmployed -> Les_c5.Inactive;
+        };
     }
 
     /**

@@ -211,11 +211,11 @@ class SitePaletteTest(unittest.TestCase):
                 self.assertEqual(self.rule("02-shell-navigation.css", selector)["background"],
                                  "var(--md-default-bg-color) !important")
 
-    def test_tinted_navigation_white_search_and_retained_syntax_colours(self):
+    def test_tinted_navigation_white_search_and_silver_code_background(self):
         self.assertEqual(self.rule("02-shell-navigation.css", ".md-tabs")["background"],
                          "var(--sp-header-bg) !important")
         self.assertIn("--sp-search-surface: #fff;", self.styles["05-site-chrome.css"])
-        self.assertIn("--sp-code-bg: #EEF1EF;", self.styles["03-content.css"])
+        self.assertIn("--sp-code-bg: #F1F3F6;", self.styles["03-content.css"])
 
     def test_dark_palette_uses_semantic_ink_and_preserves_light_panel_ink(self):
         dark = self.rule("01-foundation.css", '[data-md-color-scheme="slate"]')

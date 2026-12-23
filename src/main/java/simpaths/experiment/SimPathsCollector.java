@@ -29,7 +29,6 @@ import org.apache.logging.log4j.Logger;
 
 import microsim.FilteredCollection;
 // import JAS-mine packages
-import microsim.annotation.GUIparameter;
 import microsim.data.DataExport;
 import microsim.dev.statistics.CrossSection;
 import microsim.dev.statistics.Stats;
@@ -58,51 +57,37 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
     // default simulation parameters
     private static Logger log = LogManager.getLogger(SimPathsCollector.class);
 
-    @GUIparameter(description="Calculate the Gini coefficients of income (also displayed in charts)")
     private boolean calculateGiniCoefficients = false;
 
-    @GUIparameter(description="Calculate extended set of population characteristics (useful for validation)")
     private boolean persistDemographicStatistics = true;
 
-    @GUIparameter(description="Report alignment adjustment factors (AlignmentStatistics.csv)")
     private boolean persistAlignmentStatistics = true;
 
     private boolean persistLabourStatistics = true;
 
-    @GUIparameter(description="Report population health statistics by age band (HealthStatistics.csv)")
     private boolean persistHealthStatistics = true;
 
-    @GUIparameter(description="Calculate age-related public health spending (real 2015 pounds)")
     private boolean persistHealthSpendingStatistics = false;
     private String healthCostProfileFilename = Parameters.AGE_HEALTH_COST_PROFILE_FILENAME;
 
-    @GUIparameter(description="Report wellbeing statistics by gender (WellbeingByGender.csv)")
     private boolean persistWellbeingByGender = true;
 
-    @GUIparameter(description="Toggle to turn database persistence on/off")
     private boolean exportToDatabase = false;
 
-    @GUIparameter(description="Toggle to turn export to .csv files on/off")
     private boolean exportToCSV = true;
 
     private boolean persistWealthValidationStatistics = false;
 
-    @GUIparameter(description="Toggle to turn persistence of statistics on/off")
     private boolean persistWealthIncomeStatistics = true;
 
-    @GUIparameter(description="Toggle to turn persistence of persons on/off")
     private boolean persistPersons = true;
 
-    @GUIparameter(description="Toggle to turn persistence of benefit units on/off")
     private boolean persistBenefitUnits = true;
 
-    @GUIparameter(description = "Toggle to turn persistence of households on/off")
     private boolean persistHouseholds = true;
 
-    @GUIparameter(description="First time-step to dump data to database")
     private Long dataDumpStartTime = 0L;
 
-    @GUIparameter(description="Number of time-steps in between database dumps")
     private Double dataDumpTimePeriod = 1.;
 
     // Schedule at the same time as the model and observer events, but with an order
@@ -144,7 +129,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
 
     protected GiniEquivalisedHouseholdDisposableIncome giniEquivalisedHouseholdDisposableIncome;
 
-    private Ydses_c5 yHhQuintilesMonthC5;
+    private Ydses_c5 yBuQuintilesMonthC5;
 
     private GrossLabourForceEarnings grossLabourForceEarnings;
 
@@ -396,7 +381,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
             giniEquivalisedHouseholdDisposableIncome = new GiniEquivalisedHouseholdDisposableIncome();
         }
 
-        yHhQuintilesMonthC5 = new Ydses_c5();
+        yBuQuintilesMonthC5 = new Ydses_c5();
         grossLabourForceEarnings = new GrossLabourForceEarnings();
         grossEmploymentEarnings = new GrossEmploymentEarnings();
     }
@@ -606,7 +591,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
 
             List<Double> adultIncomes = new ArrayList<>();
             for (BenefitUnit unit : model.getBenefitUnits()) {
-                double income = unit.getI_yNonBenHhGrossAsinhNoNull();
+                double income = unit.getI_yNonBenBuGrossAsinhNoNull();
                 if (unit.getMale() != null) adultIncomes.add(income);
                 if (unit.getFemale() != null) adultIncomes.add(income);
             }
@@ -905,7 +890,7 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
     }
 
     private void calculateGrossIncome() {
-        yHhQuintilesMonthC5.update();
+        yBuQuintilesMonthC5.update();
         grossLabourForceEarnings.update();
         grossEmploymentEarnings.update();
     }

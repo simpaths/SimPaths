@@ -93,12 +93,21 @@ public class DataParser {
 			// check if input file exists
 			File ff = new File(inputFileLocation);
 			if (ff.exists()) {
+				// The current initial-population export adds labC5 and renames the
+				// benefit-unit quintile source column to yBuQuintilesMonthC5.
+				// Keep the database schema consumed by the existing model stable while
+				// accepting both the updated files and the legacy training file.
+				stat.execute(
+						"CREATE TABLE " + inputFileName + " AS SELECT * FROM CSVREAD('" + inputFileLocation + "');"
+				);
+				String personInputColumns = inputColumnProjection(conn, inputFileName, inputPersonColumnNamesSet);
+				String benefitUnitInputColumns = inputColumnProjection(conn, inputFileName, inputBenefitUnitColumnNamesSet);
+				String householdInputColumns = inputColumnProjection(conn, inputFileName, inputHouseholdColumnNameSet);
 
 				// create person table
 				stat.execute(
-						"CREATE TABLE " + inputFileName + " AS SELECT * FROM CSVREAD(\'" + inputFileLocation + "\');"
-								+ "DROP TABLE IF EXISTS " + personTable + " CASCADE;"
-								+ "CREATE TABLE " + personTable + " AS (SELECT " + stringAppender(inputPersonColumnNamesSet) + " FROM " + inputFileName + ");"
+								"DROP TABLE IF EXISTS " + personTable + " CASCADE;"
+								+ "CREATE TABLE " + personTable + " AS (SELECT " + personInputColumns + " FROM " + inputFileName + ");"
 
 								//Add panel entity key
 								+ "ALTER TABLE " + personTable + " ALTER COLUMN idPers RENAME TO id;"
@@ -143,6 +152,14 @@ public class DataParser {
 								+ "ALTER TABLE " + personTable + " DROP COLUMN eduHighestFatherC3;"
 								+ "ALTER TABLE " + personTable + " ALTER COLUMN education_father RENAME TO eduHighestFatherC4;"
 
+								// Combined parental education (C3: 1=High, 2=Medium, 3=Low).
+								+ "ALTER TABLE " + personTable + " ADD education_parent VARCHAR_IGNORECASE;"
+								+ "UPDATE " + personTable + " SET education_parent = 'Low' WHERE eduHighestParentC3 = 3;"
+								+ "UPDATE " + personTable + " SET education_parent = 'Medium' WHERE eduHighestParentC3 = 2;"
+								+ "UPDATE " + personTable + " SET education_parent = 'High' WHERE eduHighestParentC3 = 1;"
+								+ "ALTER TABLE " + personTable + " DROP COLUMN eduHighestParentC3;"
+								+ "ALTER TABLE " + personTable + " ALTER COLUMN education_parent RENAME TO eduHighestParentC3;"
+
 								//In education dummy (to be used with Indicator enum when defined in Person class)
 								+ "ALTER TABLE " + personTable + " ADD education_in VARCHAR_IGNORECASE;"
 								+ "UPDATE " + personTable + " SET education_in = 'False' WHERE eduSpellFlag = 0;"
@@ -156,6 +173,18 @@ public class DataParser {
 								+ "UPDATE " + personTable + " SET education_return = 'True' WHERE eduReturnFlag = 1;"
 								+ "ALTER TABLE " + personTable + " DROP COLUMN eduReturnFlag;"
 								+ "ALTER TABLE " + personTable + " ALTER COLUMN education_return RENAME TO eduReturnFlag;"
+
+								// Parent availability and partnership-entry flags are Indicators.
+								+ "ALTER TABLE " + personTable + " ADD parents_known VARCHAR_IGNORECASE;"
+								+ "UPDATE " + personTable + " SET parents_known = 'False' WHERE demParentsKnownFlag = 0;"
+								+ "UPDATE " + personTable + " SET parents_known = 'True' WHERE demParentsKnownFlag = 1;"
+								+ "ALTER TABLE " + personTable + " DROP COLUMN demParentsKnownFlag;"
+								+ "ALTER TABLE " + personTable + " ALTER COLUMN parents_known RENAME TO demParentsKnownFlag;"
+								+ "ALTER TABLE " + personTable + " ADD entered_partner VARCHAR_IGNORECASE;"
+								+ "UPDATE " + personTable + " SET entered_partner = 'False' WHERE demEnterPartnerFlag = 0;"
+								+ "UPDATE " + personTable + " SET entered_partner = 'True' WHERE demEnterPartnerFlag = 1;"
+								+ "ALTER TABLE " + personTable + " DROP COLUMN demEnterPartnerFlag;"
+								+ "ALTER TABLE " + personTable + " ALTER COLUMN entered_partner RENAME TO demEnterPartnerFlag;"
 
 								//Gender
 								+ "ALTER TABLE " + personTable + " ADD demSex VARCHAR_IGNORECASE;"
@@ -175,6 +204,24 @@ public class DataParser {
 								+ "UPDATE " + personTable + " SET activity_status = 'Retired' WHERE labC4 = 4;"
 								+ "ALTER TABLE " + personTable + " DROP COLUMN labC4;"
 								+ "ALTER TABLE " + personTable + " ALTER COLUMN activity_status RENAME TO labC4;"
+
+								// Labour-market status with unemployment distinguished from inactivity.
+								+ "ALTER TABLE " + personTable + " ADD activity_status_c5 VARCHAR_IGNORECASE;"
+								+ "UPDATE " + personTable + " SET activity_status_c5 = 'EmployedOrSelfEmployed' WHERE labC5 = 1;"
+								+ "UPDATE " + personTable + " SET activity_status_c5 = 'Student' WHERE labC5 = 2;"
+								+ "UPDATE " + personTable + " SET activity_status_c5 = 'Inactive' WHERE labC5 = 3;"
+								+ "UPDATE " + personTable + " SET activity_status_c5 = 'Retired' WHERE labC5 = 4;"
+								+ "UPDATE " + personTable + " SET activity_status_c5 = 'Unemployed' WHERE labC5 = 5;"
+								+ "ALTER TABLE " + personTable + " DROP COLUMN labC5;"
+								+ "ALTER TABLE " + personTable + " ALTER COLUMN activity_status_c5 RENAME TO labC5;"
+
+								// ILO unemployment flag. Keep it as an Indicator-compatible
+								// column so the subsequent labour-market update can use it.
+								+ "ALTER TABLE " + personTable + " ADD unemployment_ilo VARCHAR_IGNORECASE;"
+								+ "UPDATE " + personTable + " SET unemployment_ilo = 'False' WHERE labUnempFlagILO = 0;"
+								+ "UPDATE " + personTable + " SET unemployment_ilo = 'True' WHERE labUnempFlagILO = 1;"
+								+ "ALTER TABLE " + personTable + " DROP COLUMN labUnempFlagILO;"
+								+ "ALTER TABLE " + personTable + " ALTER COLUMN unemployment_ilo RENAME TO labUnempFlagILO;"
 
 								//DEMOGRAPHIC: Long-term sick or disabled (to be used with Indicator enum when defined in Person class)
 								+ "ALTER TABLE " + personTable + " ADD sick_longterm VARCHAR_IGNORECASE;"
@@ -271,7 +318,7 @@ public class DataParser {
 
 				// CREATE BENEFITUNIT TABLE
 				stat.execute(
-						"CREATE TABLE " + benefitUnitTable + " AS (SELECT " + stringAppender(inputBenefitUnitColumnNamesSet) + " FROM " + inputFileName + ");"
+						"CREATE TABLE " + benefitUnitTable + " AS (SELECT " + benefitUnitInputColumns + " FROM " + inputFileName + ");"
 								+ "ALTER TABLE " + benefitUnitTable + " ALTER COLUMN idHh RENAME TO hhid;"
 								+ "ALTER TABLE " + benefitUnitTable + " ADD COLUMN hhtime INT DEFAULT " + startyear + ";"
 								+ "ALTER TABLE " + benefitUnitTable + " ADD COLUMN hhrun INT DEFAULT 0;"
@@ -292,13 +339,13 @@ public class DataParser {
 
 								//INCOME: BenefitUnit income - quintiles
 								+ "ALTER TABLE " + benefitUnitTable + " ADD household_income_qtiles VARCHAR_IGNORECASE;"
-								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q1' WHERE yHhQuintilesMonthC5 = 1;"
-								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q2' WHERE yHhQuintilesMonthC5 = 2;"
-								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q3' WHERE yHhQuintilesMonthC5 = 3;"
-								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q4' WHERE yHhQuintilesMonthC5 = 4;"
-								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q5' WHERE yHhQuintilesMonthC5 = 5;"
-								+ "ALTER TABLE " + benefitUnitTable + " DROP COLUMN yHhQuintilesMonthC5;"
-								+ "ALTER TABLE " + benefitUnitTable + " ALTER COLUMN household_income_qtiles RENAME TO yHhQuintilesMonthC5;"
+								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q1' WHERE yBuQuintilesMonthC5 = 1;"
+								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q2' WHERE yBuQuintilesMonthC5 = 2;"
+								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q3' WHERE yBuQuintilesMonthC5 = 3;"
+								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q4' WHERE yBuQuintilesMonthC5 = 4;"
+								+ "UPDATE " + benefitUnitTable + " SET household_income_qtiles = 'Q5' WHERE yBuQuintilesMonthC5 = 5;"
+								+ "ALTER TABLE " + benefitUnitTable + " DROP COLUMN yBuQuintilesMonthC5;"
+								+ "ALTER TABLE " + benefitUnitTable + " ALTER COLUMN household_income_qtiles RENAME TO yBuQuintilesMonthC5;"
 
 								//Disposable income
 								// + "ALTER TABLE " + benefitUnitTable + " ALTER COLUMN yDispMonth RENAME TO yDispMonth;"
@@ -326,12 +373,11 @@ public class DataParser {
 								+ "SELECT * FROM " + benefitUnitTable + " ORDER BY id;"
 				);
 
-				//Remove duplicate rows
-				stat.execute(
-						"CREATE TABLE NEW AS SELECT DISTINCT * FROM " + benefitUnitTable + ";"
-								+ "DROP TABLE IF EXISTS " + benefitUnitTable + ";"
-								+ "ALTER TABLE NEW RENAME TO " + benefitUnitTable + ";"
-				);
+				// Benefit-unit variables are exported on every person row.  They are
+				// expected to be repeated, but some exports contain member-specific
+				// zeros or wealth values.  Canonicalize those columns before adding the
+				// primary key so that the table has exactly one row per benefit unit.
+				normaliseBenefitUnitRows(conn, benefitUnitTable);
 
 				if (PROCESS_KEY_IDENTIFICATION) {
 					stat.execute(
@@ -345,7 +391,7 @@ public class DataParser {
 
 				// CREATE HOUSEHOLD TABLE
 				stat.execute(
-						"CREATE TABLE " + householdTable + " AS (SELECT " + stringAppender(inputHouseholdColumnNameSet) + " FROM " + inputFileName + ");"
+						"CREATE TABLE " + householdTable + " AS (SELECT " + householdInputColumns + " FROM " + inputFileName + ");"
 								+ "ALTER TABLE " + householdTable + " ALTER COLUMN idHh RENAME TO id;"
 								+ "ALTER TABLE " + householdTable + " ADD COLUMN simulation_time INT DEFAULT " + startyear + ";"
 								+ "ALTER TABLE " + householdTable + " ADD COLUMN simulation_run INT DEFAULT 0;"
@@ -413,6 +459,115 @@ public class DataParser {
 		return sb.toString();
 	}
 
+	static String inputColumnProjection(Connection conn, String inputTable, Collection<String> requestedColumns) throws SQLException {
+		List<String> expressions = new ArrayList<>();
+		for (String requestedColumn : requestedColumns) {
+			if (inputColumnExists(conn, inputTable, requestedColumn)) {
+				expressions.add(requestedColumn);
+				continue;
+			}
+
+			switch (requestedColumn) {
+			case "labC5" -> {
+				if (!inputColumnExists(conn, inputTable, "labC4")) {
+					throw missingInputColumn(inputTable, requestedColumn);
+				}
+				// Legacy training data has no separate labC5 column. Its four
+				// categories map directly to the first four C5 categories.
+				expressions.add("labC4 AS labC5");
+			}
+			case "yBuQuintilesMonthC5" -> {
+				if (inputColumnExists(conn, inputTable, "yBuQuintilesMonthC5"))
+					expressions.add("yBuQuintilesMonthC5");
+				else if (inputColumnExists(conn, inputTable, "yHhQuintilesMonthC5"))
+					expressions.add("yHhQuintilesMonthC5 AS yBuQuintilesMonthC5");
+				else
+					expressions.add("CAST(NULL AS INT) AS yBuQuintilesMonthC5");
+			}
+			case "yNonBenBuGrossMonth" -> {
+				if (inputColumnExists(conn, inputTable, "yNonBenBuGrossMonth"))
+					expressions.add("yNonBenBuGrossMonth");
+				else if (inputColumnExists(conn, inputTable, "yNonBenHhGross"))
+					expressions.add("yNonBenHhGross AS yNonBenBuGrossMonth");
+				else
+					expressions.add("CAST(NULL AS DOUBLE) AS yNonBenBuGrossMonth");
+			}
+			case "eduHighestParentC3" ->
+				expressions.add(inputColumnExists(conn, inputTable, "dehmf_c3")
+						? "dehmf_c3 AS eduHighestParentC3"
+						: "CAST(NULL AS DOUBLE) AS eduHighestParentC3");
+			case "demParentsKnownFlag" ->
+				expressions.add(inputColumnExists(conn, inputTable, "parents_known")
+						? "parents_known AS demParentsKnownFlag"
+						: "CAST(NULL AS DOUBLE) AS demParentsKnownFlag");
+			case "demEnterPartnerFlag" ->
+				expressions.add(inputColumnExists(conn, inputTable, "new_rel")
+						? "new_rel AS demEnterPartnerFlag"
+						: "CAST(NULL AS DOUBLE) AS demEnterPartnerFlag");
+			case "yNonBenParentsGrossMonth" ->
+				expressions.add(inputColumnExists(conn, inputTable, "parents_ypnb")
+						? "parents_ypnb AS yNonBenParentsGrossMonth"
+						: "CAST(NULL AS DOUBLE) AS yNonBenParentsGrossMonth");
+			case "yEmpPersGrossMonthL1", "yCapitalPersMonthL1", "yPensPersGrossMonthL1" ->
+				expressions.add("CAST(NULL AS DOUBLE) AS " + requestedColumn);
+			case "labUnempFlagILO" ->
+				// The legacy training population predates the ILO flag.
+				expressions.add("CAST(NULL AS INT) AS labUnempFlagILO");
+			default -> throw missingInputColumn(inputTable, requestedColumn);
+			}
+		}
+		return String.join(",", expressions);
+	}
+
+	static void normaliseBenefitUnitRows(Connection conn, String benefitUnitTable) throws SQLException {
+		List<String> columns = new ArrayList<>();
+		try (var statement = conn.prepareStatement(
+				"SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+						+ "WHERE TABLE_NAME = UPPER(?) ORDER BY ORDINAL_POSITION")) {
+			statement.setString(1, benefitUnitTable);
+			try (var result = statement.executeQuery()) {
+				while (result.next())
+					columns.add(result.getString(1));
+			}
+		}
+
+		if (!columns.contains("HHID") || !columns.contains("ID"))
+			throw new IllegalArgumentException("Benefit-unit table " + benefitUnitTable + " must contain hhid and id");
+
+		List<String> expressions = new ArrayList<>();
+		for (String column : columns) {
+			if (column.equals("HHID") || column.equals("ID"))
+				expressions.add(column);
+			else
+				expressions.add("MAX(" + column + ") AS " + column);
+		}
+
+		try (Statement statement = conn.createStatement()) {
+			statement.execute(
+					"CREATE TABLE NEW AS SELECT " + String.join(",", expressions)
+							+ " FROM " + benefitUnitTable + " GROUP BY hhid, id;"
+							+ "DROP TABLE " + benefitUnitTable + ";"
+							+ "ALTER TABLE NEW RENAME TO " + benefitUnitTable + ";"
+			);
+		}
+	}
+
+	private static boolean inputColumnExists(Connection conn, String inputTable, String columnName) throws SQLException {
+		try (var statement = conn.prepareStatement(
+				"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = UPPER(?) AND COLUMN_NAME = UPPER(?)")) {
+			statement.setString(1, inputTable);
+			statement.setString(2, columnName);
+			try (var result = statement.executeQuery()) {
+				result.next();
+				return result.getInt(1) > 0;
+			}
+		}
+	}
+
+	private static IllegalArgumentException missingInputColumn(String inputTable, String columnName) {
+		return new IllegalArgumentException("Initial-population file table " + inputTable + " is missing required column " + columnName);
+	}
+
 
 
 	/**
@@ -441,7 +596,10 @@ public class DataParser {
 			Class.forName("org.h2.Driver");
 			conn = DriverManager.getConnection("jdbc:h2:file:" + Parameters.getInputDirectory() + "input;TRACE_LEVEL_FILE=0;TRACE_LEVEL_SYSTEM_OUT=0;AUTO_SERVER=TRUE", "sa", "");
 
-			Parameters.setPopulationInitialisationInputFileName("population_initial_" + country.toString());
+			String populationPrefix = Parameters.trainingFlag
+					? "training_population_initial_"
+					: "population_initial_";
+			Parameters.setPopulationInitialisationInputFileName(populationPrefix + country.toString());
 
 			//This calls a method creating both the donor population tables and initial populations for every year between minStartYear and maxStartYear.
 			DataParser.createDatabaseForPopulationInitialisationByYearFromCSV(country, Parameters.getPopulationInitialisationInputFileName(), Parameters.getMinStartYear(), Parameters.getMaxStartYear(), conn);

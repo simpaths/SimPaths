@@ -9,24 +9,10 @@ hide:
 <h1>Funding</h1>
 
 <p class="funding-lead">
-  SimPaths is supported by research and policy grants awarded across its partner institutions.
-  Current and completed programmes are listed below.
+  Grants awarded to partner institutions support the development and use of SimPaths.
+  Funded projects examine how income support affects health, how families and the state
+  share responsibility for care, and how well-being changes over the life course.
 </p>
-
-<dl class="funding-summary" aria-label="Funding overview">
-  <div>
-    <dd>6</dd>
-    <dt>Current grants</dt>
-  </div>
-  <div>
-    <dd>5</dd>
-    <dt>Completed</dt>
-  </div>
-  <div>
-    <dd>2019-2028</dd>
-    <dt>Span</dt>
-  </div>
-</dl>
 
 <div class="funding-grid">
 

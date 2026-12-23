@@ -14,7 +14,7 @@
 * Stocks are not summed across people, transformed or deflated here.
 * All enabled runs must start in initial_year. Filtering years cannot reinitialise.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args manifest_file output_dir initial_year consumption housing pensions debt
 confirm file `"`manifest_file'"'

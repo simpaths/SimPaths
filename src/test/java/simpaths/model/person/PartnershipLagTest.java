@@ -9,6 +9,8 @@ import simpaths.model.annotations.UpdateManager;
 import simpaths.model.enums.Labour;
 import simpaths.model.enums.Les_c4;
 import simpaths.model.enums.Lesdf_c4;
+import simpaths.model.enums.Dcpst;
+import simpaths.model.enums.Indicator;
 
 import java.lang.reflect.Field;
 import java.util.HashSet;
@@ -37,6 +39,22 @@ class PartnershipLagTest {
         set(person, "model", mock(SimPathsModel.class));
         set(person, "labHrsWorkEnumWeek", Labour.values()[0]);
         return person;
+    }
+
+    @Test
+    void importedPartnershipEntryFlagIsUsedOnlyForTheInitialYear() throws Exception {
+        BenefitUnit unit = mock(BenefitUnit.class);
+        when(unit.getMembers()).thenReturn(new HashSet<>());
+        when(unit.getCoupleBoolean()).thenReturn(false);
+        Person person = person(1L, unit, Les_c4.NotEmployed);
+        set(person, "demEnterPartnerFlag", Indicator.True);
+        set(person, "demEnterPartnerFlagL1", Indicator.True);
+        set(person, "demPartnerStatusL1", Dcpst.Single);
+
+        UpdateManager.applyAnnotations(person);
+        assertEquals(1.0, person.getDoubleValue(Person.Variables.demEnterPartnerFlagL1));
+        UpdateManager.applyAnnotations(person);
+        assertEquals(0.0, person.getDoubleValue(Person.Variables.demEnterPartnerFlagL1));
     }
 
     @Test

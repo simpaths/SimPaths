@@ -1,6 +1,8 @@
 package simpaths.model;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import jakarta.persistence.*;
 
@@ -106,9 +108,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     @NullInitialised private Long idtaxDbDonor;
     @NullInitialised @Transient private Match demDbMatchTax;
     @Enumerated(EnumType.STRING) private Region region;        //Region of household.  Also used in findDonorHouseholdsByLabour method
-    @Enumerated(EnumType.STRING) private Ydses_c5 yHhQuintilesMonthC5;
-    @Lag(getter = "getYHhQuintilesMonthC5") @Transient private Ydses_c5 yHhQuintilesMonthC5L1;
-    @NullInitialised @Transient private Double i_yNonBenHhGrossAsinh;
+    @Column(name="yNonBenBuGrossMonth") private Double yNonBenBuGrossMonth; //initial benefit-unit non-benefit income in levels
+    @Enumerated(EnumType.STRING) private Ydses_c5 yBuQuintilesMonthC5;
+    @Lag(getter = "getYBuQuintilesMonthC5") @Transient private Ydses_c5 yBuQuintilesMonthC5L1;
+    @NullInitialised @Transient private Double i_yNonBenBuGrossAsinh;
     @NullInitialised private Dhhtp_c4 demCompHhC4;
     @Lag(getter = "getDemCompHhC4") @Transient private Dhhtp_c4 demCompHhC4L1;
     @Transient ArrayList<Triple<Les_c7_covid, Double, Integer>> covid19MonthlyStateAndGrossIncomeAndWorkHoursTripleMale = new ArrayList<>();
@@ -257,7 +260,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
     public BenefitUnit(Person p1, Person p2) {
 
         // initialise benefit unit
-        this(benefitUnitIdCounter++, (long)(p1.getBenefitUnitRandomUniform()*100000));
+        this(benefitUnitIdCounter++, Innovations.seedFromDraw(p1.getBenefitUnitRandomUniform()));
         region = p1.getRegion();
         if (region != p2.getRegion())
             throw new RuntimeException("ERROR - region of responsible male and female must match!");
@@ -327,12 +330,13 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         this.xCareWeek = originalBenefitUnit.xCareWeek;
         this.careProvidedFlag = originalBenefitUnit.careProvidedFlag;
         this.region = originalBenefitUnit.region;
-        this.yHhQuintilesMonthC5 = originalBenefitUnit.getYHhQuintilesMonthC5();
-        this.yHhQuintilesMonthC5L1 = originalBenefitUnit.yHhQuintilesMonthC5L1;
+        this.yNonBenBuGrossMonth = originalBenefitUnit.yNonBenBuGrossMonth;
+        this.yBuQuintilesMonthC5 = originalBenefitUnit.getYBuQuintilesMonthC5();
+        this.yBuQuintilesMonthC5L1 = originalBenefitUnit.yBuQuintilesMonthC5L1;
         this.demCompHhC4L1 = originalBenefitUnit.demCompHhC4L1;
         this.wealthPrptyFlag = originalBenefitUnit.wealthPrptyFlag;
         this.wealthPrptyFlagL1 = originalBenefitUnit.wealthPrptyFlagL1;
-        i_yNonBenHhGrossAsinh = Objects.requireNonNullElse(originalBenefitUnit.i_yNonBenHhGrossAsinh, 0.0);
+        i_yNonBenBuGrossAsinh = Objects.requireNonNullElse(originalBenefitUnit.i_yNonBenBuGrossAsinh, 0.0);
         demDbMatchTax = originalBenefitUnit.getTaxDbMatch();
 
         demCreatedByConstructor = Objects.requireNonNullElse(originalBenefitUnit.demCreatedByConstructor,"CopyConstructor");
@@ -445,8 +449,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         demCompHhC4L1 = getDemCompHhC4();
 
         // clean-up odd ends
-        if (getYHhQuintilesMonthC5() == null) {
-            yHhQuintilesMonthC5 = Ydses_c5.Q3;
+        if (getYBuQuintilesMonthC5() == null) {
+            yBuQuintilesMonthC5 = Ydses_c5.Q3;
         }
         if (region == null)
             throw new RuntimeException("problem identifying region of new benefit unit");
@@ -2134,7 +2138,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
             // benefit unit income is the sum of male and female non-benefit income
             double tmpHHYpnbihs_dv = (ypnbihsMaleMonthly + ypnbihsFemaleMonthly) / equivalisedWeight; //Equivalised
-            setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+            setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
         } else if(getOccupancy().equals(Occupancy.Single_Male)) {
 
@@ -2148,7 +2152,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 //BenefitUnit income is the male non-benefit income
                 double tmpHHYpnbihs_dv = ypnbihsMaleMonthly / equivalisedWeight; //Equivalised
-                setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+                setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
             } else
                 throw new RuntimeException("single male unit does not include a single male");
@@ -2165,7 +2169,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
                 //BenefitUnit income is the female non-benefit income
                 double tmpHHYpnbihs_dv = ypnbihsFemaleMonthly / equivalisedWeight; //Equivalised
-                setI_yNonBenHhGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
+                setI_yNonBenBuGrossAsinh(asinh(tmpHHYpnbihs_dv)); //Asinh transformation of HH non-benefit income
 
             } else
                 throw new RuntimeException("single female unit does not include a single male");
@@ -2174,16 +2178,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     public void updateIncomeQuintile() {
         if (collector.getWealthIncomeStats() != null) {
-            if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P20()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q1;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P40()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q2;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P60()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q3;
-            } else if (getI_yNonBenHhGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P80()) {
-                yHhQuintilesMonthC5 = Ydses_c5.Q4;
+            if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P20()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q1;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P40()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q2;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P60()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q3;
+            } else if (getI_yNonBenBuGrossAsinh() <= collector.getWealthIncomeStats().getYHhQuintilesC5P80()) {
+                yBuQuintilesMonthC5 = Ydses_c5.Q4;
             } else {
-                yHhQuintilesMonthC5 = Ydses_c5.Q5;
+                yBuQuintilesMonthC5 = Ydses_c5.Q5;
             }
         }
     }
@@ -2199,7 +2203,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     private void updateActivity(Person person) {
 
-        if (person!=null && !Les_c4.Student.equals(person.getLabC4()) && !Les_c4.Retired.equals(person.getLabC4())) {
+        if (person!=null && !Les_c5.Student.equals(person.getLabC5()) && !Les_c5.Retired.equals(person.getLabC5())) {
             if (person.getLabourSupplyHoursWeekly() > 0) {
                 person.setLabC4(Les_c4.EmployedOrSelfEmployed);
             } else  {
@@ -2285,7 +2289,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         FemaleEduM_4,
         FemaleEduM_40,
         FemaleHoursAbove40,
-        FemaleLeisure,                            //24*7 - labour supply weekly for Female
+        FemaleLeisure,                            //24*7 - labour supply - care provided, weekly, for Female
         FemaleLeisure_DChildren017,  //Male leisure interacted with dummy for presence of children aged 0 - 17
         FemaleLeisure_DChildren1317, //Male leisure interacted with dummy for presence of children aged 13-17
         FemaleLeisure_DChildren2Under,
@@ -2373,6 +2377,14 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Hrs_below36_Disabled,
         Hrs_below36_Disabled_Female,
         Hrs_below36_Disabled_Male,
+        Hrs36Plus_HealthMentalMcs,      // singles: MCS if the alternative has >= 36 weekly hours (hrs_36plus_temp_dhe_mcs; issue #599)
+        Hrs36Plus_HealthPhysicalPcs,    // singles: PCS if the alternative has >= 36 weekly hours (hrs_36plus_temp_dhe_pcs; issue #599)
+        HrsBelow36_HealthMentalMcs,
+        HrsBelow36_HealthMentalMcs_Female,
+        HrsBelow36_HealthMentalMcs_Male,
+        HrsBelow36_HealthPhysicalPcs,
+        HrsBelow36_HealthPhysicalPcs_Female,
+        HrsBelow36_HealthPhysicalPcs_Male,
         Hrs_below36_RetirementAge,
         Hrs_below36_RetirementAge_Female,
         Hrs_below36_RetirementAge_Male,
@@ -2393,186 +2405,28 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         IncomeDiv100_NChildren017,                 //Income divided by 100 interacted with the number of children aged 0-17
         IncomeSqDiv10000,                        //Income squared divided by 10000
         IncomeSquared,
-        L1_lhw_1,
-        L1_lhw_10,
-        L1_lhw_2,
-        L1_lhw_20,
-        L1_lhw_3,
-        L1_lhw_30,
-        L1_lhw_4,
-        L1_lhw_40,
-        L1_lhw_Female_1,
-        L1_lhw_Female_10,
-        L1_lhw_Female_11,
-        L1_lhw_Female_12,
-        L1_lhw_Female_13,
-        L1_lhw_Female_14,
-        L1_lhw_Female_2,
-        L1_lhw_Female_20,
-        L1_lhw_Female_21,
-        L1_lhw_Female_22,
-        L1_lhw_Female_23,
-        L1_lhw_Female_24,
-        L1_lhw_Female_3,
-        L1_lhw_Female_30,
-        L1_lhw_Female_31,
-        L1_lhw_Female_32,
-        L1_lhw_Female_33,
-        L1_lhw_Female_34,
-        L1_lhw_Female_4,
-        L1_lhw_Female_40,
-        L1_lhw_Female_41,
-        L1_lhw_Female_42,
-        L1_lhw_Female_43,
-        L1_lhw_Female_44,
-        L1_lhw_Male_1,
-        L1_lhw_Male_10,
-        L1_lhw_Male_11,
-        L1_lhw_Male_12,
-        L1_lhw_Male_13,
-        L1_lhw_Male_14,
-        L1_lhw_Male_2,
-        L1_lhw_Male_20,
-        L1_lhw_Male_21,
-        L1_lhw_Male_22,
-        L1_lhw_Male_23,
-        L1_lhw_Male_24,
-        L1_lhw_Male_3,
-        L1_lhw_Male_30,
-        L1_lhw_Male_31,
-        L1_lhw_Male_32,
-        L1_lhw_Male_33,
-        L1_lhw_Male_34,
-        L1_lhw_Male_4,
-        L1_lhw_Male_40,
-        L1_lhw_Male_41,
-        L1_lhw_Male_42,
-        L1_lhw_Male_43,
-        L1_lhw_Male_44,
+        // Lagged weekly hours of work interacted with an hours alternative; see LaggedHoursTerm (issue #599)
+        labHrsWorkWeekL1_1, labHrsWorkWeekL1_2, labHrsWorkWeekL1_3, labHrsWorkWeekL1_4, labHrsWorkWeekL1_5, labHrsWorkWeekL1_6,
+        labHrsWorkWeekL1_Male_01, labHrsWorkWeekL1_Female_01, labHrsWorkWeekL1_Male_02, labHrsWorkWeekL1_Female_02, labHrsWorkWeekL1_Male_03, labHrsWorkWeekL1_Female_03,
+        labHrsWorkWeekL1_Male_04, labHrsWorkWeekL1_Female_04, labHrsWorkWeekL1_Male_05, labHrsWorkWeekL1_Female_05, labHrsWorkWeekL1_Male_06, labHrsWorkWeekL1_Female_06,
+        labHrsWorkWeekL1_Male_10, labHrsWorkWeekL1_Female_10, labHrsWorkWeekL1_Male_11, labHrsWorkWeekL1_Female_11, labHrsWorkWeekL1_Male_12, labHrsWorkWeekL1_Female_12,
+        labHrsWorkWeekL1_Male_13, labHrsWorkWeekL1_Female_13, labHrsWorkWeekL1_Male_14, labHrsWorkWeekL1_Female_14, labHrsWorkWeekL1_Male_15, labHrsWorkWeekL1_Female_15,
+        labHrsWorkWeekL1_Male_16, labHrsWorkWeekL1_Female_16, labHrsWorkWeekL1_Male_20, labHrsWorkWeekL1_Female_20, labHrsWorkWeekL1_Male_21, labHrsWorkWeekL1_Female_21,
+        labHrsWorkWeekL1_Male_22, labHrsWorkWeekL1_Female_22, labHrsWorkWeekL1_Male_23, labHrsWorkWeekL1_Female_23, labHrsWorkWeekL1_Male_24, labHrsWorkWeekL1_Female_24,
+        labHrsWorkWeekL1_Male_25, labHrsWorkWeekL1_Female_25, labHrsWorkWeekL1_Male_26, labHrsWorkWeekL1_Female_26, labHrsWorkWeekL1_Male_30, labHrsWorkWeekL1_Female_30,
+        labHrsWorkWeekL1_Male_31, labHrsWorkWeekL1_Female_31, labHrsWorkWeekL1_Male_32, labHrsWorkWeekL1_Female_32, labHrsWorkWeekL1_Male_33, labHrsWorkWeekL1_Female_33,
+        labHrsWorkWeekL1_Male_34, labHrsWorkWeekL1_Female_34, labHrsWorkWeekL1_Male_35, labHrsWorkWeekL1_Female_35, labHrsWorkWeekL1_Male_36, labHrsWorkWeekL1_Female_36,
+        labHrsWorkWeekL1_Male_40, labHrsWorkWeekL1_Female_40, labHrsWorkWeekL1_Male_41, labHrsWorkWeekL1_Female_41, labHrsWorkWeekL1_Male_42, labHrsWorkWeekL1_Female_42,
+        labHrsWorkWeekL1_Male_43, labHrsWorkWeekL1_Female_43, labHrsWorkWeekL1_Male_44, labHrsWorkWeekL1_Female_44, labHrsWorkWeekL1_Male_45, labHrsWorkWeekL1_Female_45,
+        labHrsWorkWeekL1_Male_46, labHrsWorkWeekL1_Female_46, labHrsWorkWeekL1_Male_50, labHrsWorkWeekL1_Female_50, labHrsWorkWeekL1_Male_51, labHrsWorkWeekL1_Female_51,
+        labHrsWorkWeekL1_Male_52, labHrsWorkWeekL1_Female_52, labHrsWorkWeekL1_Male_53, labHrsWorkWeekL1_Female_53, labHrsWorkWeekL1_Male_54, labHrsWorkWeekL1_Female_54,
+        labHrsWorkWeekL1_Male_55, labHrsWorkWeekL1_Female_55, labHrsWorkWeekL1_Male_56, labHrsWorkWeekL1_Female_56, labHrsWorkWeekL1_Male_60, labHrsWorkWeekL1_Female_60,
+        labHrsWorkWeekL1_Male_61, labHrsWorkWeekL1_Female_61, labHrsWorkWeekL1_Male_62, labHrsWorkWeekL1_Female_62, labHrsWorkWeekL1_Male_63, labHrsWorkWeekL1_Female_63,
+        labHrsWorkWeekL1_Male_64, labHrsWorkWeekL1_Female_64, labHrsWorkWeekL1_Male_65, labHrsWorkWeekL1_Female_65, labHrsWorkWeekL1_Male_66, labHrsWorkWeekL1_Female_66,
         Leisure,
         Leisure_IncomeDiv100,
         LeisureSq,
         LowCostDebtPersistence,
-        Liwwh_1,
-        Liwwh_10,
-        Liwwh_2,
-        Liwwh_20,
-        Liwwh_3,
-        Liwwh_30,
-        Liwwh_4,
-        Liwwh_40,
-        Liwwh_5,
-        Liwwh_50,
-        Liwwh_6,
-        Liwwh_60,
-        Liwwh_Female_01,
-        Liwwh_Female_02,
-        Liwwh_Female_03,
-        Liwwh_Female_04,
-        Liwwh_Female_05,
-        Liwwh_Female_06,
-        Liwwh_Female_1,
-        Liwwh_Female_10,
-        Liwwh_Female_11,
-        Liwwh_Female_12,
-        Liwwh_Female_13,
-        Liwwh_Female_14,
-        Liwwh_Female_15,
-        Liwwh_Female_16,
-        Liwwh_Female_2,
-        Liwwh_Female_20,
-        Liwwh_Female_21,
-        Liwwh_Female_22,
-        Liwwh_Female_23,
-        Liwwh_Female_24,
-        Liwwh_Female_25,
-        Liwwh_Female_26,
-        Liwwh_Female_3,
-        Liwwh_Female_30,
-        Liwwh_Female_31,
-        Liwwh_Female_32,
-        Liwwh_Female_33,
-        Liwwh_Female_34,
-        Liwwh_Female_35,
-        Liwwh_Female_36,
-        Liwwh_Female_4,
-        Liwwh_Female_40,
-        Liwwh_Female_41,
-        Liwwh_Female_42,
-        Liwwh_Female_43,
-        Liwwh_Female_44,
-        Liwwh_Female_45,
-        Liwwh_Female_46,
-        Liwwh_Female_5,
-        Liwwh_Female_50,
-        Liwwh_Female_51,
-        Liwwh_Female_52,
-        Liwwh_Female_53,
-        Liwwh_Female_54,
-        Liwwh_Female_55,
-        Liwwh_Female_56,
-        Liwwh_Female_6,
-        Liwwh_Female_60,
-        Liwwh_Female_61,
-        Liwwh_Female_62,
-        Liwwh_Female_63,
-        Liwwh_Female_64,
-        Liwwh_Female_65,
-        Liwwh_Female_66,
-        Liwwh_Male_01,
-        Liwwh_Male_02,
-        Liwwh_Male_03,
-        Liwwh_Male_04,
-        Liwwh_Male_05,
-        Liwwh_Male_06,
-        Liwwh_Male_1,
-        Liwwh_Male_10,
-        Liwwh_Male_11,
-        Liwwh_Male_12,
-        Liwwh_Male_13,
-        Liwwh_Male_14,
-        Liwwh_Male_15,
-        Liwwh_Male_16,
-        Liwwh_Male_2,
-        Liwwh_Male_20,
-        Liwwh_Male_21,
-        Liwwh_Male_22,
-        Liwwh_Male_23,
-        Liwwh_Male_24,
-        Liwwh_Male_25,
-        Liwwh_Male_26,
-        Liwwh_Male_3,
-        Liwwh_Male_30,
-        Liwwh_Male_31,
-        Liwwh_Male_32,
-        Liwwh_Male_33,
-        Liwwh_Male_34,
-        Liwwh_Male_35,
-        Liwwh_Male_36,
-        Liwwh_Male_4,
-        Liwwh_Male_40,
-        Liwwh_Male_41,
-        Liwwh_Male_42,
-        Liwwh_Male_43,
-        Liwwh_Male_44,
-        Liwwh_Male_45,
-        Liwwh_Male_46,
-        Liwwh_Male_5,
-        Liwwh_Male_50,
-        Liwwh_Male_51,
-        Liwwh_Male_52,
-        Liwwh_Male_53,
-        Liwwh_Male_54,
-        Liwwh_Male_55,
-        Liwwh_Male_56,
-        Liwwh_Male_6,
-        Liwwh_Male_60,
-        Liwwh_Male_61,
-        Liwwh_Male_62,
-        Liwwh_Male_63,
-        Liwwh_Male_64,
-        Liwwh_Male_65,
-        Liwwh_Male_66,
         LnDispInc,
         LnDispInc_sq,
         Age20to24_LnDispInc,
@@ -2606,7 +2460,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         MaleEduM_4,
         MaleEduM_40,
         MaleHoursAbove40,
-        MaleLeisure,                            //24*7 - labour supply weekly for male
+        MaleLeisure,                            //24*7 - labour supply - care provided, weekly, for male
         MaleLeisure_DChildren017,  //Male leisure interacted with dummy for presence of children aged 0 - 17
         MaleLeisure_DChildren1317, //Male leisure interacted with dummy for presence of children aged 13-17
         MaleLeisure_DChildren2Under,
@@ -2804,6 +2658,11 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
     public double getDoubleValue(Enum<?> variableID) {
 
+        LaggedHoursTerm laggedHoursTerm = LAGGED_HOURS_TERMS.get(variableID);
+        if (laggedHoursTerm != null) {
+            return getLaggedHoursTermValue(laggedHoursTerm);
+        }
+
         switch ((Variables) variableID) {
 
             case NumberChildrenAll -> {
@@ -2945,15 +2804,14 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 Person ref = getRefPerson();
                 return  (ref.getDemAge() >= 80) ? 1. : 0.;
             }
+            // Labour-supply utility income terms: disposable income only, as hhcon (summed ils_dispy) in the
+            // estimation, so the same income as in the leisure x income terms; care costs are not subtracted.
             case IncomeDiv100 -> {                             //Disposable monthly income from donor household divided by 100
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
             }
             case IncomeSqDiv10000 -> {                        //Income squared divided by 10000
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                            getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) *
-                        (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                            getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * 1.e-4;
+                double income = getDisposableIncomeMonthlyUpratedToBasePriceYear();
+                return income * income * 1.e-4;
             }
             case IncomeDiv100_MeanPartnersAgeDiv100 -> {        //Income divided by 100 interacted with mean age of male and female in the household divided by 100
                 if(getFemale() == null) {        //Single so no need for mean age
@@ -2976,12 +2834,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 }
             }
             case IncomeDiv100_NChildren017, IncomeDiv100_dnc -> {                 //Income divided by 100 interacted with the number of children aged 0-17
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * (double)getNumberChildren(0,17) * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * (double)getNumberChildren(0,17) * 1.e-2;
             }
             case IncomeDiv100_DChildren2Under -> {            //Income divided by 100 interacted with dummy for presence of children aged 0-2 in the household
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getIndicatorChildren(0,2).ordinal() * 1.e-2;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getIndicatorChildren(0,2).ordinal() * 1.e-2;
             }
 
             case AlignmentFixedCostMen -> {
@@ -3130,25 +2986,18 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return (getMaleLeisureHoursWeekly()) * (getFemaleLeisureHoursWeekly());
             }
             case Leisure -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMaleLeisureHoursWeekly();
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemaleLeisureHoursWeekly();
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult == null ? 0. : leisureForLabourSupplyUtility(adult.getLeisureHoursPerWeek(), true);
             }
             case LeisureSq -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMaleLeisureHoursWeekly() * getMaleLeisureHoursWeekly();
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemaleLeisureHoursWeekly() * getFemaleLeisureHoursWeekly();
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                if (adult == null) return 0.;
+                double leisure = leisureForLabourSupplyUtility(adult.getLeisureHoursPerWeek(), true);
+                return leisure * leisure;
             }
             case Leisure_IncomeDiv100 -> {
-                if (getMale() != null && getFemale() == null) {
-                    return getMaleLeisureHoursWeekly() * getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
-                } else if (getFemale() != null && getMale() == null) {
-                    return getFemaleLeisureHoursWeekly() * getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult == null ? 0. : leisureForLabourSupplyUtility(adult.getLeisureHoursPerWeek(), true) * getDisposableIncomeMonthlyUpratedToBasePriceYear() * 1.e-2;
             }
             case FemaleLeisure -> {                            //24*7 - labour supply weekly for Female
                 return getFemaleLeisureHoursWeekly();
@@ -3275,18 +3124,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 } else return 0.;
             }
             case FixedCost_Disabled -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0) ? getMale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0) ? getFemale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 ? adult.getHealthDsblLongtermFlag().ordinal() : 0.;
             }
             case FixedCost_RetirementAge -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0) ? getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0) ? getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 ? adult.getLabourSupplyPensionerIndicator() : 0.;
             }
             case FixedCost_Disabled_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0) {
@@ -3300,12 +3143,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCost_RetirementAge_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0) {
-                    return getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getMale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case FixedCost_RetirementAge_Female -> {
                 if (getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0) {
-                    return getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getFemale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case FixedCostMale_NorthernRegions -> {
@@ -3381,7 +3224,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCostMale_Lesspc3_Student -> { //Fixed cost interacted with dummy for partner being a student
                 if(getMale().getLabourSupplyHoursWeekly() > 0) {
-                    if(getFemale() != null && getFemale().getLabC4().equals(Les_c4.Student)) {
+                    if(getFemale() != null && Les_c5.Student.equals(getFemale().getLabC5())) {
                         return 1.; //Partner must be female - if a student, return 1
                     } else return 0.;
                 } else return 0.;
@@ -3410,7 +3253,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case FixedCostFemale_Lesspc3_Student -> {
                 if(getFemale().getLabourSupplyHoursWeekly() > 0) {
-                    if(getMale() != null && getMale().getLabC4().equals(Les_c4.Student)) {
+                    if(getMale() != null && Les_c5.Student.equals(getMale().getLabC5())) {
                         return 1.; //Partner must be male - if a student, return 1
                     } else return 0.;
                 } else return 0.;
@@ -3477,18 +3320,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 }
             }
             case Hrs_below36_Disabled -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) ? getMale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) ? getFemale().getHealthDsblLongtermFlag().ordinal() : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getHealthDsblLongtermFlag().ordinal() : 0.;
             }
             case Hrs_below36_RetirementAge -> {
-                if (getMale() != null && getFemale() == null) {
-                    return (getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) ? getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else if (getFemale() != null && getMale() == null) {
-                    return (getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) ? getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age) : 0.;
-                } else return 0.;
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getLabourSupplyPensionerIndicator() : 0.;
             }
             case Hrs_below36_Disabled_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
@@ -3500,14 +3337,46 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                     return getFemale().getHealthDsblLongtermFlag().ordinal();
                 } else return 0.;
             }
+            case Hrs36Plus_HealthMentalMcs -> {
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() >= 36 ? adult.getHealthMentalMcs() : 0.;
+            }
+            case Hrs36Plus_HealthPhysicalPcs -> {
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() >= 36 ? adult.getHealthPhysicalPcs() : 0.;
+            }
+            case HrsBelow36_HealthMentalMcs -> {
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthMentalMcs_Male -> {
+                return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                        ? getMale().getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthMentalMcs_Female -> {
+                return getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                        ? getFemale().getHealthMentalMcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs -> {
+                Person adult = getSingleUtilityAdultOrNull();
+                return adult != null && adult.getLabourSupplyHoursWeekly() > 0 && adult.getLabourSupplyHoursWeekly() < 36 ? adult.getHealthPhysicalPcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs_Male -> {
+                return getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36
+                        ? getMale().getHealthPhysicalPcs() : 0.;
+            }
+            case HrsBelow36_HealthPhysicalPcs_Female -> {
+                return getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36
+                        ? getFemale().getHealthPhysicalPcs() : 0.;
+            }
             case Hrs_below36_RetirementAge_Male -> {
                 if (getMale() != null && getMale().getLabourSupplyHoursWeekly() > 0 && getMale().getLabourSupplyHoursWeekly() < 36) {
-                    return getMale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getMale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case Hrs_below36_RetirementAge_Female -> {
                 if (getFemale() != null && getFemale().getLabourSupplyHoursWeekly() > 0 && getFemale().getLabourSupplyHoursWeekly() < 36) {
-                    return getFemale().getDoubleValue(Person.Variables.Reached_Retirement_Age);
+                    return getFemale().getLabourSupplyPensionerIndicator();
                 } else return 0.;
             }
             case HoursMaleByIncome -> {
@@ -3639,460 +3508,19 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 // Additional variables for re-estimated LS processes
             }
             case IncomeDiv100_MaleAgeDiv100 -> {
-                    return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                            getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getMale().getDemAge() * 1.e-4;
+                    return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getMale().getDemAge() * 1.e-4;
             }
             case IncomeDiv100_MaleAgeSqDiv10000 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getMale().getDemAge() * 1.e-6;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getMale().getDemAge() * 1.e-6;
             }
             case IncomeDiv100_FemaleAgeDiv100 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getFemale().getDemAge() * 1.e-4;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getFemale().getDemAge() * 1.e-4;
             }
             case IncomeDiv100_FemaleAgeSqDiv10000 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getFemale().getDemAge() * 1.e-6;
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getFemale().getDemAge() * 1.e-6;
             }
             case IncomeDiv100_dnc02 -> {
-                return (getDisposableIncomeMonthlyUpratedToBasePriceYear() -
-                        getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear()) * getIndicatorChildren(0,1).ordinal() * 1.e-2;
-            }
-            case L1_lhw_1 -> {
-                // Coefficient to be applied to lagged hours of work of female member of BU interacted with "alternative 1" of hours of labour supply
-                // Note: labour supply value for person under evaluation is set to the alternative being considered in the update labour supply process
-                return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_10 -> {
-                return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_2 -> {
-                return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_20 -> {
-                return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_3 -> {
-                return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_30 -> {
-                return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_4 -> {
-                return (getFemale() != null && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_40 -> {
-                return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_1 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_1 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_2 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_2 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_3 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_3 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_4 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_4 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.ZERO) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_10 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_10 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_11 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_11 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_12 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_12 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_13 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_13 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_14 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_14 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_20 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_20 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_21 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_21 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_22 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_22 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_23 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_23 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_24 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_24 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TWENTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_30 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_30 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_31 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_31 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_32 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_32 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_33 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_33 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_34 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_34 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_40 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_40 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_41 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_41 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_42 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_42 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_43 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_43 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Male_44 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case L1_lhw_Female_44 -> {
-                return (getMale() != null && getFemale() != null && getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT) && getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getL1LabourSupplyHoursWeekly() : 0.;
-            }
-            case Liwwh_1 -> {
-                if (Occupancy.Single_Female.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_1 for non-single woman");
-                }
-            }
-            case Liwwh_10 -> {
-                if (Occupancy.Single_Male.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_10 for non-single man");
-                }
-            }
-            case Liwwh_2 -> {
-                if (Occupancy.Single_Female.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_2 for non-single woman");
-                }
-            }
-            case Liwwh_20 -> {
-                if (Occupancy.Single_Male.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_20 for non-single man");
-                }
-            }
-            case Liwwh_3 -> {
-                if (Occupancy.Single_Female.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_3 for non-single woman");
-                }
-            }
-            case Liwwh_30 -> {
-                if (Occupancy.Single_Male.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_30 for non-single man");
-                }
-            }
-            case Liwwh_4 -> {
-                if (Occupancy.Single_Female.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_4 for non-single woman");
-                }
-            }
-            case Liwwh_40 -> {
-                if (Occupancy.Single_Male.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_40 for non-single man");
-                }
-            }
-            case Liwwh_5 -> {
-                if (Occupancy.Single_Female.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.FORTY_FIVE)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_5 for non-single woman");
-                }
-            }
-            case Liwwh_50 -> {
-                if (Occupancy.Single_Male.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.FORTY_FIVE)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_50 for non-single man");
-                }
-            }
-            case Liwwh_6 -> {
-                if (Occupancy.Single_Female.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.FIFTY_FIVE)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_6 for non-single woman");
-                }
-            }
-            case Liwwh_60 -> {
-                if (Occupancy.Single_Male.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.FIFTY_FIVE)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_60 for non-single man");
-                }
-            }
-            case Liwwh_Female_1 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getMale().atRiskOfWork()) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Female_2 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getMale().atRiskOfWork()) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Female_3 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getMale().atRiskOfWork()) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Female_4 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getMale().atRiskOfWork()) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Female_5 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getMale().atRiskOfWork()) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.FORTY_FIVE)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Female_6 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getMale().atRiskOfWork()) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.FIFTY_FIVE)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Female_10, Liwwh_Female_20, Liwwh_Female_30, Liwwh_Female_40, Liwwh_Female_50, Liwwh_Female_60  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Female_01, Liwwh_Female_11, Liwwh_Female_21, Liwwh_Female_31, Liwwh_Female_41, Liwwh_Female_51, Liwwh_Female_61  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Female_02, Liwwh_Female_12, Liwwh_Female_22, Liwwh_Female_32, Liwwh_Female_42, Liwwh_Female_52, Liwwh_Female_62  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Female_03, Liwwh_Female_13, Liwwh_Female_23, Liwwh_Female_33, Liwwh_Female_43, Liwwh_Female_53, Liwwh_Female_63  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Female_04, Liwwh_Female_14, Liwwh_Female_24, Liwwh_Female_34, Liwwh_Female_44, Liwwh_Female_54, Liwwh_Female_64  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Female_05, Liwwh_Female_15, Liwwh_Female_25, Liwwh_Female_35, Liwwh_Female_45, Liwwh_Female_55, Liwwh_Female_65  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.FORTY_FIVE)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Female_06, Liwwh_Female_16, Liwwh_Female_26, Liwwh_Female_36, Liwwh_Female_46, Liwwh_Female_56, Liwwh_Female_66  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getFemale().getLabourSupplyWeekly().equals(Labour.FIFTY_FIVE)) ? getFemale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Female_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_1 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getFemale().atRiskOfWork()) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Male_2 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getFemale().atRiskOfWork()) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Male_3 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getFemale().atRiskOfWork()) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Male_4 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getFemale().atRiskOfWork()) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Male_5 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getFemale().atRiskOfWork()) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.FORTY_FIVE)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Male_6 -> {
-                if (Occupancy.Couple.equals(getOccupancy()) && !getFemale().atRiskOfWork()) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.FIFTY_FIVE)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    return 0.;
-                }
-            }
-            case Liwwh_Male_01, Liwwh_Male_02, Liwwh_Male_03, Liwwh_Male_04, Liwwh_Male_05, Liwwh_Male_06  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.ZERO)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_10, Liwwh_Male_11, Liwwh_Male_12, Liwwh_Male_13, Liwwh_Male_14, Liwwh_Male_15, Liwwh_Male_16  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.TEN)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_20, Liwwh_Male_21, Liwwh_Male_22, Liwwh_Male_23, Liwwh_Male_24, Liwwh_Male_25, Liwwh_Male_26  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.TWENTY)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_30, Liwwh_Male_31, Liwwh_Male_32, Liwwh_Male_33, Liwwh_Male_34, Liwwh_Male_35, Liwwh_Male_36  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.THIRTY)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_40, Liwwh_Male_41, Liwwh_Male_42, Liwwh_Male_43, Liwwh_Male_44, Liwwh_Male_45, Liwwh_Male_46  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.THIRTY_EIGHT)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_50, Liwwh_Male_51, Liwwh_Male_52, Liwwh_Male_53, Liwwh_Male_54, Liwwh_Male_55, Liwwh_Male_56  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.FORTY_FIVE)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
-            }
-            case Liwwh_Male_60, Liwwh_Male_61, Liwwh_Male_62, Liwwh_Male_63, Liwwh_Male_64, Liwwh_Male_65, Liwwh_Male_66  -> {
-                if (Occupancy.Couple.equals(getOccupancy())) {
-                    return (getMale().getLabourSupplyWeekly().equals(Labour.FIFTY_FIVE)) ? getMale().getLiwwh() : 0.;
-                } else {
-                    throw new RuntimeException("request for parameter Liwwh_Male_XY for non-couple");
-                }
+                return getDisposableIncomeMonthlyUpratedToBasePriceYear() * getIndicatorChildren(0,1).ordinal() * 1.e-2;
             }
             case LnDispInc -> {
                 if (yDispMonth == null)
@@ -4116,7 +3544,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             }
             case ReferenceAdultStudent -> {
                 // Use the same reference adult as the consumption age regressors.
-                return Les_c4.Student.equals(getRefPerson().getLabC4()) ? 1.0 : 0.0;
+                return Les_c5.Student.equals(getRefPerson().getLabC5()) ? 1.0 : 0.0;
             }
             case MaleEduM_10 -> {
                 return (getMale() != null && getMale().getLabourSupplyWeekly().equals(Labour.TEN) && getMale().getEduHighestC4().equals(Education.Medium)) ? 1. : 0.;
@@ -4234,16 +3662,16 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return (getYear() >= 2020) ? 1. : 0.;
             }
             case YdsesC52 -> {
-                return (Ydses_c5.Q2.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q2.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC53 -> {
-                return (Ydses_c5.Q3.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q3.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC54 -> {
-                return (Ydses_c5.Q4.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q4.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case YdsesC55 -> {
-                return (Ydses_c5.Q5.equals(yHhQuintilesMonthC5)) ? 1. : 0.;
+                return (Ydses_c5.Q5.equals(yBuQuintilesMonthC5)) ? 1. : 0.;
             }
             case Year -> {
                 return (Parameters.isFixTimeTrend && getYear() >= Parameters.timeTrendStopsIn) ? Parameters.timeTrendStopsIn : getYear();
@@ -4427,7 +3855,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 return getWealthPrivateIncomeQuintile() == requestedQuintile ? 1.0 : 0.0;
             }
             case ReferencePersonEmployed -> {
-                return Les_c4.EmployedOrSelfEmployed.equals(getRefPerson().getLabC4()) ? 1.0 : 0.0;
+                return Les_c5.EmployedOrSelfEmployed.equals(getRefPerson().getLabC5()) ? 1.0 : 0.0;
             }
             case ReferencePersonGraduate -> {
                 return Education.High.equals(getRefPerson().getEduHighestC4()) ? 1.0 : 0.0;
@@ -4547,12 +3975,119 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         }
     }
 
+    /**
+     * Lagged weekly hours of work interacted with an hours alternative, as in the labour-supply
+     * estimation: {@code asclogit ..., casevars(temp_l1_lhw [sp_temp_l1_lhw])} with
+     * {@code temp_l1_lhw = L1.lhw}, so each non-base alternative has its own coefficient on the
+     * previous year's (continuous) weekly hours (issue #599).
+     * <ul>
+     *     <li>Singles: {@code labHrsWorkWeekL1_k} applies the adult's lagged hours in alternative k.</li>
+     *     <li>Couples: {@code labHrsWorkWeekL1_Male_XY} / {@code labHrsWorkWeekL1_Female_XY} apply the
+     *     male's / female's lagged hours in the joint alternative with male bracket X and female bracket Y.</li>
+     * </ul>
+     * Brackets index {@link Labour#values()}: 0 = ZERO, ..., 6 = FIFTY_FIVE. Alternative 0 (00 for couples)
+     * is the base and has no term. {@code single} is null for couples terms.
+     */
+    record LaggedHoursTerm(Labour single, Labour male, Labour female, boolean lagOfMale) {
+
+        private static final Pattern SINGLE = Pattern.compile("labHrsWorkWeekL1_([0-6])");
+        private static final Pattern COUPLE = Pattern.compile("labHrsWorkWeekL1_(Male|Female)_([0-6])([0-6])");
+
+        /** Returns the term named by {@code name}, or null if it is not a lagged-hours term. */
+        static LaggedHoursTerm parse(String name) {
+            Labour[] brackets = Labour.values();
+            Matcher m = SINGLE.matcher(name);
+            if (m.matches()) {
+                return new LaggedHoursTerm(brackets[Integer.parseInt(m.group(1))], null, null, false);
+            }
+            m = COUPLE.matcher(name);
+            if (m.matches()) {
+                return new LaggedHoursTerm(null, brackets[Integer.parseInt(m.group(2))],
+                        brackets[Integer.parseInt(m.group(3))], "Male".equals(m.group(1)));
+            }
+            return null;
+        }
+
+        /**
+         * Value of the term for the alternative being scored. A single adult is passed in the male or
+         * female slot according to gender, with null as the absent partner's alternative.
+         */
+        double value(Labour maleAlternative, Labour femaleAlternative, double maleLagHours, double femaleLagHours) {
+            boolean couple = maleAlternative != null && femaleAlternative != null;
+            if (single != null) {
+                if (couple || (maleAlternative == null && femaleAlternative == null))
+                    throw new IllegalStateException("Singles lagged-hours term requested for a unit without exactly one adult");
+                return (maleAlternative != null)
+                        ? (single.equals(maleAlternative) ? maleLagHours : 0.0)
+                        : (single.equals(femaleAlternative) ? femaleLagHours : 0.0);
+            }
+            if (!couple)
+                throw new IllegalStateException("Couples lagged-hours term requested for a unit without two adults");
+            if (!male.equals(maleAlternative) || !female.equals(femaleAlternative))
+                return 0.0;
+            return lagOfMale ? maleLagHours : femaleLagHours;
+        }
+    }
+
+    private static final Map<Variables, LaggedHoursTerm> LAGGED_HOURS_TERMS = buildLaggedHoursTerms();
+
+    private static Map<Variables, LaggedHoursTerm> buildLaggedHoursTerms() {
+        Map<Variables, LaggedHoursTerm> terms = new EnumMap<>(Variables.class);
+        for (Variables variable : Variables.values()) {
+            LaggedHoursTerm term = LaggedHoursTerm.parse(variable.name());
+            if (term != null) terms.put(variable, term);
+        }
+        return terms;
+    }
+
+    private double getLaggedHoursTermValue(LaggedHoursTerm term) {
+        Person male = getMale();
+        Person female = getFemale();
+        return term.value(
+                (male != null) ? male.getLabourSupplyWeekly() : null,
+                (female != null) ? female.getLabourSupplyWeekly() : null,
+                (male != null) ? male.getHoursWorkedWeeklyL1() : 0.0,
+                (female != null) ? female.getHoursWorkedWeeklyL1() : 0.0);
+    }
+
+    /**
+     * The adult described by the single-person labour-supply terms (Leisure, FixedCost_Disabled,
+     * HrsBelow36_HealthPhysicalPcs, ...): the only adult of a single unit, or, in a couple where
+     * only one partner is at risk of work, that partner. The SingleDep equation (4b, singles with a
+     * dependent partner) is estimated on that partner and applied to these couples. Null for a
+     * couple where both or neither partner is at risk of work.
+     */
+    private Person getSingleUtilityAdultOrNull() {
+        Person male = getMale();
+        Person female = getFemale();
+        return singleUtilityAdult(male, female,
+                male != null && female != null && male.atRiskOfWork(),
+                male != null && female != null && female.atRiskOfWork());
+    }
+
+    static <P> P singleUtilityAdult(P male, P female, boolean maleAtRiskOfWork, boolean femaleAtRiskOfWork) {
+        if (male != null && female == null) return male;
+        if (female != null && male == null) return female;
+        if (male == null) return null;
+        if (maleAtRiskOfWork && !femaleAtRiskOfWork) return male;
+        if (femaleAtRiskOfWork && !maleAtRiskOfWork) return female;
+        return null;
+    }
+
     private double getMaleLeisureHoursWeekly() {
-        return getMale().getLeisureHoursPerWeek();
+        return leisureForLabourSupplyUtility(getMale().getLeisureHoursPerWeek(), getFemale() == null);
     }
 
     private double getFemaleLeisureHoursWeekly() {
-        return getFemale().getLeisureHoursPerWeek();
+        return leisureForLabourSupplyUtility(getFemale().getLeisureHoursPerWeek(), getMale() == null);
+    }
+
+    /**
+     * Leisure entering the labour-supply utility. The singles and adult-children estimation samples
+     * replace negative leisure with zero; the couples sample does not (issue #599).
+     */
+    static double leisureForLabourSupplyUtility(double leisureHoursWeekly, boolean single) {
+        return single ? Math.max(0.0, leisureHoursWeekly) : leisureHoursWeekly;
     }
 
     private int getNumberOfEarners() {
@@ -4561,9 +4096,9 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
         int earner = 0;
         if (male!=null)
-            earner += (Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4())) ? 1 : 0;
+            earner += (Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5())) ? 1 : 0;
         if (female!=null)
-            earner += (Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4())) ? 1 : 0;
+            earner += (Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5())) ? 1 : 0;
         return earner;
     }
 
@@ -4622,11 +4157,11 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
         if(female != null) {
             femaleQuantity = 1;
-            if (Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4())) {femaleEmployed = 1;};
+            if (Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5())) {femaleEmployed = 1;};
         }
         if( male != null) {
             maleQuantity = 1;
-            if (Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4())) {maleEmployed = 1;}
+            if (Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5())) {maleEmployed = 1;}
         }
 
         fracEmployed = (femaleEmployed + maleEmployed) /  (double) (femaleQuantity + maleQuantity);
@@ -4638,10 +4173,10 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person male = getMale();
         Person female = getFemale();
         if(female != null) {
-            isEmployed = Les_c4.EmployedOrSelfEmployed.equals(female.getLabC4());
+            isEmployed = Les_c5.EmployedOrSelfEmployed.equals(female.getLabC5());
         }
         if(!isEmployed  && male != null) {        //Can skip checking if atRiskOfWork is true already
-            isEmployed = Les_c4.EmployedOrSelfEmployed.equals(male.getLabC4());
+            isEmployed = Les_c5.EmployedOrSelfEmployed.equals(male.getLabC5());
         }
         return isEmployed;
     }
@@ -5036,26 +4571,30 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         return key.getId();
     }
 
-    public Ydses_c5 getYHhQuintilesMonthC5() {
-        return yHhQuintilesMonthC5;
+    public Ydses_c5 getYBuQuintilesMonthC5() {
+        return yBuQuintilesMonthC5;
     }
 
-    public Ydses_c5 getYHhQuintilesMonthC5L1() {
-        return yHhQuintilesMonthC5L1;
+    public Double getYNonBenBuGrossMonth() {
+        return yNonBenBuGrossMonth;
     }
 
-    public double getI_yNonBenHhGrossAsinhNoNull() {
-        return Objects.requireNonNullElse(i_yNonBenHhGrossAsinh, 0.0);
+    public Ydses_c5 getYBuQuintilesMonthC5L1() {
+        return yBuQuintilesMonthC5L1;
     }
 
-    public double getI_yNonBenHhGrossAsinh() {
-        if (i_yNonBenHhGrossAsinh ==null)
+    public double getI_yNonBenBuGrossAsinhNoNull() {
+        return Objects.requireNonNullElse(i_yNonBenBuGrossAsinh, 0.0);
+    }
+
+    public double getI_yNonBenBuGrossAsinh() {
+        if (i_yNonBenBuGrossAsinh ==null)
             throw new RuntimeException("tmpHHYpnbihs_dv_asinh accessed before initialised");
-        return i_yNonBenHhGrossAsinh;
+        return i_yNonBenBuGrossAsinh;
     }
 
-    public void setI_yNonBenHhGrossAsinh(double val) {
-        i_yNonBenHhGrossAsinh = val;
+    public void setI_yNonBenBuGrossAsinh(double val) {
+        i_yNonBenBuGrossAsinh = val;
     }
 
     public Dhhtp_c4 getDemCompHhC4() {
@@ -5112,17 +4651,6 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         return getDisposableIncomeMonthlyUpratedToBasePriceYear();
     }
 
-    public double getNonDiscretionaryExpenditureMonthlyUpratedToBasePriceYear() {
-        double cost = 0.0;
-        if (Parameters.flagFormalChildcare)
-            cost += xChildCareWeek;
-        if (Parameters.flagSocialCare)
-            cost += xCareWeek;
-        if (Math.abs(cost) > 0.01)
-            cost *= Parameters.WEEKS_PER_MONTH / Parameters.getTimeSeriesValue(model.getYear(), TimeSeriesVariable.Inflation);
-        return cost;
-    }
-
     void setStates() {
 
         // reset states if necessary
@@ -5146,15 +4674,15 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             //	if one retired and the other not: person not retired
             //	if both retired: male if at least as old as female and female otherwise
 
-            if (!Les_c4.Retired.equals(male.getLabC4()) && !Les_c4.Retired.equals(female.getLabC4())) {
+            if (!Les_c5.Retired.equals(male.getLabC5()) && !Les_c5.Retired.equals(female.getLabC5())) {
                 if (male.getLabWageFullTimeHrly() >= female.getLabWageFullTimeHrly()) {
                     ref = male;
                 } else {
                     ref = female;
                 }
-            } else if (!Les_c4.Retired.equals(male.getLabC4())) {
+            } else if (!Les_c5.Retired.equals(male.getLabC5())) {
                 ref = male;
-            } else if (!Les_c4.Retired.equals(female.getLabC4())) {
+            } else if (!Les_c5.Retired.equals(female.getLabC5())) {
                 ref = female;
             } else if (male.getDemAge() >= female.getDemAge()) {
                 ref = male;
@@ -5203,19 +4731,19 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 ref = male;
             } else if (Indicator.True.equals(female.getCareNeedFlag())) {
                 ref = female;
-            } else if (male.getLabC4()==Les_c4.Retired && female.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(male.getLabC5()) && Les_c5.Retired.equals(female.getLabC5())) {
                 if (male.getDemAge() >= female.getDemAge()) {
                     ref = male;
                 } else {
                     ref = female;
                 }
-            } else if (male.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(male.getLabC5())) {
                 ref = male;
-            } else if (female.getLabC4()==Les_c4.Retired) {
+            } else if (Les_c5.Retired.equals(female.getLabC5())) {
                 ref = female;
-            } else if (male.getLabC4()==Les_c4.Student && male.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && female.getLabC4()!=Les_c4.Student) {
+            } else if (Les_c5.Student.equals(male.getLabC5()) && male.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && !Les_c5.Student.equals(female.getLabC5())) {
                 ref = male;
-            } else if (female.getLabC4()==Les_c4.Student && female.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && male.getLabC4()!=Les_c4.Student) {
+            } else if (Les_c5.Student.equals(female.getLabC5()) && female.getDemAge()<=Parameters.MAX_AGE_TO_STAY_IN_CONTINUOUS_EDUCATION && !Les_c5.Student.equals(male.getLabC5())) {
                 ref = female;
             } else {
                 if (male.getLabWageFullTimeHrly() >= female.getLabWageFullTimeHrly()) {
@@ -5314,10 +4842,12 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
                 }
                 if (male != null) {
                     male.setYPensPersGrossMonth(val);
+                    male.updatePensionerFlag();
                     male.setNonLabourIncome();
                 }
                 if (female != null) {
                     female.setYPensPersGrossMonth(val);
+                    female.updatePensionerFlag();
                     female.setNonLabourIncome();
                 }
             } else {
@@ -5452,7 +4982,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             xDiscConsumptionAnnual = Math.exp(score + gauss * rmse) * 12.0;
         } else {
 
-            if (getRefPerson().getLabC4().equals(Les_c4.Retired)) {
+            if (Les_c5.Retired.equals(getRefPerson().getLabC5())) {
                 xDiscConsumptionAnnual = getEquivalisedDisposableIncomeYearly();
             } else {
                 xDiscConsumptionAnnual = Math.max(0., (1.0 - model.getSavingRate()) * getEquivalisedDisposableIncomeYearly());

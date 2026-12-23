@@ -5,7 +5,7 @@ import simpaths.data.Parameters;
 import simpaths.data.RegressionName;
 import simpaths.model.Person;
 import simpaths.model.enums.Gender;
-import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Les_c5;
 import simpaths.model.enums.PensionContribRate;
 import simpaths.model.enums.TimeSeriesVariable;
 
@@ -52,7 +52,7 @@ public class PrivatePension {
 
     public void membership(Person person, boolean wealthPensOpMemberFlagL1, boolean wealthPensPpMemberFlagL1, double innov1, double innov2) {
 
-        if (Les_c4.EmployedOrSelfEmployed.equals(person.getLabC4())) {
+        if (Les_c5.EmployedOrSelfEmployed.equals(person.getLabC5())) {
 
             wealthPensOpMemberFlag = ManagerRegressions.getAnnualEventFromBiennial(person, wealthPensOpMemberFlagL1, innov1, RegressionName.WealthPensionPW1a, RegressionName.WealthPensionPW1b);
             wealthPensPpMemberFlag = ManagerRegressions.getAnnualEventFromBiennial(person, wealthPensPpMemberFlagL1, innov2, RegressionName.WealthPensionPW2a, RegressionName.WealthPensionPW2b);
@@ -155,11 +155,11 @@ public class PrivatePension {
         }
     }
 
-    public void projectWealth(PrivatePension previous, double employmentIncomeAnnual, double growthRate, Les_c4 labC4) {
+    public void projectWealth(PrivatePension previous, double employmentIncomeAnnual, double growthRate, Les_c5 labC5) {
 
         // Project the single modelled pension pot.
         wealth = previous.getWealth() * (1.0 + growthRate);
-        if (!Les_c4.EmployedOrSelfEmployed.equals(labC4)) {
+        if (!Les_c5.EmployedOrSelfEmployed.equals(labC5)) {
 
             wealthPensOpEeContRate = 0.0;
             wealthPensOpErContRate = 0.0;

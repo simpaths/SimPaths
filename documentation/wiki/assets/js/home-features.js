@@ -36,7 +36,8 @@
     const pausedAnimations = new Set();
 
     function holdAnimations() {
-      figure.getAnimations({ subtree: true }).forEach(animation => {
+      // Pause the diagram only so the figure can always finish fading in.
+      stage.getAnimations({ subtree: true }).forEach(animation => {
         if (animation.playState === 'running') { animation.pause(); pausedAnimations.add(animation); }
       });
     }
@@ -73,7 +74,9 @@
 
     function tick(time) {
       frame = 0;
-      if (!active || !visible || complete || document.hidden || reduced.matches) return;
+      if (!active || !visible || complete || document.hidden) return;
+      // A frame can observe reduced motion before the media query change event.
+      if (reduced.matches) return finish();
       if (lastTime) elapsed += Math.min(time - lastTime, 100);
       lastTime = time;
       figure.removeAttribute('data-motion-reset');
@@ -110,7 +113,8 @@
     }
 
     const observer = new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.35;
+      const latest = entries[entries.length - 1];
+      visible = latest.isIntersecting && latest.intersectionRatio >= 0.35;
       sync();
     }, { threshold: [0, 0.35] });
     observer.observe(stage);

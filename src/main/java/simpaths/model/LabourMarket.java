@@ -12,7 +12,6 @@ import simpaths.data.Parameters;
 //import microsim.data.MultiKeyCoefficientMap;
 import microsim.engine.SimulationEngine;
 
-import static simpaths.data.Parameters.EMPLOYMENT_ALIGNMENT_END_YEAR;
 //import microsim.statistics.IDoubleSource;
 //import microsim.statistics.ILongSource;
 
@@ -235,7 +234,7 @@ public class LabourMarket {
             }
 
             // Employment alignment phase (pre-alignment setup + subgroup-specific calibration)
-            if (model.isAlignEmployment() && model.getYear() <= EMPLOYMENT_ALIGNMENT_END_YEAR ) {
+            if (model.isAlignEmployment() && model.getYear() <= model.getEmploymentAlignmentEndYear()) {
 
                 // Precompute labour choices, utility scores (without fixed costs), and atRisk flags
                 benefitUnits.parallelStream().forEach(BenefitUnit::computeAtRiskOfWorkFlags);

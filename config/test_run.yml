@@ -4,7 +4,7 @@
 maxNumberOfRuns: 2
 executeWithGui: false
 randomSeed: 100
-startYear: 2019
+startYear: 2021
 endYear: 2022
 popSize: 20000
 integrationTest: true

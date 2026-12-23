@@ -8,14 +8,15 @@ Avoid setting the same field at both the top level and under `model_args`: the l
 
 ## 1. Before you start
 
-Make sure the project builds and the input database has been created at least once:
+Use the `multirun.jar` created during [Environment Setup](../getting-started/environment-setup.md). Set `startYear` in `config/default.yml` to match the population in your database. The example configuration starts in 2019. If you are reusing the [training database](../getting-started/first-simulation.md), set `startYear: 2021`.
+
+If you have already prepared the database for these inputs, go straight to [the run command](#2-basic-command). For new [research inputs](../getting-started/data/index.md), check the policy schedule and build the database once from the repository root.
 
 ```bash
-mvn clean package
 java -jar multirun.jar -DBSetup
 ```
 
-The setup step rebuilds `input/input.mv.db` from the initial-population files and the UKMOD donor outputs. If you have already completed setup and none of those inputs have changed, you do not need to repeat it before every run.
+This replaces `input/input.mv.db` with a database built from the population files and UKMOD donor outputs.
 
 ## 2. Basic command
 

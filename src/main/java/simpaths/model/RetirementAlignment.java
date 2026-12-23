@@ -5,7 +5,7 @@ import simpaths.data.IEvaluation;
 import simpaths.data.Parameters;
 import simpaths.model.decisions.DecisionParams;
 import simpaths.model.enums.Labour;
-import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Les_c5;
 import simpaths.model.enums.TargetShares;
 
 import java.util.Set;
@@ -21,8 +21,8 @@ import java.util.Set;
  * {@link #inTargetPopulation(Person)}. Retirement is considered only from that age, so younger persons do not enter
  * the share.
  *
- * The alignment runs just before the Retirement process, when the current activity status labC4 has been cleared for
- * the new year (it is @NullInitialised; labC4L1 holds last year's status). Like
+ * The alignment runs just before the Retirement process, when the current activity status has been cleared for
+ * the new year (labC5 is @NullInitialised; the lagged C5 status holds last year's status). Like
  * {@link Person#updateRetirementStatus(double)}, it therefore reads the lagged status: everyone aged
  * MIN_AGE_TO_RETIRE or older gets a status this year, those retired last year stay retired, those not retired last
  * year and aged up to {@link Parameters#MAX_AGE_FLEXIBLE_LABOUR_SUPPLY} retire with the (adjusted) R1a/R1b
@@ -57,7 +57,7 @@ public class RetirementAlignment implements IEvaluation {
                 .filter(RetirementAlignment::atTargetAge)
                 .count();
         numAlreadyRetired = persons.stream()
-                .filter(person -> atTargetAge(person) && Les_c4.Retired.equals(person.getLabC4L1()))
+                .filter(person -> atTargetAge(person) && Les_c5.Retired.equals(person.getLaggedLabourStatusC5()))
                 .count();
         if (intertemporalPath) {
             numDeterministicRetire = persons.stream()
@@ -81,7 +81,7 @@ public class RetirementAlignment implements IEvaluation {
      * and AlignmentStatistics reports the simulated share on it at the end of each year.
      */
     public static boolean inTargetPopulation(Person person) {
-        return person.getLabC4() != null && atTargetAge(person);
+        return person.getLabC5() != null && atTargetAge(person);
     }
 
 
@@ -99,7 +99,7 @@ public class RetirementAlignment implements IEvaluation {
      * (the condition of {@link Person#updateRetirementStatus(double)}).
      */
     private static boolean atRiskOfRetirement(Person person) {
-        return atTargetAge(person) && !Les_c4.Retired.equals(person.getLabC4L1());
+        return atTargetAge(person) && !Les_c5.Retired.equals(person.getLaggedLabourStatusC5());
     }
 
 

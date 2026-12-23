@@ -84,6 +84,19 @@ test("suggestion links and keyboard navigation survive navigation to a deeper pa
   await expect(page.getByRole("heading", { name: "Input Data", exact: true })).toBeVisible();
 });
 
+test("wealth and housing lead to current UK methods before the roadmap", async ({ page }) => {
+  await page.goto("/overview/");
+  await openSearch(page);
+  const input = page.locator(".md-search__input");
+  const first = page.locator(".md-search-result__link").first();
+  await input.fill("wealth");
+  await expect(first).toHaveAttribute("href", /\/modules\/wealth\/\?h=wealth$/);
+  await input.fill("housing");
+  await expect(first).toHaveAttribute("href", /\/modules\/wealth\/\?h=housing#housing-and-mortgages$/);
+  await first.click();
+  await expect(page.locator("#housing-and-mortgages")).toBeInViewport();
+});
+
 test("spelling recovery preserves exact terms, prefixes and useful multiword results", async ({ page }) => {
   await page.goto("/documentation/");
   await openSearch(page);
@@ -192,7 +205,8 @@ test("search URLs retain a deployment prefix across navigation", async ({ page, 
     await openSearch(page);
     // A prefixed host can use full navigation when its sitemap is not cached.
     await page.locator('.md-search__input').fill('');
-    await page.getByRole("link", { name: /^Input data Find/ }).click();
+    const suggestions = page.getByRole("navigation", { name: "Suggested pages" });
+    await suggestions.getByRole("link", { name: /^Input data\b/ }).click();
     await expect(page).toHaveURL(/\/preview\/getting-started\/data\/$/);
     await expect(page.getByRole("heading", { name: "Input Data", exact: true })).toBeVisible();
   } finally {

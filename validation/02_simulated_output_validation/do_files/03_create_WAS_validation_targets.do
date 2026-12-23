@@ -40,7 +40,7 @@
 *   2015 pounds; apply an agreed deflator later if a comparison requires one.
 * - Rates have percentage units: 5 means 5%, NOT a fraction of 0.05.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args source_file target_dir first_year last_year target_set
 if "`target_set'"=="" local target_set "all"

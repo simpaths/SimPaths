@@ -46,7 +46,7 @@
 * - Mean +/- 1.96*sample SD describes between-run variation, not a confidence
 *   interval. A single run has no band. Missing outcomes/risk sets stay missing.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args survey_file simulation_file graph_dir stats_dir first_year last_year initial_year price_basis
 
@@ -278,7 +278,58 @@ foreach entry of local series {
     }
     assert weight > 0 & weight < . & weight == floor(weight)
     assert mortgage >= 0 if mortgage < .
-    assert mortgage == 0 if property <= 0 & !missing(property, mortgage)
+    **** assert mortgage == 0 if property <= 0 & !missing(property, mortgage)
+	
+	* Diagnostics
+
+	if `source' == 1 {
+		* 1. Identify observations violating the assertion
+		count if property <= 0 & mortgage != 0 ///
+			& !missing(property, mortgage)
+
+		list run year panel_id property mortgage ///
+			if property <= 0 & mortgage != 0 ///
+			& !missing(property, mortgage)
+
+		* 2. Extent and distribution of negative property values
+		count
+		count if property < 0
+		display "Percentage with negative property values: " ///
+			100 * r(N) / _N
+
+		tab year if property < 0
+		summarize property if property < 0, detail
+
+		* 3. Mortgage balances among those with negative property values
+		quietly count if property < 0
+		if r(N) > 0 {
+			tabstat mortgage if property < 0, stat(n min p50 mean max)
+		}
+
+		count if property < 0 & mortgage == 0
+		count if property < 0 & mortgage > 0 & mortgage < .
+		count if property < 0 & mortgage < 0
+		count if property < 0 & missing(mortgage)
+
+		* 4. Longitudinal history of BUs violating the assertion
+		preserve
+
+			gen byte flag_assert_fail = ///
+				property <= 0 & mortgage != 0 ///
+				& !missing(property, mortgage)
+
+			bysort run panel_id: egen flag_bu_fail = max(flag_assert_fail)
+
+			sort run panel_id year
+
+			list run year panel_id property mortgage ///
+				if flag_bu_fail == 1, sepby(run panel_id)
+
+		restore
+	}
+
+	assert mortgage == 0 if property <= 0 & !missing(property, mortgage)
+	
     gen double housing = property - mortgage
     gen byte owner = property > 0 if !missing(property, mortgage)
     gen byte mortgagor = mortgage > 0 if !missing(property, mortgage)
@@ -557,3 +608,6 @@ capture program drop _housing_annual
 capture program drop _housing_transitions
 capture program drop _housing_line
 display as result "Housing validation complete: `expected_runs' run(s), annual years `plot_first'-`plot_last'."
+
+
+graph drop _all 

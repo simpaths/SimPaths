@@ -56,9 +56,6 @@ public class TaxDonorDataParser {
         }
         System.out.println(title);
 
-        // initialise tax database
-        Parameters.setCountryBenefitUnitName(); //Specify names of benefit unit variables in UKMOD
-
         // establish database connection
         Connection conn = null;
         try {
@@ -165,7 +162,6 @@ public class TaxDonorDataParser {
 
             // Ensure no duplicate column names
             Set<String> inputPersonStaticColumnNames = new LinkedHashSet<>(Arrays.asList(Parameters.DONOR_STATIC_VARIABLES));
-            inputPersonStaticColumnNames.add((String) Parameters.getBenefitUnitVariableNames().getValue(country.getCountryName()));
 
             // begin SQL translation for person table - start with policy invariant variables (DONOR_STATIC_VARIABLES)
             stat.execute(
@@ -183,7 +179,7 @@ public class TaxDonorDataParser {
                 // map data from old column and drop old column
 
                 //adjust name for tax unit identifier
-                + "ALTER TABLE " + personTableName + " ALTER COLUMN " + Parameters.getBenefitUnitVariableNames().getValue(country.getCountryName()) + " RENAME TO tuid;"
+                + "ALTER TABLE " + personTableName + " ALTER COLUMN tu_bu_uk_HeadID RENAME TO tuid;"
                 + "ALTER TABLE " + personTableName + " ALTER COLUMN tuid BIGINT;"
 
                 //Age
@@ -471,10 +467,6 @@ public class TaxDonorDataParser {
 
             // get list of attributes (column names) from UKMOD output files that are not policy dependent (i.e. they are like the input data)
             Set<String> policyInvariantAttributeNames = new LinkedHashSet<String>(Arrays.asList(Parameters.DONOR_STATIC_VARIABLES));
-
-            //Append the names of country-specific variables
-            Parameters.setCountryBenefitUnitName(); //Specify names of benefit unit variables
-            policyInvariantAttributeNames.add((String) Parameters.getBenefitUnitVariableNames().getValue(country.getCountryName()));
 
             // create list of attributes (column names) of UKMOD output files that depend on the policy parameters and that will vary between different scenarios
             Set<String> policyOutputVariables = new LinkedHashSet<String>(Arrays.asList(Parameters.DONOR_POLICY_VARIABLES));

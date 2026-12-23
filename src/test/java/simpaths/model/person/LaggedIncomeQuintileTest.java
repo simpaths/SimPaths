@@ -22,8 +22,8 @@ class LaggedIncomeQuintileTest {
         BenefitUnit unit = mock(BenefitUnit.class);
         when(unit.getHousehold()).thenReturn(mock(Household.class));
         when(unit.getMembers()).thenReturn(new HashSet<>());
-        when(unit.getYHhQuintilesMonthC5()).thenReturn(current);
-        when(unit.getYHhQuintilesMonthC5L1()).thenReturn(lag);
+        when(unit.getYBuQuintilesMonthC5()).thenReturn(current);
+        when(unit.getYBuQuintilesMonthC5L1()).thenReturn(lag);
         return unit;
     }
 
@@ -37,15 +37,15 @@ class LaggedIncomeQuintileTest {
     }
 
     private static Ydses_c5 lagged(Person person) throws Exception {
-        Method getter = Person.class.getDeclaredMethod("getYHhQuintilesMonthC5L1");
+        Method getter = Person.class.getDeclaredMethod("getYBuQuintilesMonthC5L1");
         getter.setAccessible(true);
         return (Ydses_c5) getter.invoke(person);
     }
 
     private static void captureLag(Person person) throws Exception {
-        Method source = Person.class.getDeclaredMethod("getYHhQuintilesMonthC5ForLag");
+        Method source = Person.class.getDeclaredMethod("getYBuQuintilesMonthC5ForLag");
         source.setAccessible(true);
-        Field lag = Person.class.getDeclaredField("yHhQuintilesMonthC5L1");
+        Field lag = Person.class.getDeclaredField("yBuQuintilesMonthC5L1");
         lag.setAccessible(true);
         lag.set(person, source.invoke(person));
     }

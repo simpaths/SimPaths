@@ -28,6 +28,15 @@ public class Innovations {
         }
     }
 
+    /**
+     * Seed for the stream of a new agent (newborn, new benefit unit), taken from a draw of
+     * {@link #getDoubleDraw}. {@code Random.nextDouble} makes the draw from 53 random bits,
+     * k * 2^-53, and this returns k, so seeds span [0, 2^53)
+     */
+    public static long seedFromDraw(double draw) {
+        return (long) (draw * 0x1.0p53);
+    }
+
     public Innovations(int nDoubleInnovs, int nSingleDrawDoubleInnovs, long seed) {
         this(nDoubleInnovs, seed);
         singleDrawDoubleInnovs = new double[nSingleDrawDoubleInnovs];
