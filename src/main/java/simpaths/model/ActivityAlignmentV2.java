@@ -5,6 +5,8 @@ import microsim.engine.SimulationEngine;
 import microsim.statistics.regression.LinearRegression;
 import simpaths.data.IEvaluation;
 import simpaths.data.Parameters;
+import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Les_c5;
 import simpaths.model.enums.Occupancy;
 import simpaths.model.enums.OccupancyExtended;
 import simpaths.model.enums.TargetShares;
@@ -140,19 +142,6 @@ public class ActivityAlignmentV2 implements IEvaluation {
                     : orig.baseValue + adjustment;
             coefficientMap.replaceValue(reg, newVal);
         }
-        // Update all benefit units in parallel for efficiency
-        // Update only benefit units in the selected(!) subgroup
-        benefitUnits.parallelStream()
-                .filter(this::matchesSubgroup)
-                .forEach(bu -> {
-
-                    // Avoid full labour update — too costly for alignment loop
-                    // bu.updateLabourSupplyAndIncome();
-
-                    // now use a faster alternative:
-                    bu.updateFixedCostsAndLabour();
-                    bu.updateActivityOfPersonsWithinBenefitUnit();
-        });
     }
 
     /**
@@ -181,21 +170,35 @@ public class ActivityAlignmentV2 implements IEvaluation {
      * Computes the simulated employment share for benefit units in the specified subgroup using employment fraction of each BU
      */
     private double computeSimulatedShareUsingFraction() {
-        double[] totals = benefitUnits.parallelStream()
+        return benefitUnits.parallelStream()
                 .filter(this::matchesSubgroup)
-                .collect(
-                        () -> new double[2], // [0] = count of units, [1] = sum of fracEmployed
-                        (a, bu) -> {
-                            a[0]++; // count unit
-                            a[1] += bu.fracEmployed(); // accumulate fractional employment
-                        },
-                        (a, b) -> {
-                            a[0] += b[0];
-                            a[1] += b[1];
-                        }
-                );
+                .mapToDouble(ActivityAlignmentV2::trialEmploymentFraction)
+                .average().orElse(0.0);
+    }
 
-        return totals[0] > 0 ? totals[1] / totals[0] : 0.0;
+    // Each alignment probe selects provisional hours. Count the implied employment
+    // without carrying a provisional status into the next probe or the final choice.
+    static double trialEmploymentFraction(BenefitUnit bu) {
+        Person male = bu.getMale();
+        Person female = bu.getFemale();
+        Les_c4 maleC4 = male == null ? null : male.getLabC4();
+        Les_c5 maleC5 = male == null ? null : male.getLabC5();
+        Les_c4 femaleC4 = female == null ? null : female.getLabC4();
+        Les_c5 femaleC5 = female == null ? null : female.getLabC5();
+        try {
+            bu.updateFixedCostsAndLabour();
+            bu.updateActivityOfPersonsWithinBenefitUnit();
+            return bu.fracEmployed();
+        } finally {
+            if (male != null) {
+                male.setLabC4(maleC4);
+                male.setLabC5(maleC5);
+            }
+            if (female != null) {
+                female.setLabC4(femaleC4);
+                female.setLabC5(femaleC5);
+            }
+        }
     }
 
     private int countSubgroup() {

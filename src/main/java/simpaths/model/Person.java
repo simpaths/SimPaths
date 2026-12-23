@@ -172,6 +172,8 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     @Column(name = "HOURS_WORKED_WEEKLY") private Integer labHrsWorkWeek;
     @Lag(field="labHrsWorkWeek") @Transient private Integer labHrsWorkWeekL1; // Lag(1) of hours worked weekly - use to initialise labour supply weekly_L1 (TODO)
     @Transient private boolean evaluatingLabourChoice = false; // true while BenefitUnit is scoring the labour-supply choice; see Parameters.useRepresentativeHoursInUtility
+    @Transient private Les_c4 labC4BeforeLabourChoice;
+    @Transient private Les_c5 labC5BeforeLabourChoice;
     @Transient private String ukhlsLhwSheet; // UKHLS hours-distribution sheet (sample type and gender) fixed at the start of each labour-supply choice pass; see Parameters.USE_UKHLS_LHW_DISTRIBUTION
 
 //	Potential earnings is the gross hourly wage an individual can earn while working
@@ -5590,6 +5592,19 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     public void setEvaluatingLabourChoice(boolean evaluating) {
+        if (evaluating == evaluatingLabourChoice) return;
+        // Trial hours need their own activity status for tax and benefit calculations.
+        // Restore the pre-choice status before applying the selected hours, otherwise a
+        // trial job can erase a retirement that occurred earlier this year.
+        if (evaluating) {
+            labC4BeforeLabourChoice = labC4;
+            labC5BeforeLabourChoice = labC5;
+        } else {
+            labC4 = labC4BeforeLabourChoice;
+            labC5 = labC5BeforeLabourChoice;
+            labC4BeforeLabourChoice = null;
+            labC5BeforeLabourChoice = null;
+        }
         evaluatingLabourChoice = evaluating;
     }
 

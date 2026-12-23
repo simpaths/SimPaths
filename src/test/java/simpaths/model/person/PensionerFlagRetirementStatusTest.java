@@ -2,6 +2,8 @@ package simpaths.model.person;
 
 import org.apache.commons.math3.util.FastMath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import simpaths.data.Parameters;
 import simpaths.model.BenefitUnit;
@@ -67,6 +69,51 @@ class PensionerFlagRetirementStatusTest {
         person.setLabourSupplyWeekly(Labour.ZERO);
         assertEquals(Les_c4.Retired, person.getLabC4());
         assertEquals(Les_c5.Retired, person.getLabC5());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void scoringHoursDoesNotEraseThisYearsRetirement(boolean pensionerFlag) {
+        Person person = personWithoutHours(Les_c4.EmployedOrSelfEmployed, pensionerFlag);
+        person.setLabC4(Les_c4.Retired);
+        person.setLabourSupplyWeekly(null);
+        person.setEvaluatingLabourChoice(true);
+        try {
+            for (Labour option : Labour.values()) {
+                person.setLabourSupplyWeekly(option);
+                assertEquals(option, person.getLabourSupplyWeekly());
+                if (option != Labour.ZERO) {
+                    assertEquals(Les_c4.EmployedOrSelfEmployed, person.getLabC4());
+                    assertEquals(Les_c5.EmployedOrSelfEmployed, person.getLabC5());
+                }
+            }
+        } finally {
+            person.setEvaluatingLabourChoice(false);
+        }
+        assertEquals(Les_c4.Retired, person.getLabC4());
+        assertEquals(Les_c5.Retired, person.getLabC5());
+        person.setLabourSupplyWeekly(Labour.ZERO);
+        assertEquals(Les_c4.Retired, person.getLabC4());
+        assertEquals(Les_c5.Retired, person.getLabC5());
+    }
+
+    @Test
+    void newlyRetiredPersonWhoChoosesPositiveHoursIsEmployed() {
+        Person person = new Person(1L) {
+            @Override
+            public double getLabourSupplySingleDraw() {
+                return 0.5;
+            }
+        };
+        person.setLabC4L1(Les_c4.EmployedOrSelfEmployed);
+        person.setLabC4(Les_c4.Retired);
+        person.setEvaluatingLabourChoice(true);
+        person.setLabourSupplyWeekly(Labour.ZERO);
+        person.setEvaluatingLabourChoice(false);
+        person.setLabourSupplyWeekly(Labour.TWENTY);
+        assertTrue(person.getLabourSupplyHoursWeekly() > 0);
+        assertEquals(Les_c4.EmployedOrSelfEmployed, person.getLabC4());
+        assertEquals(Les_c5.EmployedOrSelfEmployed, person.getLabC5());
     }
 
     @Test
