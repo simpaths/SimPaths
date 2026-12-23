@@ -68,7 +68,7 @@
 * and model CSVs are read only. No simulation or estimation is run.
 * No recorded run folder, seed or fixed number of runs belongs in this file.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args survey_levels survey_transitions simulation_file cpi_file graph_dir stats_dir first_year last_year initial_year
 local data_root "${dir_data}"
@@ -358,3 +358,5 @@ graph combine debt_entry debt_persistence, cols(2) ///
     graphregion(color(white)) xsize(12) ysize(6) name(debt_transitions, replace)
 graph export `"`graph_dir'/validation_UK_unsecured_debt_transitions.jpg"', replace width(2500) height(1350) quality(100)
 display as result "UNSECURED DEBT VALIDATION COMPLETE: three figures, four statistics datasets, `expected_runs' run(s)."
+
+graph drop _all 

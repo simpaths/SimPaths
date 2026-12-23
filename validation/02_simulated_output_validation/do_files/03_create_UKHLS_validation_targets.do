@@ -68,7 +68,7 @@ if "`target_set'"=="pensions" {
     *   ukhls_pension_validation_sample.dta, a thin person-level audit dataset.
     * The input is read only. Constants and counts are not obtained from Excel.
     *******************************************************************************/
-    version 18
+    version 17
     set more off
     if `"`source_file'"' == "" & "${dir_UKHLS_data}" != "" ///
         local source_file "${dir_UKHLS_data}/UKHLS_pooled_ipop.dta"

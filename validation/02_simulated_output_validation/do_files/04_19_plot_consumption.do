@@ -40,7 +40,7 @@
 *   They describe between-run variation, not confidence intervals for the mean.
 *   Any number of runs is accepted; a single run produces no variation band.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args survey_file simulation_file graph_dir stats_dir first_year last_year initial_year
 
