@@ -512,31 +512,99 @@ public class Parameters {
                     }
                 }
 
+                NavigableMap<Integer, Double> series = new TreeMap<>();
                 for (int rowIndex = 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
                     Row row = sheet.getRow(rowIndex);
                     if (row == null) {
                         continue;
                     }
-                    String yearValue = formatter.formatCellValue(row.getCell(yearColumn)).trim();
-                    if (yearValue.isEmpty()) {
+
+                    Double rowYear = numericCellValue(row.getCell(yearColumn));
+                    Double rowValue = numericCellValue(row.getCell(valueColumn));
+                    if (rowYear == null || rowValue == null || !Double.isFinite(rowValue)) {
                         continue;
                     }
-                    try {
-                        if (Double.parseDouble(yearValue) != year) {
-                            continue;
-                        }
-                        String parameterValue = formatter.formatCellValue(row.getCell(valueColumn)).trim();
-                        values.put(sheetName, Double.parseDouble(parameterValue));
-                    } catch (NumberFormatException ignored) {
-                        // Skip non-data rows in the workbook.
-                    }
-                    break;
+                    series.put(rowYear.intValue(), rowValue);
+                }
+
+                Double startValue = extrapolateEconomicTimeSeriesValue(series, year);
+                if (startValue != null) {
+                    values.put(sheetName, startValue);
                 }
             }
         } catch (IOException e) {
             throw new RuntimeException("Unable to read economic time-series defaults", e);
         }
         return values;
+    }
+
+    private static Double numericCellValue(Cell cell) {
+        Object value = coefficientCellValue(cell);
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        if (value instanceof String text) {
+            try {
+                return Double.parseDouble(text.trim());
+            } catch (NumberFormatException ignored) {
+                // Skip non-numeric cells in the workbook.
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Resolve a GUI start-year value using the same nearest-observation and
+     * annual-growth policy as {@link #extendValueTimeSeries(int, String,
+     * String, MultiKeyCoefficientMap)}.  Keeping this policy in the workbook
+     * reader prevents a missing-year GUI default from being mistaken for a
+     * user override when the model is built.
+     */
+    private static Double extrapolateEconomicTimeSeriesValue(NavigableMap<Integer, Double> series, int year) {
+        if (series.isEmpty()) {
+            return null;
+        }
+
+        Double exactValue = series.get(year);
+        if (exactValue != null) {
+            return exactValue;
+        }
+
+        // The simulation's time-series extension searches backwards for runs
+        // at or after the configured minimum start year, and forwards for
+        // earlier runs.  This preserves the behaviour of extendValueTimeSeries
+        // for gaps and for years outside the workbook's observed range.
+        boolean extendBackward = year < getMinStartYear();
+        Map.Entry<Integer, Double> anchor = extendBackward
+                ? series.ceilingEntry(year)
+                : series.floorEntry(year);
+        if (anchor == null) {
+            anchor = extendBackward ? series.firstEntry() : series.lastEntry();
+        }
+
+        if (year > anchor.getKey()) {
+            Map.Entry<Integer, Double> previous = series.lowerEntry(anchor.getKey());
+            double growthFactor = previous == null
+                    ? 1.0
+                    : annualGrowthFactor(anchor.getValue(), previous.getValue(),
+                            anchor.getKey() - previous.getKey());
+            double value = anchor.getValue();
+            for (int candidate = anchor.getKey() + 1; candidate <= year; candidate++) {
+                value *= growthFactor;
+            }
+            return value;
+        }
+
+        Map.Entry<Integer, Double> next = series.higherEntry(anchor.getKey());
+        double growthFactor = next == null
+                ? 1.0
+                : annualGrowthFactor(anchor.getValue(), next.getValue(),
+                        next.getKey() - anchor.getKey());
+        double value = anchor.getValue();
+        for (int candidate = anchor.getKey() - 1; candidate >= year; candidate--) {
+            value *= growthFactor;
+        }
+        return value;
     }
 
     //For partnership types:
