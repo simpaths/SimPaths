@@ -253,6 +253,8 @@ Retirement is not absorbing in the simulation. A person retired this year (by R1
 
 J1's `realGDPGrowthL1` is last year's growth of UK real GDP per head in per cent, `100 × (ln GDPpc(t−1) − ln GDPpc(t−2))`, as in `14_reg_unemployment.do`. Both read the `gdp_pc` sheet of `reg_lifetime_incomes.xlsx` (`TimeSeriesVariable.GDPperCapita`, also used by the lifetime-income regressions), which runs to 2110, so the regressor stays stationary in long projections. The `gdp` sheet of `input/model_parameters/economic_time_series.xlsx` (`TimeSeriesVariable.GDP`, ONS YBEZ index) no longer enters J1; it still uprates capital, pensions and the initial population when the start year is after the latest population.
 
+J1 runs when `Parameters.flagUnemployment` is true (default; settable under `parameter_args`, and set to `responsesToLowWageOffer` when `enableIntertemporalOptimisations` is on). It is the only source of `labUnempFlagILO` after the start year: people drawn as unemployed are not at risk of work and get `labC5 = Unemployed`; people outside the J1 sample (outside the flexible labour-supply ages or in education) have the flag cleared. With the flag off, the initial-population flag persists unchanged.
+
 ### Leisure in the labour-supply utility
 
 The estimation do-files define leisure as `24*7 − lhw − aidhrs` (168 hours, no sleep deduction), so `Person.getLeisureHoursPerWeek()` uses `Parameters.LABOUR_SUPPLY_LEISURE_ENDOWMENT_WEEKLY` (168), not `HOURS_IN_WEEK` (126 waking hours, still used to cap informal care *received* in S2d and in the intertemporal module). The singles and adult-children samples set negative leisure to 0 and the couples sample does not; `BenefitUnit.leisureForLabourSupplyUtility` does the same (issue #599).

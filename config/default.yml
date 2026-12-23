@@ -215,6 +215,8 @@ collector_args:
 
 parameter_args:
 #  bootstrapAll: false
+#  flagUnemployment: true   # run the unemployment process (J1); overridden by responsesToLowWageOffer
+                            # when enableIntertemporalOptimisations is true
 #  input_directory: input                                         # path to input data folder
 #  input_directory_initial_populations: input/InitialPopulations  # path to initial population CSVs
 #  ukmod_output_directory: input/UKMOD/UKMODoutput    # path to UKMOD output files

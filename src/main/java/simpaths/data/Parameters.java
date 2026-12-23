@@ -354,7 +354,9 @@ public class Parameters {
     public static final int MIN_AGE_MATERNITY = 18;  			// Min age a person can give birth
     public static final int MAX_AGE_MATERNITY = 49;  			// Max age a person can give birth
     public static final boolean FLAG_SINGLE_MOTHERS = true;
-    public static boolean flagUnemployment = false;
+    // Runs the unemployment process (J1) each year; people drawn as unemployed are not at risk of work.
+    // Settable under parameter_args. With enableIntertemporalOptimisations, DecisionParams sets it to responsesToLowWageOffer.
+    public static boolean flagUnemployment = true;
     public static ArrayList<Integer> includeYears;
 
     public static int BASE_PRICE_YEAR = 2015; 			// Base price year of model parameters

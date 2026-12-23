@@ -109,6 +109,10 @@ Expectations are “substantively rational” in the sense that uncertainty is c
 
 The model proceeds in two discrete steps. The first step involves solution of the lifetime decision problem for potential combinations of agent-specific characteristics, with solutions stored in a look-up table. The second step uses the look-up table as the basis for projecting labour supply and discretionary consumption.
 
+## Unemployment
+
+Before the labour-supply choice, a probit (process J1, `reg_unemployment.xlsx`) gives each person of working age who is not in education a probability of being unemployed. The regressors include last year's growth of real GDP per head, age, sex, education, lagged labour status, health, partnership, children, region and ethnicity. People drawn as unemployed do not take part in the labour-supply choice that year: they work zero hours and are recorded as unemployed rather than inactive. The process runs by default and can be switched off with `flagUnemployment: false` under `parameter_args`.
+
 ## Alignment
 
 When the default specification of SimPaths for projecting labour supply is used, the estimated utility of single men, single women and couples is adjusted to align the aggregate employment rate to the employment rate observed in the data in the validation period. The final adjustment value is used in subsequent periods for which no data are available.

@@ -1160,10 +1160,14 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         // education. Keep the simulation's flexible-labour-supply upper bound
         // here rather than the do-file's age_force_retire sample cutoff: the
         // model deliberately allows retired people to work.
+        // Outside that sample nobody is ILO unemployed; clearing the flag stops a
+        // value from the initial population or an earlier year from persisting.
         if (demAge < Parameters.MIN_AGE_FLEXIBLE_LABOUR_SUPPLY
                 || demAge > Parameters.MAX_AGE_FLEXIBLE_LABOUR_SUPPLY
-                || Education.InEducation.equals(eduHighestC4))
+                || Education.InEducation.equals(eduHighestC4)) {
+            labUnempFlagILO = Indicator.False;
             return;
+        }
 
         double prob = Parameters.getRegUnemploymentJ1().getProbability(this, Variables.class);
         boolean unemployed = statInnovations.getDoubleDraw(22) < prob;
