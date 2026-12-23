@@ -92,7 +92,7 @@ class LegacyRealIncomeNamesTest {
 
         // In the old notation, the income-fall flag's coefficient was stored as RealIncomeChange.
         Double oldFlag = null, oldChange = null;
-        try (Workbook wb = WorkbookFactory.create(new File(path))) {
+        try (Workbook wb = WorkbookFactory.create(new File(path), null, true)) {
             Sheet ws = wb.getSheet(sheet);
             DataFormatter f = new DataFormatter();
             for (Row row : ws) {

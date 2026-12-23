@@ -209,6 +209,6 @@ class HealthSpendingCollectorTest {
     private static int intField(SimPathsModel model, String name) throws ReflectiveOperationException {
         Field field = SimPathsModel.class.getDeclaredField(name);
         field.setAccessible(true);
-        return field.getInt(model);
+        return ((Number) field.get(model)).intValue();
     }
 }

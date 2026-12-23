@@ -461,6 +461,7 @@ public class Parameters {
     //Uprating factor
     private static boolean flagDefaultToTimeSeriesAverages;
     private static Double averageSavingReturns, averageDebtCostLow, averageDebtCostHigh;
+    private static Map<String, Double> economicTimeSeriesStartValues = new HashMap<>();
     private static MultiKeyCoefficientMap upratingIndexMapRealGDP, mapRealGDPperCapita, upratingIndexMapInflation, socialCareProvisionTimeAdjustment,
             partnershipTimeAdjustment, studentsTimeAdjustment, fertilityTimeAdjustment, retirementTimeAdjustment,
             utilityTimeAdjustmentSingleMales, utilityTimeAdjustmentACMales, utilityTimeAdjustmentSingleFemales, utilityTimeAdjustmentACFemales,
@@ -471,6 +472,72 @@ public class Parameters {
             employedShareSingleMales, employedShareSingleFemales, employedShareCouples, studentShare, retiredShare;
     public static Map<Integer, Double> partnershipAlignAdjustment, fertilityAlignAdjustment;
     public static MultiKeyMap<Object, Double> upratingFactorsMap = new MultiKeyMap<>();
+
+    public static void setEconomicTimeSeriesStartValues(Map<String, Double> values) {
+        economicTimeSeriesStartValues = values == null ? new HashMap<>() : new HashMap<>(values);
+    }
+
+    public static Map<String, Double> readEconomicTimeSeriesStartValues(int year) {
+        Map<String, Double> values = new LinkedHashMap<>();
+        String[] sheetNames = {
+                "gdp", "inflation", "wage_growth", "saving_returns", "debt_cost_low",
+                "debt_cost_hi", "carer_hourly_wage", "pension_returns", "housing_returns", "mortgage_rates"
+        };
+
+        File workbookFile = new File(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx");
+        if (!workbookFile.isFile()) {
+            return values;
+        }
+
+        try (InputStream input = Files.newInputStream(workbookFile.toPath());
+             Workbook workbook = WorkbookFactory.create(input)) {
+            DataFormatter formatter = new DataFormatter();
+            for (String sheetName : sheetNames) {
+                Sheet sheet = workbook.getSheet(sheetName);
+                if (sheet == null) {
+                    continue;
+                }
+
+                Row header = sheet.getRow(0);
+                int yearColumn = 0;
+                int valueColumn = 1;
+                if (header != null) {
+                    for (int column = 0; column < header.getLastCellNum(); column++) {
+                        String headerValue = formatter.formatCellValue(header.getCell(column)).trim();
+                        if ("year".equalsIgnoreCase(headerValue)) {
+                            yearColumn = column;
+                        } else if ("value".equalsIgnoreCase(headerValue)) {
+                            valueColumn = column;
+                        }
+                    }
+                }
+
+                for (int rowIndex = 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+                    Row row = sheet.getRow(rowIndex);
+                    if (row == null) {
+                        continue;
+                    }
+                    String yearValue = formatter.formatCellValue(row.getCell(yearColumn)).trim();
+                    if (yearValue.isEmpty()) {
+                        continue;
+                    }
+                    try {
+                        if (Double.parseDouble(yearValue) != year) {
+                            continue;
+                        }
+                        String parameterValue = formatter.formatCellValue(row.getCell(valueColumn)).trim();
+                        values.put(sheetName, Double.parseDouble(parameterValue));
+                    } catch (NumberFormatException ignored) {
+                        // Skip non-data rows in the workbook.
+                    }
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to read economic time-series defaults", e);
+        }
+        return values;
+    }
 
     //For partnership types:
     private static MultiKeyCoefficientMap partnershipTypesFrequency;
@@ -2992,6 +3059,7 @@ public class Parameters {
         upratingIndexMapRealGDP = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "gdp", 1, 1);
         upratingIndexMapInflation = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "inflation", 1, 1);
         upratingIndexMapRealWageGrowth = ExcelAssistant.loadCoefficientMap(MODEL_PARAMETERS_DIRECTORY + "economic_time_series.xlsx", "wage_growth", 1, 1);
+        applyEconomicTimeSeriesStartValues();
         socialCareProvisionTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "care_adjustment", 1, 1);
         partnershipTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "cohabitation_adjustment", 1, 1);
         studentsTimeAdjustment = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_adjustment_series.xlsx", "students_adjustment", 1, 1);
@@ -3035,6 +3103,27 @@ public class Parameters {
         employedShareSingleDepMales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_employment.xlsx", "SingleDep_Males", 1,1);
         employedShareSingleDepFemales = ExcelAssistant.loadCoefficientMap(ALIGNMENT_DIRECTORY + "alignment_targets_employment.xlsx", "SingleDep_Females", 1,1);
 
+    }
+
+    private static void applyEconomicTimeSeriesStartValues() {
+        int year = startYear;
+        putEconomicStartValue("gdp", upratingIndexMapRealGDP, year);
+        putEconomicStartValue("inflation", upratingIndexMapInflation, year);
+        putEconomicStartValue("wage_growth", upratingIndexMapRealWageGrowth, year);
+        putEconomicStartValue("saving_returns", priceMapRealSavingReturns, year);
+        putEconomicStartValue("debt_cost_low", priceMapRealDebtCostLow, year);
+        putEconomicStartValue("debt_cost_hi", priceMapRealDebtCostHigh, year);
+        putEconomicStartValue("carer_hourly_wage", wageRateFormalSocialCare, year);
+        putEconomicStartValue("pension_returns", priceMapRealPensionReturns, year);
+        putEconomicStartValue("housing_returns", priceMapRealHousingReturns, year);
+        putEconomicStartValue("mortgage_rates", priceMapRealMortgageRates, year);
+    }
+
+    private static void putEconomicStartValue(String sheetName, MultiKeyCoefficientMap map, int year) {
+        Double value = economicTimeSeriesStartValues.get(sheetName);
+        if (value != null) {
+            map.putValue(year, value);
+        }
     }
 
     /**
@@ -3281,45 +3370,42 @@ public class Parameters {
 
         Object valObj = getObjectFromTimeSeriesValueMap(year, stringKey1, stringKey2, mapToExtend);
         if (valObj == null) {
-            // assume that series is capped at end by assumed geometric growth rate
-
-            int mapYear = year;
-            while (valObj == null) {
-
-                if ( year < getMinStartYear() ) {
-                    // year must be below lower bound of series - search up
-                    mapYear++;
-                } else {
-                    // year must be above upper bound of series - search down
-                    mapYear--;
-                }
-                valObj = getObjectFromTimeSeriesValueMap(mapYear, stringKey1, stringKey2, mapToExtend);
+            // Extend from the nearest available observation. If the immediate
+            // neighbouring year is missing, use the nearest available year on
+            // that side and annualise the growth over the full gap.
+            int searchDirection = year < getMinStartYear() ? 1 : -1;
+            Integer mapYear = findAvailableTimeSeriesYear(year, searchDirection,
+                    stringKey1, stringKey2, mapToExtend);
+            if (mapYear == null) {
+                throw new IllegalStateException("No time-series value available to extend year " + year);
             }
-            double val = ((Number)valObj).doubleValue();
-            double growthFactor = 0.0;
+
+            valObj = getObjectFromTimeSeriesValueMap(mapYear, stringKey1, stringKey2, mapToExtend);
+            double val = ((Number) valObj).doubleValue();
+            double growthFactor = 1.0;
             if (year > mapYear) {
-                // extend series forward through demYear
-
-                if (Math.abs(val)>1.0E-9) {
-                    // assume constant exponential growth rate
-
-                    Object valObj1 = getObjectFromTimeSeriesValueMap(mapYear-1, stringKey1, stringKey2, mapToExtend);
-                    double val1 = ((Number)valObj1).doubleValue();
-                    growthFactor = val / val1;
+                // Extend series forward through year.
+                Integer previousYear = findAvailableTimeSeriesYear(mapYear - 1, -1,
+                        stringKey1, stringKey2, mapToExtend);
+                if (previousYear != null) {
+                    Object valObj1 = getObjectFromTimeSeriesValueMap(previousYear,
+                            stringKey1, stringKey2, mapToExtend);
+                    growthFactor = annualGrowthFactor(val, ((Number) valObj1).doubleValue(),
+                            mapYear - previousYear);
                 }
                 for (int yy = mapYear + 1; yy <= year; yy++) {
                     val *= growthFactor;
                     putTimeSeriesValue(yy, stringKey1, stringKey2, val, mapToExtend);
                 }
             } else {
-                // extend series backward through demYear
-
-                if (Math.abs(val)>1.0E-9) {
-                    // assume constant exponential growth rate
-
-                    Object valObj1 = getObjectFromTimeSeriesValueMap(mapYear+1, stringKey1, stringKey2, mapToExtend);
-                    double val1 = ((Number)valObj1).doubleValue();
-                    growthFactor = val / val1;
+                // Extend series backward through year.
+                Integer nextYear = findAvailableTimeSeriesYear(mapYear + 1, 1,
+                        stringKey1, stringKey2, mapToExtend);
+                if (nextYear != null) {
+                    Object valObj1 = getObjectFromTimeSeriesValueMap(nextYear,
+                            stringKey1, stringKey2, mapToExtend);
+                    growthFactor = annualGrowthFactor(val, ((Number) valObj1).doubleValue(),
+                            nextYear - mapYear);
                 }
                 for (int yy = mapYear - 1; yy >= year; yy--) {
                     val *= growthFactor;
@@ -3328,6 +3414,30 @@ public class Parameters {
             }
         }
         return getObjectFromTimeSeriesValueMap(year, stringKey1, stringKey2, mapToExtend);
+    }
+
+    private static Integer findAvailableTimeSeriesYear(int startYear, int direction,
+                                                        String stringKey1, String stringKey2,
+                                                        MultiKeyCoefficientMap map) {
+        for (int candidate = startYear; candidate >= 1900 && candidate <= 2500; candidate += direction) {
+            if (getObjectFromTimeSeriesValueMap(candidate, stringKey1, stringKey2, map) != null) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private static double annualGrowthFactor(double currentValue, double referenceValue, int yearGap) {
+        if (yearGap <= 0 || !Double.isFinite(currentValue) || !Double.isFinite(referenceValue)
+                || Math.abs(referenceValue) <= 1.0E-9) {
+            return 1.0;
+        }
+
+        double ratio = currentValue / referenceValue;
+        if (!Double.isFinite(ratio) || ratio <= 0.0) {
+            return 1.0;
+        }
+        return Math.pow(ratio, 1.0 / yearGap);
     }
 
     private static MultiKeyCoefficientMap getTimeSeriesRateMap(TimeVaryingRate rateType) {
