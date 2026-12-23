@@ -244,12 +244,6 @@ public class Parameters {
     public static final double RateOfConvergenceFactor = 0.9;
     public static final double MAX_EMPLOYMENT_ALIGNMENT = 5.0; // the amount by which the coefficient used in the employment alignment can be shifted up or down;
 
-    // J1 (unemployment) regresses on the level of the real GDP index, which trends upwards and would push
-    // unemployment towards zero in projections. Until J1 is re-estimated on a stationary measure (e.g. the
-    // output gap), later years use the index of this year, the last year of the estimation data
-    // (14_reg_unemployment.do).
-    public static final int UNEMPLOYMENT_GDP_INDEX_LAST_YEAR = 2025;
-
     //Alignment parameters
     public static final int EMPLOYMENT_ALIGNMENT_END_YEAR = 2023;
     public static final double RETIREMENT_ALIGNMENT_BOUND = 3.0; // the retirement root search looks this far either side of its starting adjustment

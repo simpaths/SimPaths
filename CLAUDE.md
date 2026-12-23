@@ -249,9 +249,9 @@ Retirement is not absorbing in the simulation. A person retired this year (by R1
 
 `SimPathsModel.Processes.CalculateAtRiskOfPoverty` now runs right after `CalculateChangeInEDI` and before `FinancialDistress`. It calls `collector.calculateAtRiskOfPoverty()` and throws if no collector is attached. Any new process that reads the current poverty flag must be scheduled after this event. Unit tests don't run the yearly schedule, so only the integration test checks this ordering.
 
-### Unemployment (J1) and the GDP index
+### Unemployment (J1) and GDP growth
 
-J1's `realGDPGrowth` is the *level* of the UK real GDP index (ONS YBEZ, 2015=100), not a growth rate, as in `14_reg_unemployment.do`. Java reads it from the `gdp` sheet of `input/model_parameters/economic_time_series.xlsx` (rebased to 2015). That sheet carries the YBEZ outturns from 2010 to 2025, spliced onto the earlier history at 2010 so that the 2010–2025 ratios match the Stata index, and is then extended at the 1948–2025 average growth rate. Because the level trends upwards, years after `Parameters.UNEMPLOYMENT_GDP_INDEX_LAST_YEAR` (2025, the last estimation year) use the 2025 index; otherwise unemployment would fall towards zero in long projections. This is temporary until J1 is re-estimated on a stationary measure such as the output gap. The GDP series is also used to uprate the initial population when the start year is after the latest population.
+J1's `realGDPGrowthL1` is last year's growth of UK real GDP per head in per cent, `100 × (ln GDPpc(t−1) − ln GDPpc(t−2))`, as in `14_reg_unemployment.do`. Both read the `gdp_pc` sheet of `reg_lifetime_incomes.xlsx` (`TimeSeriesVariable.GDPperCapita`, also used by the lifetime-income regressions), which runs to 2110, so the regressor stays stationary in long projections. The `gdp` sheet of `input/model_parameters/economic_time_series.xlsx` (`TimeSeriesVariable.GDP`, ONS YBEZ index) no longer enters J1; it still uprates capital, pensions and the initial population when the start year is after the latest population.
 
 ### Leisure in the labour-supply utility
 

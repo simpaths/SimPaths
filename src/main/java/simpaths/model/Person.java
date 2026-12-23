@@ -3291,7 +3291,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         demNChildL1_demMaleFlag,
         demNChild0to2L1_demMaleFlag,
         indPTRsL1,
-        realGDPGrowth,
+        realGDPGrowthL1,
         unemploymentRate,
         // New-naming variables and interaction terms from refactored estimation files (PR #465)
         // Social care multinomial - new demAge prefix for age-group dummies
@@ -4306,12 +4306,13 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             case realWageGrowth -> { // Note: the values provided to the wage regression must be rebased to 2015, the default BASE_PRICE_YEAR.
                 return Parameters.getTimeSeriesIndex(getYear(), UpratingCase.Earnings);
             }
-            case realGDPGrowth -> {
-                // Parameters stores the GDP series rebased to 2015=1.0; J1 uses the
-                // equivalent UK real-GDP index on a 2015=100 scale, held at its
-                // UNEMPLOYMENT_GDP_INDEX_LAST_YEAR value in later years.
-                int gdpYear = Math.min(getYear(), Parameters.UNEMPLOYMENT_GDP_INDEX_LAST_YEAR);
-                return 100.0 * Parameters.getTimeSeriesValue(gdpYear, TimeSeriesVariable.GDP);
+            case realGDPGrowthL1 -> {
+                // J1: growth of real GDP per head in the previous year, in per cent (log difference),
+                // as realGDPGrowthL1 in 14_reg_unemployment.do (gdp_pc sheet of reg_lifetime_incomes.xlsx).
+                int year = getYear();
+                double gdpPcL1 = Parameters.getTimeSeriesValue(year - 1, TimeSeriesVariable.GDPperCapita);
+                double gdpPcL2 = Parameters.getTimeSeriesValue(year - 2, TimeSeriesVariable.GDPperCapita);
+                return 100.0 * (Math.log(gdpPcL1) - Math.log(gdpPcL2));
             }
             case Cut1 -> {
                 // ordered probit/logit cut points ignored when calculating score
