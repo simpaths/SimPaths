@@ -445,10 +445,21 @@ public class SimPathsMultiRun extends MultiRun {
 	}
 
 	public static void updateParameters(Object object, Map<String, Object> args) {
+		// A model start year has side effects: SimPathsModel refreshes the
+		// start-year macro defaults when it changes. Apply it through the setter
+		// before applying any other model_args values, rather than bypassing that
+		// refresh with reflection.
+		if (object instanceof SimPathsModel model && args.containsKey("startYear")) {
+			Object value = args.get("startYear");
+			model.setStartYear(value == null ? null : (Integer) convertToType(value, Integer.class));
+		}
 
 		for (Map.Entry<String, Object> entry : args.entrySet()) {
 			String key = entry.getKey();
 			Object value = entry.getValue();
+			if (object instanceof SimPathsModel && "startYear".equals(key)) {
+				continue;
+			}
 
 			try {
 				Field field = object.getClass().getDeclaredField(key);
