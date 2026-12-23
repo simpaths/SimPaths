@@ -244,12 +244,6 @@ public class Parameters {
     public static final double RateOfConvergenceFactor = 0.9;
     public static final double MAX_EMPLOYMENT_ALIGNMENT = 5.0; // the amount by which the coefficient used in the employment alignment can be shifted up or down;
 
-    // J1 (unemployment) regresses on the level of the real GDP index, which trends upwards and would push
-    // unemployment towards zero in projections. Until J1 is re-estimated on a stationary measure (e.g. the
-    // output gap), later years use the index of this year, the last year of the estimation data
-    // (14_reg_unemployment.do).
-    public static final int UNEMPLOYMENT_GDP_INDEX_LAST_YEAR = 2025;
-
     //Alignment parameters
     public static final int EMPLOYMENT_ALIGNMENT_END_YEAR = 2023;
     public static final double RETIREMENT_ALIGNMENT_BOUND = 3.0; // the retirement root search looks this far either side of its starting adjustment
@@ -360,7 +354,9 @@ public class Parameters {
     public static final int MIN_AGE_MATERNITY = 18;  			// Min age a person can give birth
     public static final int MAX_AGE_MATERNITY = 49;  			// Max age a person can give birth
     public static final boolean FLAG_SINGLE_MOTHERS = true;
-    public static boolean flagUnemployment = false;
+    // Runs the unemployment process (J1) each year; people drawn as unemployed are not at risk of work.
+    // Settable under parameter_args. With enableIntertemporalOptimisations, DecisionParams sets it to responsesToLowWageOffer.
+    public static boolean flagUnemployment = true;
     public static ArrayList<Integer> includeYears;
 
     public static int BASE_PRICE_YEAR = 2015; 			// Base price year of model parameters

@@ -68,6 +68,40 @@ drop base
 save "$dir_external_data/unemployment_rates", replace
 
 *==============================================================================
+* Prepare data on growth in UK real GDP per head
+* Source: reg_lifetime_incomes.xlsx, sheet gdp_pc
+*==============================================================================
+import excel "$dir_external_data/reg_lifetime_incomes.xlsx", sheet("gdp_pc") cellrange(A2:B192) clear
+rename A stm
+rename B gdp_pc
+replace stm = stm - 2000
+tsset stm
+
+* Growth in year t
+gen realGDPGrowth = 100 * (ln(gdp_pc) - ln(L1.gdp_pc))
+label variable realGDPGrowth "Real GDP per head growth (%)"
+
+* Growth lagged one year, used in the regressions
+gen realGDPGrowthL1 = L1.realGDPGrowth
+label variable realGDPGrowthL1 "Real GDP per head growth, lagged one year (%)"
+
+
+* Eyeball check: GDP per head, growth and lagged growth by year
+format realGDPGrowth realGDPGrowthL1 %6.2f
+list stm gdp_pc realGDPGrowth realGDPGrowthL1 if inrange(stm, 8, 25), ///
+	noobs separator(0)
+
+twoway (connected realGDPGrowth stm) (connected realGDPGrowthL1 stm) ///
+	if inrange(stm, 8, 25), yline(0) ///
+	xtitle("Year (20xx)") ytitle("Growth (%)") ///
+	legend(order(1 "Growth" 2 "Growth, lagged one year")) ///
+	name(gdp_growth, replace)
+
+
+keep stm realGDPGrowth realGDPGrowthL1
+save "$dir_external_data/gdp_growth", replace
+
+*==============================================================================
 * Load data 
 use "${estimation_sample2}", clear //use sample after wage prediction 
 *==============================================================================
@@ -77,41 +111,8 @@ merge m:1 stm using "$dir_external_data/unemployment_rates", keep(1 3) nogen ///
 gen unemploymentRate = unemployment_rate
 
 *==============================================================================
-* Prepare data on UK REAL GDP INDEX (CVM, seasonally adjusted)
-* Source: ONS, GDP quarterly national accounts
-* Series: YBEZ
-* Dataset: PN2
-* Downloaded: 12 November 2026
-* Original reference year: 2024 = 100
-* Rebased to: 2015 = 100
-* https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybez
-*==============================================================================
-
-* Generate original GDP index
-gen gdp_index = .
-replace gdp_index = 80.0  if stm == 10
-replace gdp_index = 80.8  if stm == 11
-replace gdp_index = 82.1  if stm == 12
-replace gdp_index = 83.7  if stm == 13
-replace gdp_index = 86.4  if stm == 14
-replace gdp_index = 88.3  if stm == 15
-replace gdp_index = 90.2  if stm == 16
-replace gdp_index = 93.2  if stm == 17
-replace gdp_index = 94.7  if stm == 18
-replace gdp_index = 96.0  if stm == 19
-replace gdp_index = 86.4  if stm == 20
-replace gdp_index = 93.8  if stm == 21
-replace gdp_index = 98.5  if stm == 22
-replace gdp_index = 98.9  if stm == 23
-replace gdp_index = 100.0 if stm == 24
-replace gdp_index = 101.2 if stm == 25
-
-label variable gdp_index "UK real GDP index (2024=100)"
-
-* Rebase GDP index to 2015 = 100
-gen gdp_index_2015 = (gdp_index / 88.3) * 100
-label variable gdp_index_2015 "UK real GDP index (2015=100)"
-rename gdp_index_2015 realGDPGrowth
+* Merge in real GDP per head growth
+merge m:1 stm using "$dir_external_data/gdp_growth", keep(1 3) nogen
 
 *==============================================================================
 
@@ -581,13 +582,37 @@ cap drop in_sample
 do "${dir_do}/programs.do" 
 
 
+/****************** J1: PROBABILITY OF UNEMPLOYMENT, NO PTRs ********************/
+// Baseline used in SimPaths: PTRs cannot yet be produced in the simulation.
+// Same specification as J1_PTRs without labPTRsPredictedL1.
+display "${j1_if_condition}"
+probit unemp01 ///
+	   realGDPGrowthL1 ///
+	   demMaleFlag ///
+	   demAge demAgeSq demAge_demMaleFlag ///
+       eduHighestC4Medium eduHighestC4Low ///
+	   labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 ///
+	   healthPhysicalPcsL1 healthMentalMcsL1 healthDsblLongtermFlagL1 ///
+       demPartnerStatusPartneredL1 ///
+	   demNChildL1 demNChildL1_demMaleFlag ///
+	   demNChild0to2L1 demNChild0to2L1_demMaleFlag ///
+	   $regions  demYear2020 demYear2021 $ethnicity ///
+	if ${j1_if_condition} [pw=${weight}], vce(robust)
+
+process_regression, domain("unemployment") process("J1") sheet("J1") ///
+	title("Process J1: Prob. of unemployment (no PTRs)") ///
+	gofrow(3) goflabel("J1 - Unemployment, no PTRs") ///
+	ifcond("${j1_if_condition}") probit
+
+	
+/*
 /****************** J1_PTRs: PROBABILITY OF UNEMPLOYMENT, PREDICTED PTRs ********************/
 //with predicted PTRs for everyone (backup: PTRs cannot yet be produced in SimPaths)
 display "${j1_if_condition}"
 //labWageHrlyL1 eduHighestParentC3Medium eduHighestParentC3Low ///
 probit unemp01 ///
        labPTRsPredictedL1 ///
-	   realGDPGrowth /*unemploymentRate*/ ///
+	   realGDPGrowthL1 ///
 	   demMaleFlag ///
 	   demAge demAgeSq demAge_demMaleFlag ///  
        eduHighestC4Medium eduHighestC4Low ///
@@ -613,7 +638,7 @@ display "${j1_if_condition}"
 //labWageHrlyL1 eduHighestParentC3Medium eduHighestParentC3Low ///
 probit unemp01 ///
        labPTRsObservedL1 ///
-	   realGDPGrowth /*unemploymentRate*/ ///
+	   realGDPGrowthL1 ///
 	   demMaleFlag ///
 	   demAge demAgeSq demAge_demMaleFlag ///  
        eduHighestC4Medium eduHighestC4Low ///
@@ -639,7 +664,7 @@ display "${j1_if_condition}"
 //labWageHrlyL1 eduHighestParentC3Medium eduHighestParentC3Low ///
 probit unemp01 ///
        labWageHrlyL1 ///
-	   realGDPGrowth /*unemploymentRate*/ ///
+	   realGDPGrowthL1 ///
 	   demMaleFlag ///
 	   demAge demAgeSq demAge_demMaleFlag ///  
        eduHighestC4Medium eduHighestC4Low ///
@@ -658,30 +683,9 @@ process_regression, domain("unemployment") process("J1_WageL1") sheet("J1_WageL1
 	gofrow(15) goflabel("J1_WageL1 - Unemployment, lagged wage") ///
 	ifcond("${j1_if_condition}") probit
 
-
-/****************** J1: PROBABILITY OF UNEMPLOYMENT, NO PTRs (BASELINE) ********************/
-// Baseline used in SimPaths: PTRs cannot yet be produced in the simulation.
-// Same specification as J1_PTRs without labPTRsPredictedL1.
-display "${j1_if_condition}"
-probit unemp01 ///
-	   realGDPGrowth /*unemploymentRate*/ ///
-	   demMaleFlag ///
-	   demAge demAgeSq demAge_demMaleFlag ///
-       eduHighestC4Medium eduHighestC4Low ///
-	   labStatusC5StudentL1 labStatusC5InactiveL1 labStatusC5UnemployedL1 labStatusC5RetiredL1 ///
-	   healthPhysicalPcsL1 healthMentalMcsL1 healthDsblLongtermFlagL1 ///
-       demPartnerStatusPartneredL1 ///
-	   demNChildL1 demNChildL1_demMaleFlag ///
-	   demNChild0to2L1 demNChild0to2L1_demMaleFlag ///
-	   $regions  demYear2020 demYear2021 $ethnicity ///
-	if ${j1_if_condition} [pw=${weight}], vce(robust)
-
-process_regression, domain("unemployment") process("J1") sheet("J1") ///
-	title("Process J1: Prob. of unemployment (no PTRs)") ///
-	gofrow(3) goflabel("J1 - Unemployment, no PTRs") ///
-	ifcond("${j1_if_condition}") probit
-
-		 
+/*******************************************************************************************/
+*/
+	 
 display "Unemployment analysis complete!"
 		 		 
 capture log close
