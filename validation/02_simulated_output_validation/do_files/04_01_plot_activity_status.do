@@ -3,7 +3,7 @@
 * SECTION:			Validation
 * OBJECT: 			Economic Activity Status plots
 * AUTHORS:			Ashley Burdett 
-* LAST UPDATE:		Aug 2026
+* LAST UPDATE:		Dec 2026
 * COUNTRY: 			UK
 * DESCRIPTION: 		Plots validation graphs comparing simulated vs. UKHLS
 * 					economic activity status (employed/student/inactive/
@@ -32,61 +32,144 @@ clear all
 * 0 : Programmes
 ********************************************************************************
 
-* Time series plot, all activity statuses 
+********************************************************************************
+* 0 : Programmes
+********************************************************************************
+
+* Time series plot, all activity statuses
 cap program drop make_activity_plot
 
 program define make_activity_plot
+
     syntax, subtitle(string) saving(string) note(string)
 
-    twoway ///
-    (rarea sim_employed_high sim_employed_low year, sort color(green%20) legend(label(1 "Employed, SimPaths"))) ///
-    (line valid_employed year, sort color(green) legend(label(2 "Employed, UKHLS"))) ///
-    (rarea sim_student_high sim_student_low year, sort color(blue%20) legend(label(3 "Students, SimPaths"))) ///
-    (line valid_student year, sort color(blue) legend(label(4 "Students, UKHLS"))) ///
-    (rarea sim_inactive_high sim_inactive_low year, sort color(red%20) legend(label(5 "Non-employed, SimPaths"))) ///
-    (line valid_inactive year, sort color(red) legend(label(6 "Non-employed, UKHLS"))) ///
-    (rarea sim_retired_high sim_retired_low year, sort color(grey%20) legend(label(7 "Retired, SimPaths"))) ///
-    (line valid_retired year, sort color(grey) legend(label(8 "Retired, UKHLS"))), ///
-        title("Economic Activity Status") ///
-		subtitle("`subtitle'") ///
+    local statuses employed student unemployed inactive retired
+    local colours  green navy orange maroon grey
+    local labels   Employed Students Unemployed Inactive Retired
+
+    local plots
+    local legend_order
+    local j = 0
+
+    foreach status of local statuses {
+
+        local ++j
+
+        local colour : word `j' of `colours'
+        local label  : word `j' of `labels'
+
+        local plots `plots' ///
+			(rarea sim_`status'_high sim_`status'_low year, ///
+				sort fcolor(`colour'%20) lwidth(none)) ///        
+			(connected sim_`status' year, ///
+                sort lcolor(`colour') lpattern(solid) ///
+                mcolor(`colour') msymbol(O) msize(small)) ///
+            (connected valid_`status' year, ///
+                sort lcolor(`colour') lpattern(dash) ///
+                mcolor(`colour') msymbol(D) msize(small))
+
+        local sim_plot = 3*`j' - 1
+        local valid_plot = 3*`j'
+
+        local legend_order `legend_order' ///
+            `sim_plot' "`label', SimPaths" ///
+            `valid_plot' "`label', UKHLS"
+    }
+	
+	quietly summarize year
+		local minyear = r(min)
+		local maxyear = r(max)
+
+    twoway `plots', ///
+        title("Economic Activity Status", color(navy)) ///
+        subtitle("`subtitle'") ///
         xtitle("Year", size(small)) ///
-		ytitle("Share", size(small)) ///
-		xlabel(, labsize(small)) ///
-		ylabel(, labsize(small)) ///			
+        ytitle("Share", size(small)) ///
+        xlabel(`minyear'(2)`maxyear', labsize(small)) ///
+		xscale(range(`minyear' `maxyear')) ///
+        ylabel(, labsize(small) angle(horizontal) ///
+            grid glcolor(gs14)) ///
         graphregion(color(white)) ///
-		legend(size(small)) ///
-	note(`note', size(vsmall))  
-    
-	graph export "$dir_output_files/economic_activity/`saving'.jpg", replace width(2400) height(1350) quality(100)
+        plotregion(color(white)) ///
+		legend(order(`legend_order') ///
+			size(vsmall) cols(2) ///
+			symxsize(5) rowgap(0.5) ///
+			region(lcolor(none))) ///        
+		note(`note', size(vsmall))
+
+    graph export ///
+        "$dir_output_files/economic_activity/`saving'.jpg", ///
+        replace width(2400) height(1350) quality(100)
 
 end
 
 
-* Time series plot, non-employed statuses only 
-* Time series plot all 
+* Time series plot, non-employed statuses only
 cap program drop make_activity_ne_plot
 
 program define make_activity_ne_plot
+
     syntax, subtitle(string) saving(string) note(string)
 
-    twoway ///
-    (rarea sim_student_high sim_student_low year, sort color(blue%20) legend(label(1 "Students, SimPaths"))) ///
-    (line valid_student year, sort color(blue) legend(label(2 "Students, UKHLS"))) ///
-    (rarea sim_inactive_high sim_inactive_low year, sort color(red%20) legend(label(3 "Non-employed, SimPaths"))) ///
-    (line valid_inactive year, sort color(red) legend(label(4 "Non-employed, UKHLS"))) ///
-    (rarea sim_retired_high sim_retired_low year, sort color(grey%20) legend(label(5 "Retired, SimPaths"))) ///
-    (line valid_retired year, sort color(grey) legend(label(6 "Retired, UKHLS"))), ///
-        title("Non-Employed Economic Activity Status") ///
-		subtitle("`subtitle'") ///
+    local statuses student unemployed inactive retired
+    local colours  navy orange maroon grey
+    local labels   Students Unemployed Inactive Retired
+
+    local plots
+    local legend_order
+    local j = 0
+
+    foreach status of local statuses {
+
+        local ++j
+
+        local colour : word `j' of `colours'
+        local label  : word `j' of `labels'
+
+        local plots `plots' ///
+			(rarea sim_`status'_high sim_`status'_low year, ///
+				sort fcolor(`colour'%20) lwidth(none)) ///            
+			(connected sim_`status' year, ///
+                sort lcolor(`colour') lpattern(solid) ///
+                mcolor(`colour') msymbol(O) msize(small)) ///
+            (connected valid_`status' year, ///
+                sort lcolor(`colour') lpattern(dash) ///
+                mcolor(`colour') msymbol(D) msize(small))
+
+        local sim_plot = 3*`j' - 1
+        local valid_plot = 3*`j'
+
+        local legend_order `legend_order' ///
+            `sim_plot' "`label', SimPaths" ///
+            `valid_plot' "`label', UKHLS"
+    }
+	
+	quietly summarize year
+		local minyear = r(min)
+		local maxyear = r(max)
+
+
+    twoway `plots', ///
+        title("Non-Employed Economic Activity Status", color(navy)) ///
+        subtitle("`subtitle'") ///
         xtitle("Year", size(small)) ///
-		ytitle("Share", size(small)) ///
-		xlabel(, labsize(small)) ///
-		ylabel(, labsize(small)) ///			
+        ytitle("Share", size(small)) ///
+        xlabel(`minyear'(2)`maxyear', labsize(small)) ///
+		xscale(range(`minyear' `maxyear')) ///
+        ylabel(, labsize(small) angle(horizontal) ///
+            grid glcolor(gs14)) ///
         graphregion(color(white)) ///
-		legend(size(small)) ///
-	note(`note', size(vsmall))  
-    
-	graph export "$dir_output_files/economic_activity/`saving'.jpg", replace width(2400) height(1350) quality(100)
+        plotregion(color(white)) ///
+		legend(order(`legend_order') ///
+			size(vsmall) cols(2) ///
+			symxsize(5) rowgap(0.5) ///
+			region(lcolor(none))) ///
+		note(`note', size(vsmall))
+
+    graph export ///
+        "$dir_output_files/economic_activity/`saving'.jpg", ///
+        replace width(2400) height(1350) quality(100)
+
 end
 
 
@@ -101,36 +184,38 @@ end
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demAge  ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	demAge valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
 	clear
 	
 drop if demAge > 30 
 drop if demAge < 16 	
 
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year)
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demAge using ///
-	"$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_retired ///
+	sim_unemployed demAge using "$dir_data/simulation_sample.dta", clear
 
 drop if demAge > 30 
 drop if demAge < 16  
 	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year)
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year)
 	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
 		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
 	
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
@@ -143,45 +228,48 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 make_activity_plot, ///
 	subtitle("Ages 16-30") ///
 	saving("validation_${country}_activity_status_ts_16_30_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
-
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
 	
 ********************************************************************************
 * 1.1.1.1 : Young people (16-30), by gender
 ********************************************************************************	
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demAge demMaleFlag  ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
-	clear
-	
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	demAge demMaleFlag valid_retired ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 drop if demAge > 30 
 drop if demAge < 16
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demMaleFlag)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demAge ///
-	demMaleFlag using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demAge demMaleFlag ///
+	using "$dir_data/simulation_sample.dta", clear
 
 drop if demAge > 30 
 drop if demAge < 16 
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demMaleFlag)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -199,19 +287,18 @@ keep if demMaleFlag == 1
 make_activity_plot, ///
 	subtitle("Ages 16-30, males") ///
 	saving("validation_${country}_activity_status_ts_16_30_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore 
 
-* Female 
+* Females 
 
 keep if demMaleFlag == 0 
 
-* Plot figure
 make_activity_plot, ///
 	subtitle("Ages 16-30, females") ///
 	saving("validation_${country}_activity_status_ts_16_30_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 	
 ********************************************************************************
@@ -220,36 +307,39 @@ make_activity_plot, ///
 
 * Prepare validation data
 use idPers year dwt demMaleFlag demAge valid_employed valid_student ///
-	valid_inactive valid_retired using ///
+	valid_inactive valid_unemployed valid_retired using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,16,65)
 
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year)
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,16,65)	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -261,8 +351,8 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 make_activity_plot, ///
 	subtitle("Ages 16-65") ///
 	saving("validation_${country}_activity_status_ts_16_65_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
-
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
 	
 ********************************************************************************
 * 1.1.2.1 : Working age (16-65), by gender
@@ -270,37 +360,39 @@ make_activity_plot, ///
 
 * Prepare validation data
 use idPers year dwt demMaleFlag demAge valid_employed valid_student ///
-	valid_inactive valid_retired using ///
+	valid_inactive valid_unemployed valid_retired using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,16,65)
 
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demMaleFlag)
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,16,65)	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demMaleFlag)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -310,7 +402,7 @@ merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figures
 
-* Male
+* Males
 preserve 
 
 keep if demMaleFlag == 1
@@ -318,18 +410,18 @@ keep if demMaleFlag == 1
 make_activity_plot, ///
 	subtitle("Ages 16-65, males") ///
 	saving("validation_${country}_activity_status_ts_16_65_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
-* Female
+* Females
 
 keep if demMaleFlag == 0
 
 make_activity_plot, ///
 	subtitle("Ages 16-65, females") ///
 	saving("validation_${country}_activity_status_ts_16_65_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 graph drop _all
 	
@@ -339,38 +431,40 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive valid_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-	
+
 * Select sample 	
 keep if inrange(demAge,18,65)	
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demPartnerStatus)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demPartnerStatus)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,18,65)	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demPartnerStatus)
 
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demPartnerStatus)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demPartnerStatus)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -378,7 +472,7 @@ foreach varname in sim_employed sim_student sim_inactive sim_retired {
 
 merge 1:1 year demPartnerStatus using "$dir_data/temp_valid_stats.dta", ///
 	keep(3) nogen
-	
+
 * Plot figures 
 
 * Partnered 	
@@ -389,7 +483,7 @@ keep if demPartnerStatus == 1
 make_activity_plot, ///
 	subtitle("Ages 18-65, partnered") ///
 	saving("validation_${country}_activity_status_ts_18_65_both_partnered") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
@@ -399,9 +493,9 @@ keep if demPartnerStatus == 2
 make_activity_plot, ///
 	subtitle("Ages 18-65, single") ///
 	saving("validation_${country}_activity_status_ts_18_65_both_single") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
-	
-graph drop _all 
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+
+graph drop _all
 
 
 ********************************************************************************
@@ -409,38 +503,40 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive valid_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-	
+
 * Select sample 	
 keep if inrange(demAge,18,65)	
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demPartnerStatus demMaleFlag)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demPartnerStatus demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,18,65)	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demPartnerStatus demMaleFlag)
 
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demPartnerStatus demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demPartnerStatus demMaleFlag)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -449,26 +545,27 @@ foreach varname in sim_employed sim_student sim_inactive sim_retired {
 merge 1:1 year demPartnerStatus demMaleFlag using ///
 	"$dir_data/temp_valid_stats.dta", keep(3) nogen
 
-	
+
 * Plot figures 
 foreach g in 0 1 {
     local gname = cond(`g'==1, "male", "female")
-    
+
     foreach p in 1 2 {
         local pname = cond(`p'==1, "partnered", "single")
-        
+
         preserve
             keep if demMaleFlag == `g' & demPartnerStatus == `p'
-            
+
             make_activity_plot, ///
             subtitle("Ages 18-65, `pname' `gname's") ///
             saving("validation_${country}_activity_status_ts_18_65_`gname'_`pname'") ///
-            note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+            note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
         restore
     }
 }
 
-graph drop _all 
+
+graph drop _all	
 	
 	
 ********************************************************************************
@@ -476,37 +573,40 @@ graph drop _all
 ********************************************************************************	
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
-	clear
-	
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample 	
 keep if inrange(demAge,16,60)	
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demMaleFlag)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
-	
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
+
 * Select sample 	
 keep if inrange(demAge,16,60)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demMaleFlag)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -521,39 +621,42 @@ keep if demMaleFlag == 0
 make_activity_plot, ///
 	subtitle("Ages 16-60, females") ///
 	saving("validation_${country}_activity_status_ts_16_60_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
-
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
 	
 ********************************************************************************
 * 1.1.4 : All ages 
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag ///
-	valid_retired demAge labC4 using ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge  using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-		
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge labC4 using "$dir_data/simulation_sample.dta", clear	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge  using ///
+	"$dir_data/simulation_sample.dta", clear	
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -566,9 +669,9 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 make_activity_plot, ///
 	subtitle("All ages") ///
 	saving("validation_${country}_activity_status_ts_all_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
-	
-graph drop _all	
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+
+graph drop _all
 
 
 ********************************************************************************
@@ -576,40 +679,43 @@ graph drop _all
 ********************************************************************************
 	
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag ///
-	valid_retired demAge labC4 using ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-		
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demMaleFlag)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge labC4 using "$dir_data/simulation_sample.dta", clear	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demMaleFlag)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge using ///
+	"$dir_data/simulation_sample.dta", clear	
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
 }
 
 merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen	
-	
-* Plot figure 	
-	
+
+* Plot figures 	
+
 * Males 
 preserve
 keep if demMaleFlag == 1 
@@ -617,7 +723,7 @@ keep if demMaleFlag == 1
 make_activity_plot, ///
 	subtitle("All ages, males") ///
 	saving("validation_${country}_activity_status_ts_all_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
@@ -627,45 +733,49 @@ keep if demMaleFlag == 0
 make_activity_plot, ///
 	subtitle("All ages, females") ///
 	saving("validation_${country}_activity_status_ts_all_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
-	
-graph drop _all 	
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')	
+
+graph drop _all
 
 
 ********************************************************************************
 * 1.1.5 : Adult population 18+
 ********************************************************************************
 
-* Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", clear
-		
+* Prepare validation * Prepare validation data
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample		
 drop if demAge < 18 		
-		
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 drop if demAge < 18		
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
-		 , by(yea)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+		 , by(year)
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -677,7 +787,7 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 make_activity_plot, ///
 	subtitle("Ages 18+") ///
 	saving("validation_${country}_activity_status_ts_18plus_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')	
 		
 
 ********************************************************************************
@@ -685,35 +795,39 @@ make_activity_plot, ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", clear
-		
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample		
 drop if demAge < 18 		
-		
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demMaleFlag)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 drop if demAge < 18		
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demMaleFlag)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
-		 , by(yea demMaleFlag)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+		 , by(year demMaleFlag)
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -731,57 +845,59 @@ keep if demMaleFlag == 1
 make_activity_plot, ///
 	subtitle("Ages 18+, males") ///
 	saving("validation_${country}_activity_status_ts_18plus_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
-	
+
 * Females 
 keep if demMaleFlag == 0 
 
 make_activity_plot, ///
 	subtitle("Ages 18+, females") ///
 	saving("validation_${country}_activity_status_ts_18plus_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')		
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
-graph drop _all 	
-
+graph drop _all
 
 ********************************************************************************
 * 1.1.6 : Labour supply age group  (16-75)
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
-	clear
-	
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample 	
 keep if inrange(demAge,18,75)
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,18,75)	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -791,47 +907,50 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure 
 make_activity_plot, ///
-	subtitle("Ages 16-75") ///
-	saving("validation_${country}_activity_status_ts_16_75_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
-
+	subtitle("Ages 18-75") ///
+	saving("validation_${country}_activity_status_ts_18_75_both") ///
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
 	
 ********************************************************************************
 * 1.1.6.1 : Labour supply age group  (16-75), by gender
 ********************************************************************************	
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
-	clear
-	
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample 	
 keep if inrange(demAge,18,75)
-	
-collapse (mean) valid_employed valid_student valid_inactive valid_retired ///
-	[aw = dwt], by(year demMaleFlag)
+
+collapse (mean) valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired [aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,18,75)	
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired, ///
-	by(run year demMaleFlag)
-	
-collapse (mean) sim_employed sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired, by(run year demMaleFlag)
+
+collapse (mean) sim_employed sim_student sim_inactive sim_unemployed ///
+		 sim_retired ///
 		 (sd) sim_employed_sd = sim_employed ///
 		 sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in sim_employed sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_employed sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -841,29 +960,27 @@ merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figures
 
-* Male
+* Males
 preserve 
 
 keep if demMaleFlag == 1 
 
 make_activity_plot, ///
-	subtitle("Ages 16-75, males") ///
-	saving("validation_${country}_activity_status_ts_16_75_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	subtitle("Ages 18-75, males") ///
+	saving("validation_${country}_activity_status_ts_18_75_male") ///
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
-* Female
+* Females
 keep if demMaleFlag == 0 
 
-* Plot figure 
 make_activity_plot, ///
-	subtitle("Ages 16-75, females") ///
-	saving("validation_${country}_activity_status_ts_16_75_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	subtitle("Ages 18-75, females") ///
+	saving("validation_${country}_activity_status_ts_18_75_female") ///
+	note(`""Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
-graph drop _all	
-
+graph drop _all
 
 ********************************************************************************
 * 1.2 : Mean values over time, share employed
@@ -955,28 +1072,42 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figures
 
+* Determine year range for x-axis
+summarize year, meanonly
+local minyear = r(min)
+local maxyear = r(max)
+
 * Define the age labels in a local macro
 local age_labels `" "16-19" "20-24" "25-29" "30-34" "35-39" "40-59" "60-79" "'
 
 foreach vble in "employed_f" "employed_m" {
-    
-    *Loop through the 7 age groups
+
+    * Loop through the 7 age groups
     forvalues i = 1/7 {
-        
+
         * Extract the label for the current index i
         local title : word `i' of `age_labels'
-        
-        twoway (rarea `vble'_`i'_sim_high `vble'_`i'_sim_low year, ///
-            sort color(green%20) ///
-            legend(label(1 "SimPaths") position(6) rows(1))) ///
-        (line `vble'_`i'_valid year, sort color(green) ///
-            legend(label(2 "UKHLS"))), ///
+
+        twoway ///
+            (rarea `vble'_`i'_sim_high `vble'_`i'_sim_low year, ///
+                sort fcolor(green%20) lwidth(none)) ///
+            (connected `vble'_`i'_sim year, ///
+                sort color(green) msymbol(O) msize(vsmall)) ///
+            (connected `vble'_`i'_valid year, ///
+                sort color(green) lpattern(dash) ///
+                msymbol(D) msize(vsmall)), ///
             title("Age `title'") ///
             name(`vble'_`i', replace) ///
-            ylabel(0.2(0.4)1) ///  
+            ylabel(0.2(0.4)1) ///
+            xlabel(`minyear'(2)`maxyear') ///
+            xscale(range(`minyear' `maxyear')) ///
             xtitle("") ///
-            graphregion(color(white)) 
-    }
+            legend(order(2 "SimPaths" 3 "UKHLS") ///
+                position(6) rows(1) size(small) ///
+                region(lcolor(none))) ///
+            graphregion(color(white))   
+			
+		}
 
     * Determine gender subtitle for the combined plot
     local gsubtitle = cond("`vble'" == "employed_m", "Males", "Females")
@@ -987,14 +1118,15 @@ foreach vble in "employed_f" "employed_m" {
         title("Share Employed by Age Group") ///
         subtitle("`gsubtitle'") ///
         legendfrom(`vble'_1) ///
-		ycomm ///
+        ycomm ///
         graphregion(color(white)) ///
-        note("Notes: Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", size(vsmall))
+        note("Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.", ///
+            size(vsmall))
 
-    * 5. Export
+    * Export
     graph export "$dir_output_files/economic_activity/validation_${country}_employed_ts_age_groups_`gsuffix'.jpg", ///
         replace width(2400) height(1350) quality(100)
-	
+
 }
 
 graph drop _all
@@ -1010,38 +1142,39 @@ graph drop _all
 
 * Prepare validation data
 use idPers year dwt valid_employed valid_student valid_inactive ///
-	valid_retired demAge using ///
+	valid_unemployed valid_retired demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-	
+
 * Select sample 
 keep if inrange(demAge,16,65)	
-	
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demAge ///
-	using "$dir_data/simulation_sample.dta", clear
-	
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demAge using "$dir_data/simulation_sample.dta", clear
+
 * Select sample 
 keep if inrange(demAge,16,65)
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year)
-	
-collapse (mean) sim_student sim_inactive sim_retired ///
-		(sd) sim_student_sd = sim_student ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
+		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
-	
+
 }
 
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
@@ -1051,7 +1184,10 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 make_activity_ne_plot, ///
 	subtitle("Ages 16-65") ///
 	saving("validation_${country}_activity_status_ts_not_employed_16_65_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified age range." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
+	
+graph drop _all 	
 	
 	
 ********************************************************************************
@@ -1060,38 +1196,40 @@ make_activity_ne_plot, ///
 
 * Prepare validation data
 use idPers year dwt valid_employed valid_student valid_inactive ///
-	valid_retired demAge demMaleFlag using ///
+	valid_unemployed valid_retired demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-	
+
 * Select sample 
 keep if inrange(demAge,16,65)	
-	
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demAge ///
-	demMaleFlag using "$dir_data/simulation_sample.dta", clear
-	
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demAge demMaleFlag using ///
+	"$dir_data/simulation_sample.dta", clear
+
 * Select sample 
 keep if inrange(demAge,16,65)
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year demMaleFlag)
-	
-collapse (mean) sim_student sim_inactive sim_retired ///
-		(sd) sim_student_sd = sim_student ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
+		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
-	
+
 }
 
 merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
@@ -1106,18 +1244,17 @@ keep if demMaleFlag == 1
 make_activity_ne_plot, ///
 	subtitle("Ages 16-65, males") ///
 	saving("validation_${country}_activity_status_ts_not_employed_16_65_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified age and sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
 * Females
 keep if demMaleFlag == 0 
 
-* Plot figure
 make_activity_ne_plot, ///
 	subtitle("Ages 16-65, females") ///
 	saving("validation_${country}_activity_status_ts_not_employed_16_65_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified age and sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 graph drop _all
 
@@ -1127,38 +1264,39 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive valid_retired ///
-	demPartnerStatus demAge using ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demPartnerStatus demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-	
+
 * Select sample 	
 keep if inrange(demAge,18,65)	
-	
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year demPartnerStatus)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,18,65)	
 
 * Compute mean and sd
-collapse (mean) sim_student sim_inactive sim_retired, ///
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year demPartnerStatus)
 
-collapse (mean)  sim_student sim_inactive sim_retired ///
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demPartnerStatus)
-	
-foreach varname in sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -1168,7 +1306,7 @@ merge 1:1 year demPartnerStatus using "$dir_data/temp_valid_stats.dta", ///
 	keep(3) nogen
 
 
-* Plot figure
+* Plot figures
 
 * Partnered 
 preserve 
@@ -1178,7 +1316,7 @@ keep if demPartnerStatus == 1
 make_activity_ne_plot, ///
 	subtitle("Ages 18-65, partnered") ///
 	saving("validation_${country}_activity_status_ts_not_employed_18_65_partnered") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')		
+	note(`""Notes: Denominator is the full population within the specified age range and partnership status." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
@@ -1188,9 +1326,9 @@ keep if demPartnerStatus == 2
 make_activity_ne_plot, ///
 	subtitle("Ages 18-65, singles") ///
 	saving("validation_${country}_activity_status_ts_not_employed_18_65_single") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified age range and partnership status." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
-graph drop _all 
+graph drop _all
 
 
 ********************************************************************************
@@ -1199,38 +1337,39 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive valid_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
-	
+
 * Select sample 	
 keep if inrange(demAge,18,65)	
-	
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year demPartnerStatus demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired ///
-	demPartnerStatus demMaleFlag demAge using ///
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demPartnerStatus demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample 	
 keep if inrange(demAge,18,65)	
 
 * Compute mean and sd
-collapse (mean) sim_student sim_inactive sim_retired, ///
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year demPartnerStatus demMaleFlag)
 
-collapse (mean)  sim_student sim_inactive sim_retired ///
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demPartnerStatus demMaleFlag)
-	
-foreach varname in sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -1249,18 +1388,18 @@ foreach g in 1 0 {
     foreach p in 1 2 {
         * Define partnership labels
         local pname = cond(`p' == 1, "partnered", "single")
-        
+
         preserve
             * Filter data
             keep if demMaleFlag == `g' & demPartnerStatus == `p'
-            
+
             * Generate the plot
             make_activity_ne_plot, ///
                 subtitle("Ages 18-65, `pname' `gtitle'") ///
                 saving("validation_${country}_activity_status_ts_not_employed_18_65_`gname'_`pname'") ///
-                note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+                note(`""Notes: Denominator is the full population within the specified age, sex and partnership group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
         restore
-		
+
     }
 }
 
@@ -1272,42 +1411,44 @@ graph drop _all
 ********************************************************************************
 	
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", ///
-	clear
-	
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample 
 keep if inrange(demAge,16,60)
 
 drop if demMaleFlag == 1	
-drop valid_employed	demMaleFlag 
-	
-collapse (mean) valid_student valid_inactive valid_retired ///
+drop valid_employed demMaleFlag 
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
-	
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
+
 * Select sample 
 keep if inrange(demAge,16,60)
 
 drop if demMaleFlag == 1
 drop sim_employed demMaleFlag 
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year)
-	
-collapse (mean)  sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -1320,7 +1461,7 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 make_activity_ne_plot, ///
 	subtitle("Ages 16-60, females") ///
 	saving("validation_${country}_activity_status_ts_not_employed_16_60_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified age and sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 	
 	
 ********************************************************************************
@@ -1328,79 +1469,87 @@ make_activity_ne_plot, ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", clear
-		
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag using ///
+	"$dir_data/ukhls_validation_sample.dta", clear
+
 drop valid_employed
-		
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired ///
-	demMaleFlag using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag using ///
+	"$dir_data/simulation_sample.dta", clear
 
 drop sim_employed	
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year)
-	
-collapse (mean) sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in  sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
 }
 
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
- 
+
 * Plot figure 
 make_activity_ne_plot, ///
 	subtitle("All ages") ///
 	saving("validation_${country}_activity_status_ts_not_employed_all_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
-
-
+	note(`""Notes: Denominator is the full population." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
+graph drop _all 
+	
+	
 ********************************************************************************
 * 1.3.3.1 : Non-employed shares, all ages, by gender
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", clear
-		
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag using ///
+	"$dir_data/ukhls_validation_sample.dta", clear
+
 drop valid_employed
-		
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired ///
-	demMaleFlag using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag using ///
+	"$dir_data/simulation_sample.dta", clear
 
 drop sim_employed	
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year demMaleFlag)
-	
-collapse (mean) sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in  sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -1419,10 +1568,10 @@ keep if demMaleFlag == 1
 make_activity_ne_plot, ///
 	subtitle("All ages, males") ///
 	saving("validation_${country}_activity_status_ts_not_employed_all_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')
+	note(`""Notes: Denominator is the full population within the specified sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
-	
+
 * Females 
 keep if demMaleFlag == 0 
 
@@ -1430,9 +1579,9 @@ keep if demMaleFlag == 0
 make_activity_ne_plot, ///
 	subtitle("All ages, females") ///
 	saving("validation_${country}_activity_status_ts_not_employed_all_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
-graph drop _all 
+graph drop _all
 
 
 ********************************************************************************
@@ -1440,83 +1589,89 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", clear
-		
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample 
 drop if demAge < 18
-				
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
 drop if demAge < 18
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year)
-	
-collapse (mean) sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year)
-		 
-foreach varname in  sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
 }
 
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
- 
+
 * Plot figure 
 make_activity_ne_plot, ///
 	subtitle("Ages 18+") ///
 	saving("validation_${country}_activity_status_ts_not_employed_18plus_both") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
-
+	note(`""Notes: Denominator is the full population within the specified age range." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
+	
 	
 ********************************************************************************
 * 1.3.4.1 : Non-employed shares, adult population 18+, by gender
 ********************************************************************************
 
 * Prepare validation data
-use year dwt valid_employed valid_student valid_inactive demMaleFlag demAge ///
-	valid_retired using "$dir_data/ukhls_validation_sample.dta", clear
-		
+use year dwt valid_employed valid_student valid_inactive valid_unemployed ///
+	valid_retired demMaleFlag demAge ///
+	using "$dir_data/ukhls_validation_sample.dta", clear
+
 * Select sample 
 drop if demAge < 18
-				
-collapse (mean) valid_student valid_inactive valid_retired ///
+
+collapse (mean) valid_student valid_inactive valid_unemployed valid_retired ///
 	[aw = dwt], by(year demMaleFlag)
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_employed sim_student sim_inactive sim_retired demMaleFlag ///
-	demAge using "$dir_data/simulation_sample.dta", clear
+use run year sim_employed sim_student sim_inactive sim_unemployed ///
+	sim_retired demMaleFlag demAge ///
+	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
 drop if demAge < 18
-	
-collapse (mean) sim_student sim_inactive sim_retired, ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired, ///
 	by(run year demMaleFlag)
-	
-collapse (mean) sim_student sim_inactive sim_retired ///
+
+collapse (mean) sim_student sim_inactive sim_unemployed sim_retired ///
 		 (sd) sim_student_sd = sim_student ///
 		 sim_inactive_sd = sim_inactive ///
+		 sim_unemployed_sd = sim_unemployed ///
 		 sim_retired_sd = sim_retired ///
 		 , by(year demMaleFlag)
-		 
-foreach varname in  sim_student sim_inactive sim_retired {
-	
+
+foreach varname in sim_student sim_inactive sim_unemployed sim_retired {
+
 	gen `varname'_high = `varname' + 1.96*`varname'_sd
 	gen `varname'_low = `varname' - 1.96*`varname'_sd
 
@@ -1525,7 +1680,7 @@ foreach varname in  sim_student sim_inactive sim_retired {
 merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 
-* Plot figure 
+* Plot figures 
 
 * Males 
 preserve
@@ -1535,7 +1690,7 @@ keep if demMaleFlag == 1
 make_activity_ne_plot, ///
 	subtitle("Ages 18+, males") ///
 	saving("validation_${country}_activity_status_ts_not_employed_18plus_male") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')	
+	note(`""Notes: Denominator is the full population within the specified age and sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
 restore
 
@@ -1545,9 +1700,9 @@ keep if demMaleFlag == 0
 make_activity_ne_plot, ///
 	subtitle("Ages 18+, females") ///
 	saving("validation_${country}_activity_status_ts_not_employed_18plus_female") ///
-	note(`""Notes: Non-employed includes the unemployed and inactive (homemakers, incapacity, carers, discouraged workers etc.)" "minus students and retired. Denominator is the full population. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.""')		
+	note(`""Notes: Denominator is the full population within the specified age and sex group." "Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.""')
 
-graph drop _all 
+graph drop _all
 
 
 ********************************************************************************
@@ -1625,45 +1780,61 @@ forvalues i = 1(1)7 {
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figures
+
+* Determine year range for x-axis
+summarize year, meanonly
+local minyear = r(min)
+local maxyear = r(max)
+
 * Define the specific age titles in a local macro
 local age_titles `" "16-19" "20-24" "25-29" "30-34" "35-39" "40-59" "'
 
 * Loop through the 6 groups
 forvalues i = 1/6 {
-    
+
     * Extract the corresponding title from the macro
     local title : word `i' of `age_titles'
-    
-    twoway (rarea student_`i'_sim_high student_`i'_sim_low year, ///
-        sort color(blue%20) ///
-        legend(label(1 "SimPaths") position(6) rows(1))) ///
-        (line student_`i'_valid year, sort color(blue) ///
-        legend(label(2 "UKHLS"))), ///
+
+    twoway ///
+        (rarea student_`i'_sim_high student_`i'_sim_low year, ///
+            sort fcolor(blue%20) lwidth(none)) ///
+        (connected student_`i'_sim year, ///
+            sort color(blue) msymbol(O) msize(vsmall)) ///
+        (connected student_`i'_valid year, ///
+            sort color(blue) lpattern(dash) ///
+            msymbol(D) msize(vsmall)), ///
         title("Age `title'") ///
         name(student_`i', replace) ///
-        ylabel(0(0.4)0.8) ///  // Note: Standard Stata syntax is 0(step)max
+        ylabel(0(0.4)0.8) ///
+        xlabel(`minyear'(2)`maxyear') ///
+        xscale(range(`minyear' `maxyear')) ///
         xtitle("") ///
+        legend(order(2 "SimPaths" 3 "UKHLS") ///
+            position(6) rows(1) size(small) ///
+            region(lcolor(none))) ///
         graphregion(color(white))
 }
 
-* 3. Combine and Save
-grc1leg student_1 student_2 student_3 student_4 student_5 student_6 , ///
+* Combine plots
+grc1leg student_1 student_2 student_3 student_4 student_5 student_6, ///
     title("Share of Students by Age Group") ///
     legendfrom(student_1) ///
     graphregion(color(white)) ///
-    note("Notes: Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", size(vsmall))
+    note("Notes: Shaded areas represent the SimPaths mean +/- 1.96 SD across $max_N_runs simulation runs.", ///
+        size(vsmall))
 
+* Export
 graph export ///
-"$dir_output_files/economic_activity/validation_${country}_students_ts_age_groups_both.jpg", ///
+    "$dir_output_files/economic_activity/validation_${country}_students_ts_age_groups_both.jpg", ///
     replace width(2400) height(1350) quality(100)
 
-graph drop _all 	
+graph drop _all
 
 
 ********************************************************************************
 * 1.5 Mean values over time -  Partners combined status
 ********************************************************************************
-
+/*
 * LF Non-employed partners with LF Non-employed 
 
 * Prepare validation data
@@ -1778,7 +1949,7 @@ twoway ///
 	xlabel(, labsize(small)) ///
 	ylabel(, labsize(small)) ///
 	legend(size(vsmall)) ///
-	note("Notes: Ages 18-65 included in sample. Non-employed includes the unemployed and inactive (homemakers, incapacity, carers," "discouraged workers etc.) minus students and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: Ages 18-65 included in sample. Non-employed includes the unemployed and inactive (homemakers, incapacity, carers," "discouraged workers etc.) minus students and retired. Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -1906,7 +2077,7 @@ twoway ///
 	xlabel(, labsize(small)) ///
 	ylabel(, labsize(small)) ///
 	legend(size(vsmall)) ///
-	note("Notes: Ages 18-65 included in sample. Not LF includes student and retired. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: Ages 18-65 included in sample. Not LF includes student and retired. Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -2027,7 +2198,7 @@ twoway ///
 	xlabel(, labsize(small)) ///
 	ylabel(, labsize(small)) ///
 	legend(size(vsmall)) ///
-	note("Notes: Ages 18-65. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: Ages 18-65. Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -2151,7 +2322,7 @@ twoway ///
 	xlabel(, labsize(small)) ///
 	ylabel(, labsize(small)) ///
 	legend(size(vsmall)) ///
-	note("Notes: Ages 18-65. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: Ages 18-65. Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))	
 	
 	
@@ -2281,7 +2452,7 @@ twoway ///
 	xlabel(, labsize(small)) ///
 	ylabel(, labsize(small)) ///
 	legend(size(vsmall)) ///
-	note("Notes: Ages 18-65. Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: Ages 18-65. Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))		
 	
 graph export ///
@@ -2290,3 +2461,4 @@ graph export ///
 	
 	
 graph drop _all 	
+*/

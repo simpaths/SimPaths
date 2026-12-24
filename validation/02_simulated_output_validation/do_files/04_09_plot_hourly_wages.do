@@ -25,12 +25,12 @@
 ********************************************************************************
 
 * Prepare validation data
-use year demAge dwt labC4 valid_wage using ///
+use year demAge dwt labC5 valid_wage using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 
 * Select sample 
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Trim outliers
@@ -50,11 +50,11 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 sim_pred_wage demAge using ///
+use run year labC5 sim_pred_wage demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)
 
 * Trim outliers
@@ -112,11 +112,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year demAge dwt labC4 valid_wage demMaleFlag using ///
+use year demAge dwt labC5 valid_wage demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * select sample 
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Trim outliers
@@ -136,11 +136,11 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 sim_pred_wage demMaleFlag demAge using ///
+use run year labC5 sim_pred_wage demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)
 
 * Trim outliers
@@ -224,14 +224,14 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year demAge dwt labC4 valid_wage demAge flag_wage_imp_panel ///
+use year demAge dwt labC5 valid_wage demAge flag_wage_imp_panel ///
 	flag_wage_hotdeck using "$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
-drop labC4
+drop labC5
 
 * Trim outliers
 if "$trim_outliers" == "true" {
@@ -267,14 +267,14 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 sim_pred_wage demAge using ///
+use run year labC5 sim_pred_wage demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample 
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)
 
-drop labC4
+drop labC5
 
 * Trim outliers
 if "$trim_outliers" == "true" {
@@ -350,15 +350,15 @@ graph drop _all
 
 * Females 
 * Prepare validation data
-use year demAge dwt labC4 valid_wage demMaleFlag demAge using ///
+use year demAge dwt labC5 valid_wage demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 0 
 keep if inrange(demAge,16,65)
 
-drop labC4 demMaleFlag 
+drop labC5 demMaleFlag 
 
 * Trim outliers
 if "$trim_outliers" == "true" {
@@ -394,15 +394,15 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 sim_pred_wage demMaleFlag demAge using ///
+use run year labC5 sim_pred_wage demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if demMaleFlag == 0
 keep if inrange(demAge,16,65)
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 * Trim outliers
 if "$trim_outliers" == "true" {
@@ -471,15 +471,15 @@ forval year = `min_year'/`max_year' {
 
 * Males 
 * Prepare validation data
-use year demAge dwt labC4 valid_wage demMaleFlag using ///
+use year demAge dwt labC5 valid_wage demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 1 
 drop if inrange(demAge,16,65)
 
-drop labC4 demMaleFlag 
+drop labC5 demMaleFlag 
 
 * Trim outliers
 if "$trim_outliers" == "true" {
@@ -515,15 +515,15 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 sim_pred_wage demMaleFlag demAge using ///
+use run year labC5 sim_pred_wage demMaleFlag demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if demMaleFlag == 1
 keep if inrange(demAge,16,65)
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 * Trim outliers
 if "$trim_outliers" == "true" {
