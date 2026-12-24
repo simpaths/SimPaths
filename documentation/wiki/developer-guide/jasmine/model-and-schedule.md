@@ -1,6 +1,6 @@
 # The Model and the Schedule
 
-JAS-mine managers prepare objects and schedule events. In SimPaths, the central coordinator is [SimPathsModel](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/SimPathsModel.java).
+JAS-mine managers prepare objects and schedule events. In SimPaths, the central coordinator is [SimPathsModel](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/SimPathsModel.java).
 
 ## The manager lifecycle {#1the-simulationmanager-interface}
 
@@ -23,7 +23,7 @@ getEngine().getEventQueue().scheduleRepeat(
 
 This is an excerpt, not a complete schedule. Do not replace it with a generic demo's annual loop: initial-year treatment, lag updates, alignment, behavioural processes and output timing have model-specific dependencies.
 
-Before changing the order, consult `buildSchedule()` and [SimPathsUK_Schedule.xlsx](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/documentation/SimPathsUK_Schedule.xlsx). Where a workbook and code differ, investigate the difference rather than silently choosing the more convenient version.
+Before changing the order, consult `buildSchedule()` and [SimPathsUK_Schedule.xlsx](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/documentation/SimPathsUK_Schedule.xlsx). Where a workbook and code differ, investigate the difference rather than silently choosing the more convenient version.
 
 ## Event dispatch {#3-the-eventlistener-interface}
 

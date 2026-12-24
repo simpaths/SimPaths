@@ -1,4 +1,4 @@
-"""Source-level contracts for the approved site-wide typography (not visual QA)."""
+"""Source-level contracts for the shared site-wide typography (not visual QA)."""
 
 from pathlib import Path
 import re
@@ -24,14 +24,15 @@ class SiteTypographyTest(unittest.TestCase):
     def setUpClass(cls):
         cls.styles = {path.name: path.read_text() for path in CSS_DIR.glob("*.css")}
 
-    def test_approved_scale_is_defined_once_in_global_foundation(self):
+    def test_shared_scale_is_defined_once_in_global_foundation(self):
         expected = {
-            "--sp-title-size": "1.8rem", "--sp-title-weight": "560",
-            "--sp-section-size": "1.16rem", "--sp-section-weight": "520",
-            "--sp-subheading-size": "0.95rem", "--sp-subheading-weight": "560",
-            "--sp-reading-copy-size": "0.82rem", "--sp-reading-line-height": "1.75",
-            "--sp-reading-measure": "42rem", "--sp-section-gap": "2.1rem",
-            "--sp-subheading-gap": "1.35rem", "--sp-label-size": "0.7rem",
+            "--sp-title-size": "1.58rem", "--sp-title-weight": "650",
+            "--sp-section-size": "1.106rem", "--sp-section-weight": "600",
+            "--sp-subheading-size": "0.938125rem", "--sp-subheading-weight": "600",
+            "--sp-reading-copy-size": "0.79rem", "--sp-reading-line-height": "1.65",
+            "--sp-reading-measure": "42rem", "--sp-paragraph-gap": "1rem",
+            "--sp-heading-copy-gap": "0.6rem", "--sp-section-gap": "2rem",
+            "--sp-subheading-gap": "1.4rem", "--sp-label-size": "0.7rem",
             "--sp-label-weight": "550", "--sp-meta-size": "0.62rem",
             "--sp-nav-size": "0.675rem", "--sp-toc-size": "0.67rem",
         }
@@ -66,7 +67,7 @@ class SiteTypographyTest(unittest.TestCase):
             "07-roadmap.css": [".md-typeset .roadmap-stage__heading h2", ".md-typeset .roadmap-item h3",
                                ".md-typeset .roadmap-contact h2"],
             "08-home.css": [".md-typeset .simpaths-home-paths__header h2",
-                            ".md-typeset .simpaths-home-features dt"],
+                            ".md-typeset .sp-feature-exhibit__trigger"],
         }
         for filename, selectors in headings.items():
             for selector in selectors:
@@ -75,27 +76,32 @@ class SiteTypographyTest(unittest.TestCase):
                     self.assertTrue(rules)
                     for rule in rules:
                         if "font-weight" in rule:
-                            pattern = (r"^(var\(--sp-home-section-weight\)|calc\(var\(--sp-subheading-weight\) - 20\))$"
+                            pattern = (r"^(var\(--sp-home-section-weight\)|var\(--sp-label-weight\))$"
                                        if filename == "08-home.css" else
                                        r"^var\(--sp-(title|section|subheading)-weight\)$")
                             self.assertRegex(rule["font-weight"], pattern)
 
     def test_main_prose_uses_the_same_scale_including_mobile(self):
         prose = {
-            "03-content.css": [".md-typeset .page-intro", ".md-typeset .page-intro--support"],
             "06-page-sections.css": [".md-typeset .funding-lead", ".md-typeset .research-page__intro",
                                      ".md-typeset .cite-entry",
                                      ".md-typeset .module-detail__lead"],
             "07-roadmap.css": [".md-typeset .roadmap-lede", ".md-typeset .roadmap-stage__heading p",
                                ".md-typeset .roadmap-item > p", ".md-typeset .roadmap-contact p"],
             "08-home.css": [".md-typeset .simpaths-home-intro-band__lede",
-                            ".md-typeset .simpaths-home-features dd"],
+                            ".md-typeset .sp-feature-exhibit__body p"],
         }
         for filename, selectors in prose.items():
             for selector in selectors:
                 with self.subTest(selector=selector):
                     self.assert_uses(filename, selector, "font-size", "--sp-reading-copy-size")
-                    self.assert_uses(filename, selector, "line-height", "--sp-reading-line-height")
+                    if selector == ".md-typeset .simpaths-home-intro-band__lede":
+                        # The wide homepage introduction intentionally has more leading.
+                        leading = {rule["line-height"] for rule in blocks(self.styles[filename], selector)
+                                   if "line-height" in rule}
+                        self.assertEqual(leading, {"1.8"})
+                    else:
+                        self.assert_uses(filename, selector, "line-height", "--sp-reading-line-height")
 
     def test_homepage_intro_keeps_the_lighter_reading_weight(self):
         source = self.styles["08-home.css"]
@@ -105,11 +111,11 @@ class SiteTypographyTest(unittest.TestCase):
         self.assertTrue(weights)
         self.assertEqual(set(weights), {"450"})
 
-    def test_documentation_description_keeps_its_original_compact_scale(self):
-        rules = blocks(self.styles["04-landing-components.css"], ".md-typeset .docs-index__intro")
-        self.assertTrue(rules)
-        self.assertEqual({rule["font-size"] for rule in rules if "font-size" in rule}, {"0.72rem"})
-        self.assertEqual({rule["line-height"] for rule in rules if "line-height" in rule}, {"1.6"})
+    def test_documentation_description_uses_standard_body_typography(self):
+        self.assert_uses("04-landing-components.css", ".md-typeset .docs-index__intro",
+                         "font-size", "--sp-reading-copy-size")
+        self.assert_uses("04-landing-components.css", ".md-typeset .docs-index__intro",
+                         "line-height", "--sp-reading-line-height")
 
     def test_navigation_and_reading_flow_use_shared_rules(self):
         self.assert_uses("02-shell-navigation.css", ".md-nav__link", "font-size", "--sp-nav-size")

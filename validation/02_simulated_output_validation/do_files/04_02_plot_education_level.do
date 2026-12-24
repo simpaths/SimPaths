@@ -68,7 +68,7 @@ end
 
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
-	demAge labC4 using "$dir_data/ukhls_validation_sample.dta", clear
+	demAge using "$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
 keep if inrange(demAge,16,65)
@@ -80,7 +80,7 @@ collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na labC4 ///
+use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na ///
 	demAge using "$dir_data/simulation_sample.dta", clear
 
 * Select sample
@@ -119,7 +119,7 @@ make_edu_plot, ///
 
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
-	demMaleFlag labC4 demAge using ///
+	demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
@@ -133,7 +133,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
 use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demMaleFlag ///
-	labC4 demAge using "$dir_data/simulation_sample.dta", clear
+	 demAge using "$dir_data/simulation_sample.dta", clear
 	
 * Select sample
 keep if inrange(demAge,16,65)
@@ -192,12 +192,11 @@ restore
 
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
-	demAge labC4 demAge using "$dir_data/ukhls_validation_sample.dta", clear
+	demAge  demAge using "$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample 
 drop if demAge > 30 	
 drop if demAge < 16
-drop labC4	
 	
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -206,7 +205,7 @@ collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge labC4 ///
+use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge  ///
 	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
@@ -244,13 +243,12 @@ make_edu_plot, ///
 ********************************************************************************	
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na demAge ///
-	demMaleFlag labC4 demAge using ///
+	demMaleFlag  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select smaple 
 drop if demAge > 30 
 drop if demAge < 16 	
-drop labC4
 
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -260,7 +258,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
 use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge ///
-	demMaleFlag labC4 using "$dir_data/simulation_sample.dta", clear
+	demMaleFlag  using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
 drop if demAge > 30 
@@ -321,12 +319,11 @@ restore
 
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
-	demAge labC4 demAge using "$dir_data/ukhls_validation_sample.dta", clear
+	demAge demAge using "$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample 
 drop if demAge > 40 	
 drop if demAge < 31
-drop labC4	
 	
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -335,7 +332,7 @@ collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge labC4 ///
+use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge ///
 	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
@@ -373,13 +370,12 @@ make_edu_plot, ///
 ********************************************************************************	
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na demAge ///
-	demMaleFlag labC4 demAge using ///
+	demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select smaple 
 drop if demAge > 40 	
 drop if demAge < 31	
-drop labC4
 
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -389,7 +385,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
 use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge ///
-	demMaleFlag labC4 using "$dir_data/simulation_sample.dta", clear
+	demMaleFlag using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
 drop if demAge > 40 	
@@ -450,12 +446,11 @@ restore
 
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
-	demAge labC4 demAge using "$dir_data/ukhls_validation_sample.dta", clear
+	demAge demAge using "$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample 
 drop if demAge > 65 	
-drop if demAge < 41
-drop labC4	
+drop if demAge < 41	
 	
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -464,7 +459,7 @@ collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge labC4 ///
+use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge ///
 	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
@@ -502,13 +497,12 @@ make_edu_plot, ///
 ********************************************************************************	
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na demAge ///
-	demMaleFlag labC4 demAge using ///
+	demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select smaple 
 drop if demAge > 65 	
 drop if demAge < 41
-drop labC4
 
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -518,7 +512,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
 use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge ///
-	demMaleFlag labC4 using "$dir_data/simulation_sample.dta", clear
+	demMaleFlag using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
 drop if demAge > 65 	
@@ -579,12 +573,11 @@ restore
 
 * Prepare  validation data
 use year dwt valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
-	demAge labC4 demAge using "$dir_data/ukhls_validation_sample.dta", clear
+	demAge demAge using "$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample 
 drop if demAge > 70 	
 drop if demAge < 66
-drop labC4	
 	
 * Compute shares	
 collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
@@ -593,7 +586,7 @@ collapse (mean) valid_edu_high valid_edu_med valid_edu_low valid_edu_na ///
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge labC4 ///
+use run year sim_edu_high sim_edu_med sim_edu_low sim_edu_na demAge ///
 	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample 
@@ -635,7 +628,7 @@ make_edu_plot, ///
 ********************************************************************************	
 
 * Prepare  validation data
-use year idPers dwt valid_edu_high valid_edu_med valid_edu_low labC4 ///
+use year idPers dwt valid_edu_high valid_edu_med valid_edu_low labC5 ///
 	demAge using "$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
@@ -644,7 +637,7 @@ keep if inrange(demAge,16,65)
 * Select relevant observations 
 sort idPers year 
 gen left_edu = 1 if idPers == idPers[_n-1] & ///
-	labC4 != 2 & labC4[_n-1] == 2 & year == year[_n-1]+1 
+	labC5 != 2 & labC5[_n-1] == 2 & year == year[_n-1]+1 
 	
 keep if left_edu == 1
 	
@@ -653,7 +646,7 @@ collapse (mean) valid_edu_high valid_edu_med valid_edu_low [aw = dwt], by(year)
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year idPers sim_edu_high sim_edu_med sim_edu_low labC4 demAge ///
+use run year idPers sim_edu_high sim_edu_med sim_edu_low labC5 demAge ///
 	using "$dir_data/simulation_sample.dta", clear
 
 * Select sample
@@ -662,7 +655,7 @@ keep if inrange(demAge,16,65)
 * Select relevant observations 
 sort idPers year 
 gen left_edu_sim = 1 if idPers == idPers[_n-1] & ///
-	labC4 != "Student" & labC4[_n-1] == "Student" & year == year[_n-1]+1 
+	labC5 != "Student" & labC5[_n-1] == "Student" & year == year[_n-1]+1 
 
 keep if left_edu_sim == 1 	
 	

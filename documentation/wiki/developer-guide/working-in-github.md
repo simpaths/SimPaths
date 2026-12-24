@@ -42,7 +42,7 @@ For documentation work, start from the latest `develop`. It publishes the websit
 
 ## Make and verify the change
 
-Read the repository's `AGENTS.md` and the relevant [Repository Guide](repository-guide.md) section. Before modifying entity fields, parameters or scheduling, check the codebook, parameter mapping or schedule workbook identified there.
+Read any `AGENTS.md` instructions present in your checkout and the relevant [Repository Guide](repository-guide.md) section. Before modifying entity fields, parameters or scheduling, check the codebook, parameter mapping or schedule workbook identified there.
 
 Use proportionate checks:
 

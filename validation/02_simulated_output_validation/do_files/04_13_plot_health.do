@@ -10,7 +10,7 @@
 * 					Likert scale, sections 1.1-1.3), PCS physical component
 * 					score (1.4-1.6), and MCS mental component score
 * 					(1.7-1.9) -- each split by all/gender/age-group-by-gender,
-* 					with a shaded band (mean +/- 1.96*SD across $max_n_runs
+* 					with a shaded band (mean +/- 1.96*SD across $max_N_runs
 * 					runs). Section 2: histograms of self-rated health only.
 ********************************************************************************
 * NOTES:
@@ -59,19 +59,24 @@ foreach varname in healthSelfRated {
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure
-twoway (rarea healthSelfRated_high healthSelfRated_low year, ///
-	sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line health year, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea healthSelfRated_high healthSelfRated_low year, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected healthSelfRated year, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected health year, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	title("Self Rated Health") ///
 	subtitle("Ages 16-65") ///
 	xtitle("Year", size(small)) ///
 	ytitle("Score", size(small)) ///
 	ylabel(,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 	graphregion(color(white)) ///
-	note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -119,32 +124,42 @@ foreach varname in healthSelfRated {
 merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure
-twoway (rarea healthSelfRated_high healthSelfRated_low year if ///
-	demMaleFlag == 0, sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line health year if demMaleFlag == 0, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea healthSelfRated_high healthSelfRated_low year if demMaleFlag == 0, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected healthSelfRated year if demMaleFlag == 0, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected health year if demMaleFlag == 0, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	subtitle("Females") ///
 	name(health_female, replace) ///
 	xtitle("Year", size(small)) ///
 	ytitle("Score", size(small)) ///
 	ylabel(3[.2]3.8,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
-	graphregion(color(white)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
 	
 
-twoway (rarea healthSelfRated_high healthSelfRated_low year if ///
-	demMaleFlag == 1, sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line health year if demMaleFlag == 1, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea healthSelfRated_high healthSelfRated_low year if demMaleFlag == 1, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected healthSelfRated year if demMaleFlag == 1, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected health year if demMaleFlag == 1, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	subtitle("Males") ///
 	name(health_male, replace) ///
 	xtitle("Year", size(small)) ///
 	ytitle("Score", size(small)) ///
 	ylabel(3[.2]3.8,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
-	graphregion(color(white)) ///	
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
 	
 grc1leg health_female health_male, ///
 	title("Self Rated Health") ///
@@ -152,7 +167,7 @@ grc1leg health_female health_male, ///
 	legendfrom(health_female) rows(1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -161,7 +176,7 @@ graph export ///
 	
 
 ********************************************************************************
-* 1.3 : Mean values over time - self rated health, by age group and gender 
+* 1.3 : Mean values over time - Self rated health, by age group and gender 
 ********************************************************************************
 
 * Prepare validation data
@@ -235,100 +250,148 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 * Plot figure
 foreach vble in "health_f" "health_m" {
 	
-	twoway (rarea `vble'_1_sim_high `vble'_1_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_1_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_1_sim_high `vble'_1_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'1 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_1_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 15-19") ///
 		name(`vble'_1, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 		
-	twoway (rarea `vble'_2_sim_high `vble'_2_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_2_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_2_sim_high `vble'_2_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'2 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_2_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 20-24") ///
 		name(`vble'_2, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 		
-	twoway (rarea `vble'_3_sim_high `vble'_3_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_3_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_3_sim_high `vble'_3_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'3 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_3_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 25-29") ///
 		name(`vble'_3, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_4_sim_high `vble'_4_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_4_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_4_sim_high `vble'_4_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'4 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_4_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 30-34") ///
 		name(`vble'_4, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_5_sim_high `vble'_5_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_5_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_5_sim_high `vble'_5_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'5 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_5_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 35-39") ///
 		name(`vble'_5, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_6_sim_high `vble'_6_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_6_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_6_sim_high `vble'_6_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'6 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_6_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 40-59") ///
 		name(`vble'_6, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_7_sim_high `vble'_7_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_7_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_7_sim_high `vble'_7_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'7 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_7_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 60-79") ///
 		name(`vble'_7, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_8_sim_high `vble'_8_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_7_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_8_sim_high `vble'_8_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'8 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_8_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 80-100") ///
 		name(`vble'_8, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
 		ylabel(3 [1] 5, labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 }
 
@@ -340,7 +403,7 @@ grc1leg health_f_1 health_f_2 health_f_3 health_f_4 health_f_5 ///
 	legendfrom(health_f_1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall)) 	
 
 graph export ///
@@ -355,7 +418,7 @@ grc1leg health_m_1 health_m_2 health_m_3 health_m_4 health_m_5 ///
 	legendfrom(health_m_1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+note("Notes: The health variable is a self-assessed variable and follows a 5-point Likert scale (1 = poor, ..., 5 = excellent)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall)) 	
 	
 graph export ///
@@ -400,19 +463,24 @@ foreach varname in sim_healthPhysicalPcs {
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure
-twoway (rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year, ///
-	sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line valid_healthPhysicalPcs year, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthPhysicalPcs year, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthPhysicalPcs year, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	title("Physical Health") ///
 	subtitle("PCS, ages 16-65") ///
 	xtitle("Year", size(small)) ///
-	ytitle("Health score", size(small)) ///
+	ytitle("Score", size(small)) ///
 	ylabel(,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 	graphregion(color(white)) ///
-	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -456,31 +524,41 @@ foreach varname in sim_healthPhysicalPcs {
 merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure
-twoway (rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year if ///
-	demMaleFlag == 0, sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line valid_healthPhysicalPcs year if demMaleFlag == 0, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year if demMaleFlag == 0, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthPhysicalPcs year if demMaleFlag == 0, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthPhysicalPcs year if demMaleFlag == 0, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	subtitle("Females") ///
 	name(health_female, replace) ///
 	xtitle("Year", size(small)) ///
-	ytitle("Health score", size(small)) ///
+	ytitle("Score", size(small)) ///
 	ylabel(49[0.5]52.5,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
-	graphregion(color(white)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
 	
-twoway (rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year if ///
-	demMaleFlag == 1, sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line valid_healthPhysicalPcs year if demMaleFlag == 1, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year if demMaleFlag == 1, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthPhysicalPcs year if demMaleFlag == 1, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthPhysicalPcs year if demMaleFlag == 1, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	subtitle("Males") ///
 	name(health_male, replace) ///
 	xtitle("Year", size(small)) ///
-	ytitle("Helath score", size(small)) ///
+	ytitle("Score", size(small)) ///
 	ylabel(49[0.5]52.5,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
-	graphregion(color(white)) ///	
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
 	
 grc1leg health_female health_male, ///
 	title("Physical Health") ///
@@ -488,16 +566,162 @@ grc1leg health_female health_male, ///
 	legendfrom(health_female) rows(1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
 "$dir_output_files/health/validation_${country}_pcs_ts_16_65_gender.jpg", ///
 	replace width(2560) height(1440) quality(100)
+
+	
+********************************************************************************
+* 1.6 : Mean values over time - pcs, 16+
+********************************************************************************
+
+use year dwt valid_healthPhysicalPcs demAge using ///
+	"$dir_data/ukhls_validation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+	
+collapse (mean) valid_healthPhysicalPcs [aw = dwt], by(year)
+
+save "$dir_data/temp_valid_stats.dta", replace
+
+* Prepare Simulated data
+use run year sim_healthPhysicalPcs demAge run using ///
+	"$dir_data/simulation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+	
+collapse (mean) sim_healthPhysicalPcs, by(year run)
+
+collapse (mean) sim_healthPhysicalPcs ///
+		 (sd) sim_healthPhysicalPcs_sd = sim_healthPhysicalPcs ///
+		 , by(year)		 
+
+foreach varname in sim_healthPhysicalPcs {
+	
+	gen `varname'_high = `varname' + 1.96*`varname'_sd
+	gen `varname'_low = `varname' - 1.96*`varname'_sd
+
+}
+
+merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
+
+* Plot figure
+twoway ///
+	(rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthPhysicalPcs year, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthPhysicalPcs year, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
+	title("Physical Health") ///
+	subtitle("PCS, ages 16+") ///
+	xtitle("Year", size(small)) ///
+	ytitle("Score", size(small)) ///
+	ylabel(,labsize(small)) ///
+	xlabel(,labsize(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white)) ///
+	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
+	size(vsmall))
+
+graph export ///
+"$dir_output_files/health/validation_${country}_pcs_ts_16_plus_both.jpg", ///
+	replace width(2560) height(1440) quality(100)
 	
 	
 ********************************************************************************
-* 1.6 : Mean values over time - pcs,  16-65, by age group and gender 
+* 1.7 : Mean values over time - pcs,  16+, by gender
+********************************************************************************
+
+* Prepare validation data	
+use year dwt valid_healthPhysicalPcs demAge demMaleFlag using ///
+	"$dir_data/ukhls_validation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+		
+collapse (mean) valid_healthPhysicalPcs [aw = dwt], by(year demMaleFlag)
+
+save "$dir_data/temp_valid_stats.dta", replace
+
+* Prepare simulation data
+use run year sim_healthPhysicalPcs demAge demMaleFlag run using ///
+	"$dir_data/simulation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+
+collapse (mean) sim_healthPhysicalPcs, by(year demMaleFlag run)
+
+collapse (mean) sim_healthPhysicalPcs ///
+		 (sd) sim_healthPhysicalPcs_sd = sim_healthPhysicalPcs ///
+		 , by(year demMaleFlag)		 
+
+foreach varname in sim_healthPhysicalPcs {
+	
+	gen `varname'_high = `varname' + 1.96*`varname'_sd
+	gen `varname'_low = `varname' - 1.96*`varname'_sd
+
+}
+
+merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
+
+* Plot figure
+twoway ///
+	(rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year if demMaleFlag == 0, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthPhysicalPcs year if demMaleFlag == 0, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthPhysicalPcs year if demMaleFlag == 0, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
+	subtitle("Females") ///
+	name(health_female, replace) ///
+	xtitle("Year", size(small)) ///
+	ytitle("Score", size(small)) ///
+	ylabel(46[1]52.5,labsize(small)) ///
+	xlabel(,labsize(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
+	
+twoway ///
+	(rarea sim_healthPhysicalPcs_high sim_healthPhysicalPcs_low year if demMaleFlag == 1, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthPhysicalPcs year if demMaleFlag == 1, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthPhysicalPcs year if demMaleFlag == 1, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
+	subtitle("Males") ///
+	name(health_male, replace) ///
+	xtitle("Year", size(small)) ///
+	ytitle("Score", size(small)) ///
+	ylabel(46[1]52.5,labsize(small)) ///
+	xlabel(,labsize(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
+	
+grc1leg health_female health_male, ///
+	title("Physical Health") ///
+	subtitle("PCS, ages 16+") ///
+	legendfrom(health_female) rows(1) ///
+	graphregion(color(white)) ///
+	ycomm ///
+	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
+	size(vsmall))
+
+graph export ///
+"$dir_output_files/health/validation_${country}_pcs_ts_16_plus_gender.jpg", ///
+	replace width(2560) height(1440) quality(100)
+	
+	
+********************************************************************************
+* 1.8 : Mean values over time - pcs, 16+, by age group and gender 
 ********************************************************************************
 
 * Prepare validation data
@@ -569,100 +793,148 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 * Plot figure
 foreach vble in "health_f" "health_m" {
 	
-	twoway (rarea `vble'_1_sim_high `vble'_1_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_1_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_1_sim_high `vble'_1_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'1 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_1_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 15-19") ///
 		name(`vble'_1, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 		
-	twoway (rarea `vble'_2_sim_high `vble'_2_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_2_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_2_sim_high `vble'_2_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'2 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_2_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 20-24") ///
 		name(`vble'_2, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 		
-	twoway (rarea `vble'_3_sim_high `vble'_3_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_3_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_3_sim_high `vble'_3_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'3 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_3_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 25-29") ///
 		name(`vble'_3, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_4_sim_high `vble'_4_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_4_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_4_sim_high `vble'_4_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'4 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_4_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 30-34") ///
 		name(`vble'_4, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_5_sim_high `vble'_5_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_5_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_5_sim_high `vble'_5_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'5 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_5_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 35-39") ///
 		name(`vble'_5, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_6_sim_high `vble'_6_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_6_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_6_sim_high `vble'_6_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'6 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_6_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 40-59") ///
 		name(`vble'_6, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_7_sim_high `vble'_7_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_7_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_7_sim_high `vble'_7_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'7 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_7_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 60-79") ///
 		name(`vble'_7, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_8_sim_high `vble'_8_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_8_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_8_sim_high `vble'_8_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'8 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_8_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 80-100") ///
 		name(`vble'_8, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(35[10]55,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 }
 
@@ -674,7 +946,7 @@ grc1leg health_f_1 health_f_2 health_f_3 health_f_4 health_f_5 ///
 	legendfrom(health_f_1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall)) 	
 
 graph export ///
@@ -689,7 +961,7 @@ grc1leg health_m_1 health_m_2 health_m_3 health_m_4 health_m_5 ///
 	legendfrom(health_m_1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: PCS is the SF-12 Physical Health Component. This is a measure of physical function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall)) 	
 	
 graph export ///
@@ -700,7 +972,7 @@ graph drop _all
 
 	
 ********************************************************************************
-* 1.7 : Mean values over time - mcs, 16-65
+* 1.9 : Mean values over time - mcs, 16-65
 ********************************************************************************
 
 use year dwt valid_healthMentalMcs demAge using ///
@@ -734,19 +1006,24 @@ foreach varname in sim_healthMentalMcs {
 merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure
-twoway (rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year, ///
-	sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line valid_healthMentalMcs year, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthMentalMcs year, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthMentalMcs year, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	title("Mental Health") ///
 	subtitle("MCS, ages 16-65") ///
 	xtitle("Year", size(small)) ///
 	ytitle("Score", size(small)) ///
 	ylabel(,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 	graphregion(color(white)) ///
-	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
@@ -755,7 +1032,7 @@ graph export ///
 	
 	
 ********************************************************************************
-* 1.8 : Mean values over time - mcs,  16-65, by gender
+* 1.10 : Mean values over time - mcs,  16-65, by gender
 ********************************************************************************
 
 * Prepare validation data	
@@ -790,31 +1067,41 @@ foreach varname in sim_healthMentalMcs {
 merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 
 * Plot figure
-twoway (rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year if ///
-	demMaleFlag == 0, sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line valid_healthMentalMcs year if demMaleFlag == 0, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year if demMaleFlag == 0, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthMentalMcs year if demMaleFlag == 0, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthMentalMcs year if demMaleFlag == 0, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	subtitle("Females") ///
 	name(health_female, replace) ///
 	xtitle("Year", size(small)) ///
 	ytitle("Score", size(small)) ///
 	ylabel(44.5[2]50.5,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
-	graphregion(color(white)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
 	
-twoway (rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year if ///
-	demMaleFlag == 1, sort color(green%20) legend(label(1 "SimPaths"))) ///
-(line valid_healthMentalMcs year if demMaleFlag == 1, sort color(green) ///
-	legend(label(2 "UKHLS"))), ///
+twoway ///
+	(rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year if demMaleFlag == 1, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthMentalMcs year if demMaleFlag == 1, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthMentalMcs year if demMaleFlag == 1, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
 	subtitle("Males") ///
 	name(health_male, replace) ///
 	xtitle("Year", size(small)) ///
 	ytitle("Score", size(small)) ///
 	ylabel(44.5[2]50.5,labsize(small)) ///
 	xlabel(,labsize(small)) ///
-	legend(size(small)) ///
-	graphregion(color(white)) ///	
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
 	
 grc1leg health_female health_male, ///
 	title("Mental Health") ///
@@ -822,16 +1109,163 @@ grc1leg health_female health_male, ///
 	legendfrom(health_female) rows(1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall))
 
 graph export ///
 "$dir_output_files/health/validation_${country}_mcs_ts_16_65_gender.jpg", ///
 	replace width(2560) height(1440) quality(100)
+
+	
+********************************************************************************
+* 1.11 : Mean values over time - mcs, 16+
+********************************************************************************
+
+use year dwt valid_healthMentalMcs demAge using ///
+	"$dir_data/ukhls_validation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+	
+collapse (mean) valid_healthMentalMcs [aw = dwt], by(year)
+
+save "$dir_data/temp_valid_stats.dta", replace
+
+* Prepare Simulated data
+use run year sim_healthMentalMcs demAge run using ///
+	"$dir_data/simulation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+	
+collapse (mean) sim_healthMentalMcs, by(year run)
+
+collapse (mean) sim_healthMentalMcs ///
+		 (sd) sim_healthMentalMcs_sd = sim_healthMentalMcs ///
+		 , by(year)		 
+
+foreach varname in sim_healthMentalMcs {
+	
+	gen `varname'_high = `varname' + 1.96*`varname'_sd
+	gen `varname'_low = `varname' - 1.96*`varname'_sd
+
+}
+
+merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
+
+* Plot figure
+twoway ///
+	(rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthMentalMcs year, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthMentalMcs year, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
+	title("Mental Health") ///
+	subtitle("MCS, ages 16+") ///
+	xtitle("Year", size(small)) ///
+	ytitle("Score", size(small)) ///
+	ylabel(,labsize(small)) ///
+	xlabel(,labsize(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white)) ///
+	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
+	size(vsmall))
+
+graph export ///
+"$dir_output_files/health/validation_${country}_mcs_ts_16_plus_both.jpg", ///
+	replace width(2560) height(1440) quality(100)
 	
 	
 ********************************************************************************
-* 1.9 : Mean values over time - mcs, 16-65, by age group and gender 
+* 1.11 : Mean values over time - mcs, 16+, by gender
+********************************************************************************
+
+* Prepare validation data	
+use year dwt valid_healthMentalMcs demAge demMaleFlag using ///
+	"$dir_data/ukhls_validation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+	
+collapse (mean) valid_healthMentalMcs [aw = dwt], by(year demMaleFlag)
+
+save "$dir_data/temp_valid_stats.dta", replace
+
+* Prepare simulation data
+use run year sim_healthMentalMcs demAge demMaleFlag run using ///
+	"$dir_data/simulation_sample.dta", clear
+
+keep if demAge >= 16 & demAge != . 
+
+collapse (mean) sim_healthMentalMcs, by(year demMaleFlag run)
+
+collapse (mean) sim_healthMentalMcs ///
+		 (sd) sim_healthMentalMcs_sd = sim_healthMentalMcs ///
+		 , by(year demMaleFlag)		 
+
+foreach varname in sim_healthMentalMcs {
+	
+	gen `varname'_high = `varname' + 1.96*`varname'_sd
+	gen `varname'_low = `varname' - 1.96*`varname'_sd
+
+}
+
+merge 1:1 year demMaleFlag using "$dir_data/temp_valid_stats.dta", keep(3) nogen
+
+* Plot figure
+twoway ///
+	(rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year if demMaleFlag == 0, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthMentalMcs year if demMaleFlag == 0, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthMentalMcs year if demMaleFlag == 0, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
+	subtitle("Females") ///
+	name(health_female, replace) ///
+	xtitle("Year", size(small)) ///
+	ytitle("Score", size(small)) ///
+	ylabel(44.5[2]50.5,labsize(small)) ///
+	xlabel(,labsize(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
+	
+twoway ///
+	(rarea sim_healthMentalMcs_high sim_healthMentalMcs_low year if demMaleFlag == 1, ///
+		sort color(green%20) lwidth(none)) ///
+	(connected sim_healthMentalMcs year if demMaleFlag == 1, ///
+		sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+		mcolor(green) msymbol(O) msize(small)) ///
+	(connected valid_healthMentalMcs year if demMaleFlag == 1, ///
+		sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+		mcolor(navy) msymbol(D) msize(small)), ///
+	subtitle("Males") ///
+	name(health_male, replace) ///
+	xtitle("Year", size(small)) ///
+	ytitle("Score", size(small)) ///
+	ylabel(44.5[2]50.5,labsize(small)) ///
+	xlabel(,labsize(small)) ///
+	legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
+	graphregion(color(white))
+	
+grc1leg health_female health_male, ///
+	title("Mental Health") ///
+	subtitle("MCS, ages 16+") ///
+	legendfrom(health_female) rows(1) ///
+	graphregion(color(white)) ///
+	ycomm ///
+	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning)" "to 100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
+	size(vsmall))
+
+graph export ///
+"$dir_output_files/health/validation_${country}_mcs_ts_16_plus_gender.jpg", ///
+	replace width(2560) height(1440) quality(100)
+	
+	
+	
+********************************************************************************
+* 1.12 : Mean values over time - mcs, 16+, by age group and gender 
 ********************************************************************************
 
 * Prepare validation data
@@ -905,100 +1339,148 @@ merge 1:1 year using "$dir_data/temp_valid_stats.dta", keep(3) nogen
 * Plot figure
 foreach vble in "health_f" "health_m" {
 	
-	twoway (rarea `vble'_1_sim_high `vble'_1_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_1_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_1_sim_high `vble'_1_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'1 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_1_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 15-19") ///
 		name(`vble'_1, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 		
-	twoway (rarea `vble'_2_sim_high `vble'_2_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_2_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_2_sim_high `vble'_2_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'2 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_2_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 20-24") ///
 		name(`vble'_2, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 		
-	twoway (rarea `vble'_3_sim_high `vble'_3_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_3_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_3_sim_high `vble'_3_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'3 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_3_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 25-29") ///
 		name(`vble'_3, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_4_sim_high `vble'_4_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_4_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_4_sim_high `vble'_4_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'4 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_4_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 30-34") ///
 		name(`vble'_4, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_5_sim_high `vble'_5_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_5_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_5_sim_high `vble'_5_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'5 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_5_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 35-39") ///
 		name(`vble'_5, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_6_sim_high `vble'_6_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_6_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_6_sim_high `vble'_6_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'6 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_6_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 40-59") ///
 		name(`vble'_6, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_7_sim_high `vble'_7_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_7_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_7_sim_high `vble'_7_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'7 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_7_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 60-79") ///
 		name(`vble'_7, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 
-	twoway (rarea `vble'_8_sim_high `vble'_8_sim_low year, sort ///
-		color(red%20) legend(label(1 "SimPaths") position(6) rows(1))) ///
-	(line `vble'_8_valid year, sort color(red) legend(label(2 "UKHLS"))), ///
+	twoway ///
+		(rarea `vble'_8_sim_high `vble'_8_sim_low year, ///
+			sort color(green%20) lwidth(none)) ///
+		(connected `vble'8 year, ///
+			sort lcolor(green) lpattern(solid) lwidth(medthick) ///
+			mcolor(green) msymbol(O) msize(small)) ///
+		(connected `vble'_8_valid year, ///
+			sort lcolor(navy) lpattern(dash) lwidth(medthick) ///
+			mcolor(navy) msymbol(D) msize(small)), ///
 		subtitle("Age 80-100") ///
 		name(`vble'_8, replace) ///
 		xtitle("Year", size(small)) ///
 		ytitle("Score", size(small)) ///
-		ylabel(,labsize(vsmall)) ///
+		ylabel(40[10]60,labsize(vsmall)) ///
 		xlabel(,labsize(vsmall)) ///
-		legend(size(small)) ///
+		legend(order(2 "SimPaths" 3 "UKHLS") position(6) rows(1) size(small)) ///
 		graphregion(color(white))
 }
 
@@ -1010,7 +1492,7 @@ grc1leg health_f_1 health_f_2 health_f_3 health_f_4 health_f_5 ///
 	legendfrom(health_f_1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall)) 	
 
 graph export ///
@@ -1025,7 +1507,7 @@ grc1leg health_m_1 health_m_2 health_m_3 health_m_4 health_m_5 ///
 	legendfrom(health_m_1) ///
 	graphregion(color(white)) ///
 	ycomm ///
-	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_n_runs simulation runs.", ///
+	note("Notes: mcs is the SF-12 Mental Health Component. This is a measure of Mental function ranging from 0 (low functioning) to" "100 (high functioning)." "Shaded area = mean +/- 1.96*SD across $max_N_runs simulation runs.", ///
 	size(vsmall)) 	
 	
 graph export ///
@@ -1069,11 +1551,11 @@ append using "$dir_data/temp_valid_stats.dta"
 * Plot figure
 twoway (hist healthSelfRated, width(0.2) color(green%30) ///
 	legend(label(1 "SimPaths"))) ///
-(hist health, width(0.2) color(red%30) legend(label(2 "UKHLS"))), ///
+(hist health, width(0.2) color(navy%30) legend(label(2 "UKHLS"))), ///
 	title("Self Rated Health") ///
 	subtitle("Ages 16-65") ///
 	xtitle("Score", size(small)) ///
-	ytitle("Year", size(small)) ///
+	ytitle("Density", size(small)) ///
 	xlabel(,labsize(small)) ///
 	ylabel(,labsize(small)) ///
 	legend(size(small)) ///
@@ -1116,7 +1598,7 @@ append using "$dir_data/temp_valid_stats.dta"
 
 twoway (hist healthSelfRated if demMaleFlag == 0, width(0.2) color(green%30) ///
 	legend(label(1 "SimPaths"))) ///
-(hist health if demMaleFlag == 0, width(0.2) color(red%30) ///
+(hist health if demMaleFlag == 0, width(0.2) color(navy%30) ///
 	legend(label(2 "UKHLS"))), ///
 	subtitle("Females") ///
 	name(health_female, replace) ///
@@ -1130,7 +1612,7 @@ twoway (hist healthSelfRated if demMaleFlag == 0, width(0.2) color(green%30) ///
 
 twoway (hist healthSelfRated if demMaleFlag == 1, width(0.2) color(green%30) ///
 	legend(label(1 "SimPaths"))) ///
-(hist health if demMaleFlag == 1, width(0.2) color(red%30) ///
+(hist health if demMaleFlag == 1, width(0.2) color(navy%30) ///
 	legend(label(2 "UKHLS"))), ///
 	subtitle("Males") ///
 	name(health_male, replace) ///

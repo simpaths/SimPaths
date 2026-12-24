@@ -10,7 +10,7 @@ Transient state is not automatically restored from a database. Lags and temporar
 
 ## Keys and relationships {#2-keys}
 
-In the [checked Person implementation](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/Person.java), the key is declared as:
+In the [checked Person implementation](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/Person.java), the key is declared as:
 
 ```java
 @EmbeddedId
@@ -24,7 +24,7 @@ Use the entity constructors and existing relationship-update methods. Never rese
 
 ## Collector export {#3-the-dataexport-class}
 
-The [collector](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsCollector.java) creates a `DataExport` for each enabled output collection. For example:
+The [collector](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsCollector.java) creates a `DataExport` for each enabled output collection. For example:
 
 ```java
 if (persistPersons) {

@@ -1,0 +1,26 @@
+{# The page heading supplies the current title; show its parent sections only. #}
+{% if page and not page.is_homepage and not (page.meta.hide and "breadcrumb" in page.meta.hide) %}
+  {% set trail = namespace(items=[]) %}
+  {% for section in page.ancestors | reverse %}
+    {% set index = section.children | selectattr("is_page") | selectattr("is_index") | first %}
+    {% if not index or index.url != page.url %}
+      {% set destination = index.url if index else none %}
+      {% if section.title == "Simulated Modules" and section.parent.title == "Model" %}
+        {% set destination = "overview/#simulated-modules" %}
+      {% endif %}
+      {% set trail.items = trail.items + [{"title": section.title, "url": destination}] %}
+    {% endif %}
+  {% endfor %}
+  {% if trail.items | length > 1 %}
+    <nav class="sp-breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {% for item in trail.items %}
+          <li>
+            {% if not loop.first %}<span aria-hidden="true">›</span>{% endif %}
+            {% if item.url %}<a href="{{ item.url | url }}">{{ item.title | e }}</a>{% else %}<span>{{ item.title | e }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </nav>
+  {% endif %}
+{% endif %}

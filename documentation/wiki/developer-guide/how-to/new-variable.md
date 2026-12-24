@@ -2,7 +2,7 @@
 
 Adding a variable involves its definition, initial data, runtime updates, persistence, regressors and outputs. Changing a field declaration alone is not sufficient.
 
-Start with the [variable codebook](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/documentation/SimPaths_Variable_Codebook.xlsx). Its Rules, Modules and Coding Style sheets define the naming convention, and the Variables sheet records ownership and meanings. Check the [Stata parameter mapping](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/documentation/SimPaths_Stata_Parameters.xlsx) when a variable depends on shared thresholds or units.
+Start with the [variable codebook](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/documentation/SimPaths_Variable_Codebook.xlsx). Its Rules, Modules and Coding Style sheets define the naming convention, and the Variables sheet records ownership and meanings. Check the [Stata parameter mapping](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/documentation/SimPaths_Stata_Parameters.xlsx) when a variable depends on shared thresholds or units.
 
 ## Define the variable
 
@@ -12,14 +12,14 @@ Use the codebook's naming convention instead of introducing an independent abbre
 
 ## Trace a current example
 
-Ethnicity is represented by `demEthnC6`, not the historical `dot01` name. In [Person](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/Person.java):
+Ethnicity is represented by `demEthnC6`, not the historical `dot01` name. In [Person](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/Person.java):
 
 ```java
 @Enumerated(EnumType.STRING)
 private Ethnicity demEthnC6;
 ```
 
-The initial-population [DataParser](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/data/startingpop/DataParser.java) maps the six numeric input codes to `White`, `Mixed`, `Asian`, `Black`, `Other` and `Missing`. The cloning constructor copies the field and the newborn constructor takes its value from the mother:
+The initial-population [DataParser](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/data/startingpop/DataParser.java) maps the six numeric input codes to `White`, `Mixed`, `Asian`, `Black`, `Other` and `Missing`. The cloning constructor copies the field and the newborn constructor takes its value from the mother:
 
 ```java
 demEthnC6 = originalPerson.demEthnC6;
@@ -43,13 +43,13 @@ These are excerpts from different constructors, not code to paste together. They
 
 ## Update time-dependent state
 
-For a lag, inspect both the field declaration and `Person.updateLaggedVariables()`, including any annotation-based and explicit updates used by your revision. Ensure the value is initialised before its first use and updated at the correct point in the yearly schedule. A transient lag is not restored automatically from a saved database.
+For a lag, inspect the field declaration, `Person.updateAttributes()` and the `SnapshotPartnerEmployment` event, including annotation-based and explicit updates. Ensure the value is initialised before its first use and updated at the correct point in the yearly schedule. A transient lag is not restored automatically from a saved database.
 
-Consult [SimPathsUK_Schedule.xlsx](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/documentation/SimPathsUK_Schedule.xlsx) and the actual `SimPathsModel.buildSchedule()` before changing update order. Never reset the static entity ID counters to accommodate a new variable.
+Consult [SimPathsUK_Schedule.xlsx](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/documentation/SimPathsUK_Schedule.xlsx) and the actual `SimPathsModel.buildSchedule()` before changing update order. Never reset the static entity ID counters to accommodate a new variable.
 
 ## Connect regressions and outputs
 
-If a coefficient workbook refers to the variable, add the matching identifier and value mapping to the regressor interface on the relevant agent. For `Person`, inspect `DoublesVariables` and `getDoubleValue()`; do not assume a renamed model field automatically renames the exported Stata regressor.
+If a coefficient workbook refers to the variable, add the matching identifier and value mapping to the regressor interface on the relevant agent. For `Person`, inspect `Variables` and `getDoubleValue()`; do not assume a renamed model field automatically renames the exported Stata regressor.
 
 Use `ManagerRegressions` and `RegressionName` when dispatching new regression-based processes. Check the exact workbook worksheet, outcome coding and coefficient names.
 

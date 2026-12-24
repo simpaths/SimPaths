@@ -17,7 +17,7 @@ The class imports:
 import microsim.annotation.GUIparameter;
 ```
 
-See [SimPathsModel](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/model/SimPathsModel.java) for the complete context. To expose another setting:
+See [SimPathsModel](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/model/SimPathsModel.java) for the complete context. To expose another setting:
 
 1. Define the field on the manager that owns the setting, with an appropriate type and default.
 2. Add the annotation and a description explaining its units, valid values and effect.

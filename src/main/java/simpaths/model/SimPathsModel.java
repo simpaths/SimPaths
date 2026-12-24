@@ -85,80 +85,70 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     // default simulation parameters
     private static Logger log = LogManager.getLogger(SimPathsModel.class);
 
-    //@GUIparameter(description = "Country to be simulated")
     private Country country; // = Country.UK;
 
     private boolean flagUpdateCountry = false;  // set to true if switch between countries
 
-    @GUIparameter(description = "Simulated population size (base year)")
+    @GUIparameter(section = "Model Parameters", name = "Pop Size", description = "Simulated population size (base year)")
     private Integer popSize = 50000;
 
-    @GUIparameter(description = "Simulation first year [valid range 2011-2019]")
+    @GUIparameter(section = "Model Parameters", name = "Start Year", description = "Simulation first year")
     private Integer startYear = 2011;
 
-    @GUIparameter(description = "Simulation ends at year")
+    @GUIparameter(section = "Model Parameters", name = "End Year", description = "Simulation ends at year")
     private Integer endYear = 2026;
 
-    @GUIparameter(description = "Maximum simulated age")
     private Integer maxAge = 130;
 
-    //@GUIparameter(description = "Fix year used in the regressions to one specified below")
     private boolean fixTimeTrend = true;
 
-    @GUIparameter(description = "Fix year used in the regressions to")
     private Integer timeTrendStopsIn = 2023;
 
     private Integer timeTrendStopsInMonetaryProcesses = timeTrendStopsIn; // For monetary processes, time trend always continues to 2017 (last observed year in the estimation sample) and then values are grown at the growth rate read from Excel
 
-//	@GUIparameter(description="Age at which people in initial population who are not employed are forced to retire")
 //	private Integer ageNonWorkPeopleRetire = 65;	//The problem is that it is difficult to find donor benefitUnits for non-zero labour supply for older people who are in the Nonwork category but not Retired.  They should, in theory, still enter the Labour Market Module, but if we cannot find donor benefitUnits, how should we proceed?  We avoid this problem by defining that people over the age specified here are retired off if they have activity_status equal to Nonwork.
 
-//	@GUIparameter(description="Minimum age for males to retire")
 //	private Integer minRetireAgeMales = 45;
 //
-//	@GUIparameter(description="Maximum age for males to retire")
 //	private Integer maxRetireAgeMales = 75;
 //
-//	@GUIparameter(description="Minimum age for females to retire")
 //	private Integer minRetireAgeFemales = 45;
 //
-//	@GUIparameter(description="Maximum age for females to retire")
 //	private Integer maxRetireAgeFemales = 75;
 
-    @GUIparameter(description = "Fix random seed?")
     private Boolean fixRandomSeed = true;
 
-    @GUIparameter(description = "If random seed is fixed, set to this number")
+    @GUIparameter(section = "Model Parameters", name = "Random Seed", description = "Seed used for reproducible simulation draws")
     private Long randomSeedIfFixed = 606L;
 
     //The data comes from here: https://data.oecd.org/hha/household-savings.htm
-    @GUIparameter(description = "Value of saving rate (s). The default value is based on average % of household disposable income saved between 2000 - 2019 reported by the OECD")
     private Double savingRate = 0.056;
 
     private double interestRateInnov = 0.0;			// used to explore behavioural sensitivity to assumed interest rates (intertemporal elasticity of substitution)
 
     private double disposableIncomeFromLabourInnov = 0.0;		// used to explore behavioural sensitivity to disposable income (Marshallian labour supply elasticity)
 
-//	@GUIparameter(description = "Force recreation of input database based on the data provided by the population_[country].csv file")
 //	private boolean refreshInputDatabase = false;		//Tables can be constructed in GUI dialog in launch, before JAS-mine GUI appears.  However, if skipping that, and manually altering the UKMODpolicySchedule.xlsx file, this will need to be set to true to build new input database before simulation is run (though the new input database will only be viewable in the output/input/input.h2.db file).
 
-//	@GUIparameter(description = "If true, set initial earnings from data in input population, otherwise, set using the wage equation regression estimates")
     private boolean initialisePotentialEarningsFromDatabase = true;
 
-    //	@GUIparameter(description = "If unchecked, will expand population and not use weights")
     private boolean useWeights = false;
 
     private boolean ignoreTargetsAtPopulationLoad = false;
     private final WealthModule wealthModule = new WealthModule();
 
-    @GUIparameter(description = "If unchecked, will use the standard matching method")
 //	private boolean useSBAMMatching = false;
     private UnionMatchingMethod unionMatchingMethod = UnionMatchingMethod.ParametricNoRegion;
 
-    @GUIparameter(description = "tick to project mortality based on gender, age, and year specific probabilities")
     private boolean projectMortality = true;
 
+    @GUIparameter(section = "Alignments", name = "Align Population", description = "Align the population to official projections")
     private boolean alignPopulation = true; //TODO: routine fails to replicate results for minor variations between simulations
+
+    @GUIparameter(section = "Alignments", name = "Alignment Ends In", description = "Last year in which population alignment runs")
+    // The current population projection workbook runs through 2120.  Keep the
+    // GUI default as a practical, user-visible year rather than a sentinel.
+    private Integer POPULATION_ALIGNMENT_END_YEAR = 2120;
 
     private final InheritanceModule inheritanceModule = new InheritanceModule();
     private int bequestSyntheticRecipientCount = 2;
@@ -171,22 +161,75 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     private record PendingParentLink(Person child, long sourceChildId, Long sourceMotherId,
                                      Long sourceFatherId, SampleEntry entry) { }
 
-    //	@GUIparameter(description = "If checked, will align fertility")
+    @GUIparameter(section = "Alignments", name = "Align Fertility", description = "Align fertility to projected fertility rates")
     private boolean alignFertility = false;
-    private int FERTILITY_ALIGNMENT_END_YEAR = 2040;
+
+    @GUIparameter(section = "Alignments", name = "Alignment Ends In", description = "Last year in which fertility alignment runs")
+    private Integer FERTILITY_ALIGNMENT_END_YEAR = 2040;
     private Double lastFertilityAdjustment = null;
 
-    private boolean alignEducation = false; //Set to true to align level of education
-
+    @GUIparameter(section = "Alignments", name = "Align In School", description = "Align the share of students aged 16–29")
     private boolean alignInSchool = false; //Set to true to align share of students among 16-29 age group
-    private static final int IN_SCHOOL_ALIGNMENT_END_YEAR = 2023;
+
+    @GUIparameter(section = "Alignments", name = "Alignment Ends In", description = "Last year in which in-school alignment runs")
+    private Integer IN_SCHOOL_ALIGNMENT_END_YEAR = 2023;
     private Double lastInSchoolAdjustment = null;
 
+    @GUIparameter(section = "Alignments", name = "Align Cohabitation", description = "Align the share of cohabiting individuals")
     private boolean alignCohabitation = true; //Set to true to align share of couples (cohabiting individuals)
-    private int PARTNERSHIP_ALIGNMENT_END_YEAR = 2023;
+
+    @GUIparameter(section = "Alignments", name = "Alignment Ends In", description = "Last year in which cohabitation alignment runs")
+    private Integer PARTNERSHIP_ALIGNMENT_END_YEAR = 2023;
     private Double lastPartnershipAdjustment = null;
 
+    // Set to true to align the share of retired persons among those aged Parameters.MIN_AGE_TO_RETIRE or older.
+    // The search runs up to RETIREMENT_ALIGNMENT_END_YEAR and later years keep the adjustment of its last search: in a
+    // run starting in that year, this is the one-year catch-up from the starting population to that year's target.
+    @GUIparameter(section = "Alignments", name = "Align Retirement", description = "Align the share of retired people aged 50 and over")
+    private boolean alignRetirement = false;
+
+    @GUIparameter(section = "Alignments", name = "Alignment Ends In", description = "Last year in which retirement alignment runs")
+    private Integer RETIREMENT_ALIGNMENT_END_YEAR = 2023;
+    private Double lastRetirementAdjustment = null;
+
+    @GUIparameter(section = "Alignments", name = "Align Employment", description = "Align employment shares by benefit-unit type")
     private boolean alignEmployment = false; //Set to true to align employment share
+
+    @GUIparameter(section = "Alignments", name = "Alignment Ends In", description = "Last year in which employment alignment runs")
+    private Integer EMPLOYMENT_ALIGNMENT_END_YEAR = Parameters.EMPLOYMENT_ALIGNMENT_END_YEAR;
+
+    // Macro-parameter values for the selected start year.  These defaults are
+    // Refreshed from economic_time_series.xlsx in the constructors and when
+    // Start Year changes through the GUI.
+    @GUIparameter(section = "Macro Parameters", name = "GDP", description = "GDP index at the simulation start year")
+    private Double gdp = 100.0;
+
+    @GUIparameter(section = "Macro Parameters", name = "Inflation", description = "Inflation index at the simulation start year")
+    private Double inflation = 107.8;
+
+    @GUIparameter(section = "Macro Parameters", name = "Wage Growth", description = "Wage-growth index at the simulation start year")
+    private Double wageGrowth = 160.03142759740257;
+
+    @GUIparameter(section = "Macro Parameters", name = "Saving Returns", description = "Real saving return at the simulation start year")
+    private Double savingReturns = 0.00637147302054708;
+
+    @GUIparameter(section = "Macro Parameters", name = "Debt Cost Low", description = "Low-cost debt rate at the simulation start year")
+    private Double debtCostLow = 0.018231447124304356;
+
+    @GUIparameter(section = "Macro Parameters", name = "Debt Cost High", description = "High-cost debt rate at the simulation start year")
+    private Double debtCostHigh = 0.17796558441558474;
+
+    @GUIparameter(section = "Macro Parameters", name = "Carer Hourly Wage", description = "Carer hourly wage at the simulation start year")
+    private Double carerHourlyWage = 9.61038961038961;
+
+    @GUIparameter(section = "Macro Parameters", name = "Pension Returns", description = "Real pension return at the simulation start year")
+    private Double pensionReturns = 0.22949545454545453;
+
+    @GUIparameter(section = "Macro Parameters", name = "Housing Returns", description = "Real housing return at the simulation start year")
+    private Double housingReturns = -0.007899721706864371;
+
+    @GUIparameter(section = "Macro Parameters", name = "Mortgage Rates", description = "Real mortgage rate at the simulation start year")
+    private Double mortgageRates = 0.00634471243042678;
 
     public boolean addRegressionStochasticComponent = true; //If set to true, and regression contains ResStanDev variable, will evaluate the regression score including stochastic part, and omits the stochastic component otherwise.
 
@@ -198,21 +241,25 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     public boolean donorFinderCommentsOn = true;
 
-    @GUIparameter(description = "If checked, will use Covid-19 labour supply module")
     public boolean labourMarketCovid19On = false; // Set to true to use reduced-form labour market module for years affected by Covid-19 (2020, 2021)
 
-    @GUIparameter(description = "Simulate formal childcare costs")
     public boolean projectFormalChildcare = true;
 
-    @GUIparameter(description = "Average over donor pool when imputing transfer payments")
     public boolean donorPoolAveraging = true;
 
-    @GUIparameter(description = "Scale simulated income by wage growth when imputing taxes and benefits")
     public boolean taxDonorUpratingByWage = false;
 
     private int ordering = Parameters.MODEL_ORDERING;    //Used in Scheduling of model events.  Schedule model events at the same time as the collector and observer events, but a lower order, so will be fired before the collector and observer have updated.
 
     private Set<Person> persons;
+    private NewbornHealthDonors newbornHealthDonors;
+
+    NewbornHealthDonors getNewbornHealthDonors() {
+        if (newbornHealthDonors == null) {
+            throw new IllegalStateException("Starting-population newborn health donors have not been initialized");
+        }
+        return newbornHealthDonors;
+    }
 
     //For partnership matching - types based on region and gender:
     //private Map<Gender, LinkedHashMap<Region, Double>> partnershipTargetsGenderRegion;
@@ -245,12 +292,6 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     public int tmpPeopleAssigned = 0;
 
-    public int lowEd = 0;
-    public int medEd = 0;
-    public int highEd = 0;
-    public int inEd = 0;
-    public int nothing = 0;
-
     Map<String, Double> policyNameIncomeMedianMap = new LinkedHashMap<>(); // Initialise a <String, Double> map to store names of policies and median incomes
 
     private Tests tests;
@@ -261,14 +302,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     EventGroup firstYearSched = new EventGroup();
     EventGroup yearlySchedule = new EventGroup();
 
-    @GUIparameter(description = "tick to project social care")
     private boolean projectSocialCare = true;
 
     private boolean flagSuppressChildcareCosts = false;
 
     private boolean flagSuppressSocialCareCosts = false;
 
-    @GUIparameter(description = "tick to enable intertemporal optimised consumption and labour decisions")
     private boolean enableIntertemporalOptimisations = false;
 
     private boolean lifetimeIncomeImpute = false;      // request to generate new set of lifetime incomes
@@ -279,56 +318,42 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     private long lifetimeIncomeRandomSeed = 505;
     List<TemplateIndividual> lifetimeIncomeTemplates = new ArrayList<>();
 
-    @GUIparameter(description = "tick to use behavioural solutions saved by a previous simulation")
     private boolean useSavedBehaviour = false;
 
-    @GUIparameter(description = "simulation name to read in grids from:")
     private String readGrid = "test1";
 
     // flag to project population using time series average statistics (dampens temporal variation)
     private boolean flagDefaultToTimeSeriesAverages = false;
 
-    //	@GUIparameter(description = "tick to save behavioural solutions assumed for simulation")
     private boolean saveBehaviour = true;
 
     // save imperfect tax database matches to potentially expand input database
     private boolean saveImperfectTaxDBMatches = false;
 
-    //	@GUIparameter(description = "the number of employment options from which a household's principal wage earner can choose")
     private Integer employmentOptionsOfPrincipalWorker = 3;
 
-    //	@GUIparameter(description = "the number of employment options from which a household's secondary wage earner can choose")
     private Integer employmentOptionsOfSecondaryWorker = 3;
 
-    @GUIparameter(description = "whether to include student and education status in state space for IO behavioural solutions")
     private boolean responsesToEducation = true;
 
-    @GUIparameter(description = "whether to include private pensions in the state space for IO behavioural solutions")
     private boolean responsesToPension = false;
 
-    @GUIparameter(description = "whether to include low wage offers (unemployment) in the state space for IO behavioural solutions")
     private boolean responsesToLowWageOffer = true;
 
-    @GUIparameter(description = "whether to include retirement (and private pensions) in the state space for IO behavioural solutions")
     private boolean responsesToRetirement = false;
 
-    @GUIparameter(description = "whether to include health in state space for IO behavioural solutions")
     private boolean responsesToHealth = true;
 
-    @GUIparameter(description = "whether to include disability in state space for IO behavioural solutions")
     private boolean responsesToDisability = true;
 
-    @GUIparameter(description = "minimum age for expecting less than perfect health in IO solutions")
     private Integer minAgeForPoorHealth = 45;
 
-    @GUIparameter(description = "whether to include geographic region in state space for IO behavioural solutions")
     private boolean responsesToRegion = false;
 
     RandomGenerator cohabitInnov;
     Random initialiseInnov1;
     Random initialiseInnov2;
     Random popAlignInnov;
-    Random educationInnov;
 
 //    private static String RunDatabasePath = RunDatabasePath;
     private static String RunDatabasePath;
@@ -350,11 +375,27 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         super();
         this.country = country;
         this.startYear = startYear;
+        refreshEconomicTimeSeriesStartValues();
     }
 
     public SimPathsModel(Country country) {
         super();
         this.country = country;
+        refreshEconomicTimeSeriesStartValues();
+    }
+
+    private void refreshEconomicTimeSeriesStartValues() {
+        Map<String, Double> values = Parameters.readEconomicTimeSeriesStartValues(startYear);
+        gdp = values.getOrDefault("gdp", gdp);
+        inflation = values.getOrDefault("inflation", inflation);
+        wageGrowth = values.getOrDefault("wage_growth", wageGrowth);
+        savingReturns = values.getOrDefault("saving_returns", savingReturns);
+        debtCostLow = values.getOrDefault("debt_cost_low", debtCostLow);
+        debtCostHigh = values.getOrDefault("debt_cost_hi", debtCostHigh);
+        carerHourlyWage = values.getOrDefault("carer_hourly_wage", carerHourlyWage);
+        pensionReturns = values.getOrDefault("pension_returns", pensionReturns);
+        housingReturns = values.getOrDefault("housing_returns", housingReturns);
+        mortgageRates = values.getOrDefault("mortgage_rates", mortgageRates);
     }
 
 
@@ -368,8 +409,6 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
      */
     @Override
     public void buildObjects() {
-
-
         // time check
         String outputPath = "./output/" + getEngine().getCurrentExperiment().runId;
         elapsedTime0 = System.currentTimeMillis();
@@ -382,10 +421,23 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         cohabitInnov = new Random(SimulationEngine.getRnd().nextLong());
         initialiseInnov1 = new Random(SimulationEngine.getRnd().nextLong());
         initialiseInnov2 = new Random(SimulationEngine.getRnd().nextLong());
-        educationInnov = new Random(SimulationEngine.getRnd().nextLong());
+        // Unused draw: it seeded the removed education-level alignment. Kept so that
+        // popAlignInnov and later streams keep their seeds, which leaves results unchanged.
+        SimulationEngine.getRnd().nextLong();
         popAlignInnov = new Random(SimulationEngine.getRnd().nextLong());
 
         // load model parameters
+        Parameters.setEconomicTimeSeriesStartValues(Map.ofEntries(
+                Map.entry("gdp", gdp),
+                Map.entry("inflation", inflation),
+                Map.entry("wage_growth", wageGrowth),
+                Map.entry("saving_returns", savingReturns),
+                Map.entry("debt_cost_low", debtCostLow),
+                Map.entry("debt_cost_hi", debtCostHigh),
+                Map.entry("carer_hourly_wage", carerHourlyWage),
+                Map.entry("pension_returns", pensionReturns),
+                Map.entry("housing_returns", housingReturns),
+                Map.entry("mortgage_rates", mortgageRates)));
         Parameters.loadParameters(country, maxAge, enableIntertemporalOptimisations, projectFormalChildcare,
                 projectSocialCare, donorPoolAveraging, taxDonorUpratingByWage, fixTimeTrend, flagDefaultToTimeSeriesAverages,
                 saveImperfectTaxDBMatches, timeTrendStopsIn, startYear, endYear, interestRateInnov,
@@ -444,7 +496,9 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // creates initial population (Person and BenefitUnit objects) based on data in input database.
         // Note that the population may be cropped to simulate a smaller population depending on user choices in the GUI.
-        createInitialPopulationDataStructures();
+        ignoreTargetsAtPopulationLoad = !alignPopulation;
+         createInitialPopulationDataStructures();
+        newbornHealthDonors = new NewbornHealthDonors(persons);
         elapsedTime1 = System.currentTimeMillis();
         System.out.println("Time to create initial population structures: " + (elapsedTime1 - elapsedTime0)/1000. + " seconds.");
         elapsedTime0 = elapsedTime1;
@@ -519,6 +573,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         if (enableIntertemporalOptimisations)
             yearlySchedule.addCollectionEvent(benefitUnits, BenefitUnit.Processes.UpdateWealth);
         yearlySchedule.addCollectionEvent(benefitUnits, BenefitUnit.Processes.Update);
+        yearlySchedule.addCollectionEvent(persons, Person.Processes.SnapshotPartnerEmployment);
         yearlySchedule.addCollectionEvent(persons, Person.Processes.Update);
 
         yearlySchedule.addCollectionEvent(persons, Person.Processes.Aging);
@@ -531,6 +586,9 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         //yearlySchedule.addEvent(this, Processes.HealthAlignment);
         //yearlySchedule.addEvent(this, Processes.CheckForEmptyHouseholds);
 
+        // Retirement alignment - runs before the Retirement process so the solved adjustment applies in the same year
+        yearlySchedule.addEvent(this, Processes.RetirementAlignment);
+
         // Check whether persons have reached retirement Age
         yearlySchedule.addCollectionEvent(persons, Person.Processes.Retirement, false);
 
@@ -541,9 +599,6 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         // Check In School - check whether still in education, and if leaving school, reset Education Level
         yearlySchedule.addCollectionEvent(persons, Person.Processes.InSchool);
         yearlySchedule.addCollectionEvent(persons, Person.Processes.LeavingSchool);
-
-        // Align the level of education if required
-        addEventToAllYears(Processes.EducationLevelAlignment);
 
         // Check whether adult children leave the parental home - runs after education so that those in continuous education are excluded
         yearlySchedule.addCollectionEvent(persons, Person.Processes.ConsiderLeavingHome);
@@ -632,6 +687,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // equivalised disposable income
         yearlySchedule.addCollectionEvent(benefitUnits, BenefitUnit.Processes.CalculateChangeInEDI);
+        // current-year poverty status, needed by FinancialDistress and the mental-health/wellbeing equations below
+        yearlySchedule.addEvent(this, Processes.CalculateAtRiskOfPoverty);
         if (lifetimeIncomeImpute)
             yearlySchedule.addCollectionEvent(persons, Person.Processes.ReviseLifetimeIncome);
 
@@ -772,6 +829,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
             pw.println(line);
             line = "alignPopulation: " + alignPopulation;
             pw.println(line);
+            line = "populationAlignmentEndYear: " + POPULATION_ALIGNMENT_END_YEAR;
+            pw.println(line);
             line = "bequestRule: pooled_last_adult";
             pw.println(line);
             line = "bequestSyntheticRecipientCount: " +
@@ -781,13 +840,23 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
             pw.println(line);
             line = "alignFertility: " + alignFertility;
             pw.println(line);
-            line = "alignEducation: " + alignEducation;
+            line = "fertilityAlignmentEndYear: " + FERTILITY_ALIGNMENT_END_YEAR;
             pw.println(line);
             line = "alignInSchool: " + alignInSchool;
             pw.println(line);
+            line = "inSchoolAlignmentEndYear: " + IN_SCHOOL_ALIGNMENT_END_YEAR;
+            pw.println(line);
             line = "alignCohabitation: " + alignCohabitation;
             pw.println(line);
+            line = "cohabitationAlignmentEndYear: " + PARTNERSHIP_ALIGNMENT_END_YEAR;
+            pw.println(line);
+            line = "alignRetirement: " + alignRetirement;
+            pw.println(line);
+            line = "retirementAlignmentEndYear: " + RETIREMENT_ALIGNMENT_END_YEAR;
+            pw.println(line);
             line = "alignEmployment: " + alignEmployment;
+            pw.println(line);
+            line = "employmentAlignmentEndYear: " + EMPLOYMENT_ALIGNMENT_END_YEAR;
             pw.println(line);
             line = "saveImperfectTaxDBMatches: " + saveImperfectTaxDBMatches;
             pw.println(line);
@@ -855,9 +924,9 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         PopulationAlignment,
         SettleInheritance,
         CohabitationAlignment,
+        RetirementAlignment,
         // HealthAlignment,
         InSchoolAlignment,
-        EducationLevelAlignment,
 
         //Other processes
         Timer,
@@ -867,6 +936,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         CheckForEmptyBenefitUnits,
         GarbageCollection,
         CheckForImperfectTaxDBMatches,
+        CalculateAtRiskOfPoverty,
         CleanUp,
     }
 
@@ -895,7 +965,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
             }
             case PopulationAlignment -> {
 
-                if (alignPopulation) {
+                if (alignPopulation && year <= POPULATION_ALIGNMENT_END_YEAR) {
 
                     if ( year <= Parameters.getPopulationProjectionsMaxYear() ) {
 
@@ -923,6 +993,13 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                     if (commentsOn) log.info("Cohabitation alignment complete.");
                 }
                 clearPersonsToMatch();
+            }
+            case RetirementAlignment -> {
+
+                if (alignRetirement) {
+                    retirementAlignment();
+                    if (commentsOn) log.info("Retirement alignment complete.");
+                }
             }
 //			case HealthAlignment -> {
 //				healthAlignment();
@@ -952,13 +1029,6 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 if (alignInSchool) {
                     inSchoolAlignment();
                     System.out.println("Proportion of students will be aligned.");
-                }
-            }
-            case EducationLevelAlignment -> {
-
-                if (alignEducation) {
-                    educationLevelAlignment();
-                    System.out.println("Education levels will be aligned.");
                 }
             }
             case LabourMarketUpdate -> {
@@ -996,6 +1066,14 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 if (Parameters.saveImperfectTaxDBMatches) {
                     screenForImperfectTaxDbMatches();
                 }
+            }
+            case CalculateAtRiskOfPoverty -> {
+                // Classify this year's at-risk-of-poverty status (EDI below 60% of the median) for every benefit unit,
+                // including units formed this year. Otherwise the collector only does this after all model events, so
+                // the poverty-transition regressors would compare last year's flag with itself (or with a blank flag).
+                if (collector == null)
+                    throw new IllegalStateException("collector must be set to classify at-risk-of-poverty status");
+                collector.calculateAtRiskOfPoverty();
             }
             case CleanUp -> {
 
@@ -1538,7 +1616,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     /**********************************************************
      *
-     * METHOD TO CLONE EXISTING HOUSEHOLD AND ADD TO SIMULATED POPULATION
+     * METHOD TO CLONE EXISTING HOUSEHOLD AND ADD TO SIMULATED POPULATION - used for population initialisation
      *
      *********************************************************/
     private void cloneHousehold(Household originalHousehold, SampleEntry sampleEntry) {
@@ -1553,13 +1631,18 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
             cloneBenefitUnit(originalBenefitUnit, newHousehold, sampleEntry, clonedHouseholdPersons, parentLinks);
         }
         remapClonedParentLinks(clonedHouseholdPersons, parentLinks);
-        newHousehold.resetWeights(1.0d);
+        resetCloneWeights(newHousehold, useWeights);
+    }
+
+    static void resetCloneWeights(Household household, boolean useWeights) {
+        if (!useWeights)
+            household.resetWeights(1.0d);
     }
 
 
     /**********************************************************
      *
-     * METHOD TO CLONE EXISTING BENEFIT UNIT AND ADD TO SIMULATED POPULATION
+     * METHOD TO CLONE EXISTING BENEFIT UNIT AND ADD TO SIMULATED POPULATION - used for population alignment
      *
      *********************************************************/
     private BenefitUnit cloneBenefitUnit(BenefitUnit originalBenefitUnit, Household newHousehold, SampleEntry sampleEntry) {
@@ -1580,8 +1663,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // initialise objects
 
-        double seed0 = SimulationEngine.getRnd().nextDouble();
-        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalBenefitUnit.getSeed() : (long)(seed0*100000);
+        long seed0 = SimulationEngine.getRnd().nextLong();
+        long seed = (SampleEntry.ProcessedInputData.equals(sampleEntry) && !Parameters.multiRunMode) ? originalBenefitUnit.getSeed() : seed0;
 
         BenefitUnit newBenefitUnit = new BenefitUnit(originalBenefitUnit, seed, sampleEntry);
         newBenefitUnit.setHousehold(newHousehold);
@@ -1592,8 +1675,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         Set<Person> originalPersons = originalBenefitUnit.getMembers();
         for (Person originalPerson : originalPersons) {
 
-            seed0 = SimulationEngine.getRnd().nextDouble();
-            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry)) ? originalPerson.getSeed() : (long)(seed0*100000);
+            seed0 = SimulationEngine.getRnd().nextLong();
+            seed = (SampleEntry.ProcessedInputData.equals(sampleEntry) && !Parameters.multiRunMode) ? originalPerson.getSeed() : seed0;
             Person newPerson = new Person(originalPerson, seed, sampleEntry);
             newPerson.setBenefitUnit(newBenefitUnit);
             persons.add(newPerson);
@@ -2013,8 +2096,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                                         // throw new RuntimeException("Error - both parties to match have the same gender!");
                                     } else {
 
-                                        p1.setDemPartnerNYear(0); //Set years in partnership to 0
-                                        p2.setDemPartnerNYear(0);
+                                        p1.setDemPartnerNYear(1); //First year in partnership
+                                        p2.setDemPartnerNYear(1);
 
                                         // update benefit unit and household
                                         p1.setupNewBenefitUnit(p2, true);
@@ -2472,109 +2555,44 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     /**
      *
-     * PROCESS - EDUCATION LEVEL ALIGNMENT OF SIMULATED POPULATION
+     * PROCESS - ALIGN THE SHARE OF RETIRED PERSONS AGED MIN_AGE_TO_RETIRE OR OLDER IN THE SIMULATED POPULATION
+     *
+     * Searches for the shift to the R1a/R1b probit index at which the expected retired share (RetirementAlignment)
+     * meets the target in alignment_targets_retirement.xlsx, and stores it in the RetirementAdjustment time series,
+     * which the Retirement process reads next in the schedule.
      *
      */
-
-    private void educationLevelAlignment() {
-
-        HashMap<Gender, ArrayList<Person>> personsLeavingEducation = new HashMap<Gender, ArrayList<Person>>();
-        for(Gender gender : Gender.values()) {
-            personsLeavingEducation.put(gender, new ArrayList<Person>());
+    private void retirementAlignment() {
+        if (getYear() > RETIREMENT_ALIGNMENT_END_YEAR) {
+            lastRetirementAdjustment = getFrozenRetirementAdjustment();
+            System.out.println("Retirement alignment skipped after " + RETIREMENT_ALIGNMENT_END_YEAR
+                    + "; holding adjustment at " + lastRetirementAdjustment);
+            return;
         }
 
+        RetirementAlignment retirementAlignment = new RetirementAlignment(persons);
 
-        for(Person person : persons) {
-            if(person.isToLeaveSchool()) {
-                personsLeavingEducation.get(person.getDemMaleFlag()).add(person);
-            }
+        // Warm-start from the previously solved year to stabilise/accelerate yearly root search.
+        double retirementAdjustment;
+        if (getYear() > startYear) {
+            retirementAdjustment = Parameters.getTimeSeriesValue(getYear() - 1, TimeSeriesVariable.RetirementAdjustment);
+        } else {
+            retirementAdjustment = Parameters.getTimeSeriesValue(getYear(), TimeSeriesVariable.RetirementAdjustment);
+        }
+        RootSearch search = getRootSearch(retirementAdjustment, retirementAlignment, 1.0E-6, 1.0E-6, Parameters.RETIREMENT_ALIGNMENT_BOUND);
+        if (search.isTargetAltered() && !search.isBracketed()) {
+            System.out.println("WARNING: retirement alignment target " + retirementAlignment.getTargetRetiredShare()
+                    + " not reached within +/-" + Parameters.RETIREMENT_ALIGNMENT_BOUND + " of " + retirementAdjustment
+                    + " (target minus expected share " + search.getLowerEvalFx() + " at " + search.getLowerEvalX()
+                    + ", " + search.getUpperEvalFx() + " at " + search.getUpperEvalX() + "); using the closer bound");
         }
 
-        for(Gender gender : Gender.values()) {
-
-            //Check pre-aligned population for education level statistics
-            int numPersonsOfThisGenderWithLowEduPreAlignment = 0, numPersonsOfThisGenderWithHighEduPreAlignment = 0, numPersonsOfThisGender = 0;
-            for(Person person : persons) {
-                if( person.getDemMaleFlag().equals(gender) && person.getDemAge() >= 16 && person.getDemAge() <= 45) {        //Alignment projections are based only on persons younger than 66 years old
-                    if (person.isToLeaveSchool()) { //Align only people leaving school?
-                        if(person.getEduHighestC4() != null) {
-                            if (person.getEduHighestC4().equals(Education.Low)) {
-                                numPersonsOfThisGenderWithLowEduPreAlignment++;
-                            } else if (person.getEduHighestC4().equals(Education.High)) {
-                                numPersonsOfThisGenderWithHighEduPreAlignment++;
-                            }
-                            numPersonsOfThisGender++;
-                        }
-                    }
-                }
-            }
-
-            //Calculate alignment targets
-            //High Education
-            double highEducationRateTarget = Parameters.getTimeSeriesValue(year, gender.toString(), TimeSeriesVariable.HighEducationRate);
-            int numPersonsWithHighEduAlignmentTarget = (int) (highEducationRateTarget * (double)numPersonsOfThisGender);
-            //Medium Education
-            double lowEducationRateTarget = Parameters.getTimeSeriesValue(year, gender.toString(), TimeSeriesVariable.LowEducationRate);
-//			int numPersonsWithLowEduAlignmentTarget = (int) (proportionInitialPopWithMediumEdu * numPersonsOfThisGender);		//Based on initial population - this ensures that proportion of medium educated people can never decrease below initial values
-            int numPersonsWithLowEduAlignmentTarget = (int) (lowEducationRateTarget * (double)numPersonsOfThisGender);
-            if(Parameters.systemOut) {
-                System.out.println("Gender " + gender + ", highEduRateTarget, " + highEducationRateTarget + ", lowEduRateTarget, " + lowEducationRateTarget);
-            }
-            //Sort the list of school leavers by age
-            Collections.shuffle(personsLeavingEducation.get(gender), educationInnov);        //To remove any source of bias in borderline cases because the first subset of school leavers of same age are assigned a higher education level.  (I.e. if education level is deemed to be associated with age, so that higher ages are assigned higher education levels, then if the boundary between high and medium education levels is e.g. at the people aged 27, the first few people aged 27 will be assigned a high education level and the rest will have medium (or low) education levels.  To avoid any sort of regularity in the iteration order of school leavers, we shuffle here.
-            Collections.sort(personsLeavingEducation.get(gender),
-                    (Comparator<Person>) (arg0, arg1) -> {
-                        return arg1.getDemAge() - arg0.getDemAge();    //Sort school leavers by descending order in age
-                    });
-
-            //Perform alignment
-            int countHigh = 0, countLow = 0;
-            for(Person schoolLeaver : personsLeavingEducation.get(gender)) {        //This tries to maintain the naturally generated number of school-leavers with medium education, so that an increase in the number of school-leavers with high education is achieved through a reduction in the number of school-leavers with low education.  However, in the event that the number of school-leavers with either high or medium education are more than the total number of school leavers (in this year), we end up having no school leavers with low education and we have to reduce the number of school leavers with medium education
-
-                if (schoolLeaver.getEduHighestC4().equals(Education.Medium)) {
-                    if(numPersonsOfThisGenderWithHighEduPreAlignment + countHigh < numPersonsWithHighEduAlignmentTarget) {                //Only align if number of people in population with high education is too low.
-                        schoolLeaver.setEducation(Education.High);            //As the personsLeavingEducation list is sorted by descending age, the oldest people leaving education are assigned to have high education levels
-                        countHigh++;
-                    } else if(numPersonsOfThisGenderWithLowEduPreAlignment + countLow< numPersonsWithLowEduAlignmentTarget) {
-                        schoolLeaver.setEducation(Education.Low);        //When the number of high education level people have been assigned, the next oldest people are assigned to have medium education levels
-                        countLow++;
-                    }
-                } else if (schoolLeaver.getEduHighestC4().equals(Education.High)) {
-                    if (numPersonsOfThisGenderWithHighEduPreAlignment + countHigh > numPersonsWithHighEduAlignmentTarget) { //If too many people with high education
-                        schoolLeaver.setEducation(Education.Medium);
-                        countHigh--;
-                    }
-                } else if (schoolLeaver.getEduHighestC4().equals(Education.Low)) {
-                    if (numPersonsOfThisGenderWithLowEduPreAlignment + countLow > numPersonsWithLowEduAlignmentTarget) {
-                        schoolLeaver.setEducation(Education.Medium);
-                        countLow--;
-                    }
-                }
-
-//				System.out.println(schoolLeaver.getAge() + ", " + schoolLeaver.getEducation().toString());		//Test
-            }
-            personsLeavingEducation.get(gender).clear();    //Clear for re-use in the next year
-
-            if(Parameters.systemOut) {
-                //Check result of alignment
-                int countHighEdPeople = 0, countMediumEdPeople = 0;
-                for(Person person : persons) {
-                    if( person.getDemMaleFlag().equals(gender) && (person.getDemAge() <= 65) ) {        //Alignment projections are based only on persons younger than 66 years old
-                        if (person.isToLeaveSchool()) {
-                            if(person.getEduHighestC4() != null) {
-                                if(person.getEduHighestC4().equals(Education.High)) {
-                                    countHighEdPeople++;
-                                } else if(person.getEduHighestC4().equals(Education.Medium)) {
-                                    countMediumEdPeople++;
-                                }
-                            }
-                        }
-                    }
-                }
-                System.out.println("Year is " + year);
-                System.out.println("Gender " + gender + ", Proportions of High Edu " + ((double)countHighEdPeople/(double)numPersonsOfThisGender) + ", Medium Edu " + ((double)countMediumEdPeople/(double)numPersonsOfThisGender));
-            }
-        }
+        // update and exit: always persist the solved value for the current year, as the Retirement process (which runs
+        // next in the schedule and reads timeseries[year] via getRetirementAdjustment) applies exactly this adjustment
+        lastRetirementAdjustment = search.getTarget()[0];
+        Parameters.putTimeSeriesValue(getYear(), search.getTarget()[0], TimeSeriesVariable.RetirementAdjustment);
+        System.out.println("Retirement adjustment value was " + search.getTarget()[0]
+                + " (target retired share " + retirementAlignment.getTargetRetiredShare() + ")");
     }
 
 
@@ -2711,20 +2729,24 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 double upratingFactor =
                         Parameters.getTimeSeriesIndex(startYear, UpratingCase.ModelInitialise) /
                                 Parameters.getTimeSeriesIndex(Parameters.getMaxStartYear(), UpratingCase.ModelInitialise);
-                //Modify the underlying initial population being used by applying the upratingFactor to its monetary values
-                String[] columnsToUprate = new String[]{"YPNBIHS_DV", "YPTCIIHS_DV", "YPNCP", "YPNOAB", "YPLGRS_DV"};
-                for (String columnToUprateName : columnsToUprate) {
-                    stat.execute(
-                            "ALTER TABLE PERSON ALTER COLUMN " + columnToUprateName + " NUMERIC(30,6);"
-                                    + "UPDATE PERSON SET " + columnToUprateName + " = SINH(" + columnToUprateName + ") * " + upratingFactor + ";"
-                                    + "UPDATE PERSON SET " + columnToUprateName + " = LOG(" + columnToUprateName + " + SQRT(POWER(" + columnToUprateName + ",2) + 1));"
-                    );
-                }
-                stat.execute(
-                        "UPDATE PERSON SET SIMULATION_TIME = " + startYear + ";"
-                                + "UPDATE PERSON SET SYSTEM_YEAR = " + startYear + ";"
-                );
-                System.out.println("Completed amending Person table");
+                if (!Double.isFinite(upratingFactor) || upratingFactor <= 0.0)
+                    throw new IllegalStateException("Invalid initial population uprating factor: " + upratingFactor);
+                String[] asinhIncomes = {"yNonBenPersGrossMonth", "yMiscPersGrossMonth", "yCapitalPersMonth",
+                        "yPensPersGrossMonth", "yEmpPersGrossMonth"};
+                uprateAsinhColumns(stat, "PERSON", upratingFactor, asinhIncomes);
+                // These columns were added to later initial-population schemas.  Keep older
+                // populations usable when they are not present in the copied PERSON table.
+                uprateAsinhColumnsIfPresent(stat, "PERSON", upratingFactor,
+                        "yNonBenParentsGrossMonth", "yCapitalPersMonthL1", "yPensPersGrossMonthL1",
+                        "yEmpPersGrossMonthL1");
+                uprateLevelColumns(stat, "PERSON", upratingFactor, "labWageHrly", "careFormalX");
+                uprateLevelColumns(stat, "BENEFITUNIT", upratingFactor, "yDispMonth", "wealthTotValue", "wealthPensValue",
+                        "wealthPrptyValue", "wealthMortgageDebtValue", "wealthUnsecuredDebtLowValue", "wealthUnsecuredDebtHighValue");
+                uprateLevelColumnsIfPresent(stat, "BENEFITUNIT", upratingFactor, "yNonBenBuGrossMonth");
+                stat.execute("UPDATE HOUSEHOLD SET SIMULATION_TIME = " + startYear);
+                stat.execute("UPDATE BENEFITUNIT SET SIMULATION_TIME = " + startYear + ", HHTIME = " + startYear);
+                stat.execute("UPDATE PERSON SET SIMULATION_TIME = " + startYear + ", BUTIME = " + startYear + ", SYSTEM_YEAR = " + startYear);
+                System.out.println("Completed uprating initial population tables");
             }
         }
         catch(ClassNotFoundException|SQLException e){
@@ -2745,6 +2767,45 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 log.debug("SQL Exception thrown: " + e.getMessage());
                 e.printStackTrace();
             }
+        }
+    }
+
+    private static void uprateLevelColumns(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            stat.execute("ALTER TABLE " + table + " ALTER COLUMN " + column + " DOUBLE PRECISION");
+            stat.execute("UPDATE " + table + " SET " + column + " = " + column + " * " + factor + " WHERE " + column + " <> -9");
+        }
+    }
+
+    private static void uprateAsinhColumns(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            stat.execute("ALTER TABLE " + table + " ALTER COLUMN " + column + " DOUBLE PRECISION");
+            String value = "(SINH(" + column + ") * " + factor + ")";
+            stat.execute("UPDATE " + table + " SET " + column + " = SIGN(" + value + ") * LN(ABS(" + value
+                    + ") + SQRT(POWER(" + value + ", 2) + 1)) WHERE " + column + " <> -9");
+        }
+    }
+
+    private static void uprateAsinhColumnsIfPresent(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            if (columnExists(stat, table, column)) {
+                uprateAsinhColumns(stat, table, factor, column);
+            }
+        }
+    }
+
+    private static void uprateLevelColumnsIfPresent(Statement stat, String table, double factor, String... columns) throws SQLException {
+        for (String column : columns) {
+            if (columnExists(stat, table, column)) {
+                uprateLevelColumns(stat, table, factor, column);
+            }
+        }
+    }
+
+    private static boolean columnExists(Statement stat, String table, String column) throws SQLException {
+        try (ResultSet resultSet = stat.getConnection().getMetaData().getColumns(
+                null, null, table.toUpperCase(Locale.ROOT), column.toUpperCase(Locale.ROOT))) {
+            return resultSet.next();
         }
     }
 
@@ -2834,15 +2895,11 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 for (Household household : inputHouseholdList) {
                     double hhweight = household.getWeight();
                     boolean hasChild = false;
-                    for (BenefitUnit benefitUnit : household.getBenefitUnits()) {
-                        wealthModule.prepareBenefitUnit(benefitUnit);
-                        for (Person person : benefitUnit.getMembers()) {
-                            person.setAdditionalFieldsInInitialPopulation();
+                    initialiseLoadedHousehold(household);
+                    for (BenefitUnit benefitUnit : household.getBenefitUnits())
+                        for (Person person : benefitUnit.getMembers())
                             if (person.getDemAge()<Parameters.AGE_TO_BECOME_RESPONSIBLE)
                                 hasChild = true;
-                        }
-                        benefitUnit.initializeFields();
-                    }
                     if (ignoreTargetsAtPopulationLoad || hasChild)
                         householdList1.add(household);
                     else
@@ -2916,14 +2973,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                 }
                 //filter.getRemainingVacancies();
             } else {
-                // use population weights
-
-                households.addAll(inputHouseholdList);
+                // Use population weights, but still run the same initialization and
+                // copy constructors as the unweighted branch. The copy constructors
+                // provide fallbacks for transient lags while retaining survey weights.
                 for (Household household : inputHouseholdList) {
-                    benefitUnits.addAll(household.getBenefitUnits());
-                    for (BenefitUnit benefitUnit : household.getBenefitUnits()) {
-                        persons.addAll(benefitUnit.getMembers());
-                    }
+                    initialiseLoadedHousehold(household);
+                    cloneHousehold(household, SampleEntry.InputData);
                 }
             }
 
@@ -2958,6 +3013,15 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         System.out.println("Number of simulated individuals (persons.size()) is " + persons.size() + " living in " + benefitUnits.size() + " simulated benefitUnits.");
         initialHoursWorkedWeekly = null;
         System.gc();
+    }
+
+    private void initialiseLoadedHousehold(Household household) {
+        for (BenefitUnit benefitUnit : household.getBenefitUnits()) {
+            wealthModule.prepareBenefitUnit(benefitUnit);
+            for (Person person : benefitUnit.getMembers())
+                person.setAdditionalFieldsInInitialPopulation();
+            benefitUnit.initializeFields();
+        }
     }
 
     private void searchForClones(List<Household> householdList, boolean flagConsiderRegion, InitialPopulationFilter filter) {
@@ -3134,7 +3198,14 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 //	}
 
     public void setStartYear(Integer startYear) {
+        if (Objects.equals(this.startYear, startYear)) {
+            this.startYear = startYear;
+            return;
+        }
         this.startYear = startYear;
+        if (startYear != null) {
+            refreshEconomicTimeSeriesStartValues();
+        }
     }
 
     public void setEndYear(Integer endYear) {
@@ -3379,6 +3450,22 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         alignPopulation = flag;
     }
 
+    public Integer getPopulationAlignmentEndYear() {
+        return POPULATION_ALIGNMENT_END_YEAR;
+    }
+
+    public Integer getPOPULATION_ALIGNMENT_END_YEAR() {
+        return POPULATION_ALIGNMENT_END_YEAR;
+    }
+
+    public void setPopulationAlignmentEndYear(Integer year) {
+        POPULATION_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setPOPULATION_ALIGNMENT_END_YEAR(Integer year) {
+        POPULATION_ALIGNMENT_END_YEAR = year;
+    }
+
     public void setBequestSyntheticRecipientCount(int count) {
         bequestSyntheticRecipientCount = count;
         inheritanceModule.setSyntheticRecipientCount(count);
@@ -3392,8 +3479,52 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         alignCohabitation = flag;
     }
 
-    public void setAlignEducation(boolean flag) {
-        alignEducation = flag;
+    public Integer getFertilityAlignmentEndYear() {
+        return FERTILITY_ALIGNMENT_END_YEAR;
+    }
+
+    public Integer getFERTILITY_ALIGNMENT_END_YEAR() {
+        return FERTILITY_ALIGNMENT_END_YEAR;
+    }
+
+    public void setFertilityAlignmentEndYear(Integer year) {
+        FERTILITY_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setFERTILITY_ALIGNMENT_END_YEAR(Integer year) {
+        FERTILITY_ALIGNMENT_END_YEAR = year;
+    }
+
+    public Integer getInSchoolAlignmentEndYear() {
+        return IN_SCHOOL_ALIGNMENT_END_YEAR;
+    }
+
+    public Integer getIN_SCHOOL_ALIGNMENT_END_YEAR() {
+        return IN_SCHOOL_ALIGNMENT_END_YEAR;
+    }
+
+    public void setInSchoolAlignmentEndYear(Integer year) {
+        IN_SCHOOL_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setIN_SCHOOL_ALIGNMENT_END_YEAR(Integer year) {
+        IN_SCHOOL_ALIGNMENT_END_YEAR = year;
+    }
+
+    public Integer getCohabitationAlignmentEndYear() {
+        return PARTNERSHIP_ALIGNMENT_END_YEAR;
+    }
+
+    public Integer getPARTNERSHIP_ALIGNMENT_END_YEAR() {
+        return PARTNERSHIP_ALIGNMENT_END_YEAR;
+    }
+
+    public void setCohabitationAlignmentEndYear(Integer year) {
+        PARTNERSHIP_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setPARTNERSHIP_ALIGNMENT_END_YEAR(Integer year) {
+        PARTNERSHIP_ALIGNMENT_END_YEAR = year;
     }
 
     public void setAlignInSchool(boolean flag) {
@@ -3402,9 +3533,79 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     public boolean isAlignInSchool() { return alignInSchool;    }
 
+    public void setAlignRetirement(boolean flag) {
+        alignRetirement = flag;
+    }
+
+    public Integer getRetirementAlignmentEndYear() {
+        return RETIREMENT_ALIGNMENT_END_YEAR;
+    }
+
+    public Integer getRETIREMENT_ALIGNMENT_END_YEAR() {
+        return RETIREMENT_ALIGNMENT_END_YEAR;
+    }
+
+    public void setRetirementAlignmentEndYear(Integer year) {
+        RETIREMENT_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setRETIREMENT_ALIGNMENT_END_YEAR(Integer year) {
+        RETIREMENT_ALIGNMENT_END_YEAR = year;
+    }
+
+    public boolean isAlignRetirement() { return alignRetirement; }
+
     public boolean isAlignPopulation() { return alignPopulation; }
 
-    public boolean isAlignEducation() { return alignEducation; }
+    public Integer getEmploymentAlignmentEndYear() {
+        return EMPLOYMENT_ALIGNMENT_END_YEAR;
+    }
+
+    public Integer getEMPLOYMENT_ALIGNMENT_END_YEAR() {
+        return EMPLOYMENT_ALIGNMENT_END_YEAR;
+    }
+
+    public void setEmploymentAlignmentEndYear(Integer year) {
+        EMPLOYMENT_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setEMPLOYMENT_ALIGNMENT_END_YEAR(Integer year) {
+        EMPLOYMENT_ALIGNMENT_END_YEAR = year;
+    }
+
+    public void setAlignEmployment(boolean flag) {
+        alignEmployment = flag;
+    }
+
+    public Double getGdp() { return gdp; }
+    public void setGdp(Double gdp) { this.gdp = gdp; }
+
+    public Double getInflation() { return inflation; }
+    public void setInflation(Double inflation) { this.inflation = inflation; }
+
+    public Double getWageGrowth() { return wageGrowth; }
+    public void setWageGrowth(Double wageGrowth) { this.wageGrowth = wageGrowth; }
+
+    public Double getSavingReturns() { return savingReturns; }
+    public void setSavingReturns(Double savingReturns) { this.savingReturns = savingReturns; }
+
+    public Double getDebtCostLow() { return debtCostLow; }
+    public void setDebtCostLow(Double debtCostLow) { this.debtCostLow = debtCostLow; }
+
+    public Double getDebtCostHigh() { return debtCostHigh; }
+    public void setDebtCostHigh(Double debtCostHigh) { this.debtCostHigh = debtCostHigh; }
+
+    public Double getCarerHourlyWage() { return carerHourlyWage; }
+    public void setCarerHourlyWage(Double carerHourlyWage) { this.carerHourlyWage = carerHourlyWage; }
+
+    public Double getPensionReturns() { return pensionReturns; }
+    public void setPensionReturns(Double pensionReturns) { this.pensionReturns = pensionReturns; }
+
+    public Double getHousingReturns() { return housingReturns; }
+    public void setHousingReturns(Double housingReturns) { this.housingReturns = housingReturns; }
+
+    public Double getMortgageRates() { return mortgageRates; }
+    public void setMortgageRates(Double mortgageRates) { this.mortgageRates = mortgageRates; }
 
     public boolean isEnableIntertemporalOptimisations() { return enableIntertemporalOptimisations; }
 
@@ -3425,6 +3626,31 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         return lastInSchoolAdjustment;
     }
 
+    public double getRetirementAdjustment() {
+        return getRetirementAdjustment(year);
+    }
+
+    /**
+     * Shift to the R1a/R1b probit index applied by the Retirement process: 0 unless retirement alignment is on; the
+     * value solved for the year up to RETIREMENT_ALIGNMENT_END_YEAR; and the value of that last year afterwards.
+     */
+    public double getRetirementAdjustment(int year) {
+        if (!alignRetirement) {
+            return 0.0;
+        }
+        if (year > RETIREMENT_ALIGNMENT_END_YEAR) {
+            return getFrozenRetirementAdjustment();
+        }
+        return Parameters.getTimeSeriesValue(year, TimeSeriesVariable.RetirementAdjustment);
+    }
+
+    private double getFrozenRetirementAdjustment() {
+        if (lastRetirementAdjustment == null) {
+            lastRetirementAdjustment = Parameters.getTimeSeriesValue(RETIREMENT_ALIGNMENT_END_YEAR, TimeSeriesVariable.RetirementAdjustment);
+        }
+        return lastRetirementAdjustment;
+    }
+
     public double getPartnershipAdjustment() {
         return getPartnershipAdjustment(year);
     }
@@ -3441,7 +3667,12 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
     private double getFrozenPartnershipAdjustment() {
         if (lastPartnershipAdjustment == null) {
-            lastPartnershipAdjustment = Parameters.getAlignmentValue(PARTNERSHIP_ALIGNMENT_END_YEAR, AlignmentVariable.PartnershipAlignment);
+            // Alignment maps are created from the selected start year.  A run
+            // beginning after the alignment window therefore has no 2023 key;
+            // in that case there is no previously estimated adjustment to
+            // carry forward and the neutral adjustment is the correct value.
+            lastPartnershipAdjustment = Parameters.partnershipAlignAdjustment
+                    .getOrDefault(PARTNERSHIP_ALIGNMENT_END_YEAR, 0.0);
         }
         return lastPartnershipAdjustment;
     }

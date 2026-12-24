@@ -31,25 +31,35 @@ public void buildSchedule() {
 
     addEventToAllYears(Processes.StartYear);
 
+    if (enableIntertemporalOptimisations)
+        firstYearSched.addEvent(this, Processes.RationalOptimisation);
+
     addEventToAllYears(Processes.UpdateParameters);
     addEventToAllYears(Processes.GarbageCollection);
 
-    addCollectionEventToAllYears(benefitUnits, BenefitUnit.Processes.Update);
-    addCollectionEventToAllYears(persons, Person.Processes.Update);
+    if (enableIntertemporalOptimisations)
+        yearlySchedule.addCollectionEvent(benefitUnits, BenefitUnit.Processes.UpdateWealth);
+    yearlySchedule.addCollectionEvent(benefitUnits, BenefitUnit.Processes.Update);
+    yearlySchedule.addCollectionEvent(persons, Person.Processes.SnapshotPartnerEmployment);
+    yearlySchedule.addCollectionEvent(persons, Person.Processes.Update);
 
     // ...
 }
 
 ```
 
-The schedule distinguishes between two execution regimes. A first schedule is applied to the initial simulation year, when many individual attributes are inherited directly from the input data and only a subset of behavioural processes must be evaluated. A second schedule governs all subsequent years and is repeated at regular annual intervals until the end of the simulation horizon.
+This is the opening of `buildSchedule()`; later processes are omitted. `addEventToAllYears()` adds an event to both schedules, while the collection updates shown above belong only to the later-year schedule.
+
+The schedule distinguishes between two execution regimes. A first schedule is applied to the initial simulation year, when many individual attributes are inherited directly from the input data and only a subset of behavioural processes must be evaluated. A second schedule governs all subsequent years and is repeated at regular annual intervals until the end of the simulation horizon. The following excerpts show the group fields and the calls that schedule them:
 
 ``` java
+// Model fields:
 EventGroup firstYearSched = new EventGroup();
 EventGroup yearlySchedule = new EventGroup();
 
 // ...
 
+// Inside buildSchedule():
 getEngine().getEventQueue().scheduleOnce(firstYearSched, startYear, ordering);
 getEngine().getEventQueue().scheduleRepeat(yearlySchedule, startYear+1, ordering, 1.);
 ``` 

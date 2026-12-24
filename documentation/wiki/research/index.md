@@ -7,25 +7,56 @@ hide:
 
 <div class="research-page">
 <h1>Research</h1>
-<p class="research-page__intro">Selected research on the methods behind SimPaths and its applications to life course dynamics, social care and the health effects of tax and benefit policy.</p>
+<p class="research-page__intro">Publications on the methods behind SimPaths and research using the model.</p>
 
-<section class="research-primary" aria-labelledby="primary-reference">
-<div class="research-primary__label"><h2 id="primary-reference">The model paper</h2></div>
-  <article class="research-publication research-primary__paper">
-    <div class="research-publication__meta">
-      <time datetime="2025">2025</time>
-      <span>Journal article</span>
-    </div>
-    <div class="research-publication__details">
+<section class="research-primary" aria-label="Reference paper">
+  <article class="research-publication" data-citation-tools>
+    <div class="research-primary__paper">
+      <div class="research-publication__meta">
+        <time datetime="2025">2025</time>
+        <span id="primary-reference">Reference paper</span>
+      </div>
       <h3><a href="https://microsimulation.pub/articles/00318">SimPaths: an open-source microsimulation model for life course analysis</a></h3>
-      <p class="research-publication__source"><cite>International Journal of Microsimulation</cite>, 18(1), 95–133.</p>
-      <p class="research-publication__authors">Bronka P, van de Ven J, Kopasker D, Katikireddi SV, Richiardi M</p>
     </div>
+  <div class="sp-citation-tools">
+    <div class="research-primary__footer">
+      <div class="research-publication__details">
+        <p class="research-publication__source"><cite>International Journal of Microsimulation</cite>, 18(1), 95–133.</p>
+        <p class="research-publication__authors">Bronka P, van de Ven J, Kopasker D, Katikireddi SV, Richiardi M</p>
+      </div>
+      <div class="sp-citation-controls">
+        <div class="sp-citation-actions">
+          <button type="button" data-copy-citation="reference-citation" hidden>Copy citation</button>
+          <button type="button" data-citation-toggle aria-expanded="false" aria-controls="reference-bibtex" hidden>BibTeX</button>
+          <noscript><a href="https://microsimulation.pub/articles/00318.bib">Download BibTeX</a></noscript>
+        </div>
+        <span class="sp-citation-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <textarea id="reference-citation" class="sp-citation-fallback" aria-label="Citation to copy" readonly hidden>Bronka, P., van de Ven, J., Kopasker, D., Katikireddi, S. V. and Richiardi, M. (2025). SimPaths: An open-source microsimulation model for life course analysis. International Journal of Microsimulation, 18(1), 95–133. https://doi.org/10.34196/ijm.00318.</textarea>
+    <div id="reference-bibtex" class="sp-citation-panel" hidden>
+      <pre class="no-copy"><code id="reference-bibtex-text">@article{Bronka2025SimPaths,
+  author = {Bronka, Patryk and van de Ven, Justin and Kopasker, Daniel and Katikireddi, Srinivasa Vittal and Richiardi, Matteo},
+  title = {{SimPaths}: An open-source microsimulation model for life course analysis},
+  journal = {International Journal of Microsimulation},
+  year = {2025},
+  volume = {18},
+  number = {1},
+  pages = {95--133},
+  doi = {10.34196/ijm.00318},
+  url = {https://doi.org/10.34196/ijm.00318}
+}</code></pre>
+      <div class="sp-citation-actions">
+        <button type="button" data-copy-citation="reference-bibtex-text" hidden>Copy BibTeX</button>
+        <a href="https://microsimulation.pub/articles/00318.bib">Download .bib</a>
+      </div>
+    </div>
+  </div>
   </article>
 </section>
 
 <section class="research-list" aria-labelledby="further-references">
-<h2 id="further-references">Selected publications</h2>
+<h2 id="further-references">Publications</h2>
   <article class="research-publication" id="journal-articles">
     <div class="research-publication__meta">
       <time datetime="2025">2025</time>

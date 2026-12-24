@@ -82,15 +82,19 @@ class PageNavigationTest(unittest.TestCase):
         self.assertNotIn('rel="prev"', html)
         self.assertNotIn("<nav", self.render(reading_navigation={}))
 
-    def test_first_run_route_visits_data_overview_then_execution(self):
-        route = (("getting-started/index.md", "getting-started/environment-setup/"),
-                 ("getting-started/environment-setup.md", "getting-started/data/"),
-                 ("getting-started/data/index.md", "getting-started/first-simulation/"),
-                 ("getting-started/first-simulation.md", "user-guide/"))
+    def test_training_and_research_follow_separate_reading_routes(self):
+        chooser = (DOCS / "wiki/getting-started/index.md").read_text()
+        metadata = yaml.safe_load(chooser.split("---", 2)[1])
+        self.assertNotIn("<nav", self.render(reading_navigation=metadata["reading_navigation"]))
+        route = (("getting-started/environment-setup.md", "getting-started/first-simulation/"),
+                 ("getting-started/first-simulation.md", "user-guide/"),
+                 ("getting-started/data/index.md", "getting-started/data/initial-population-uk/"),
+                 ("getting-started/data/initial-population-uk.md", "getting-started/data/tax-benefit-donors-uk/"),
+                 ("getting-started/data/tax-benefit-donors-uk.md", "user-guide/single-runs/"))
         for source, destination in route:
             metadata = yaml.safe_load((DOCS / "wiki" / source).read_text().split("---", 2)[1])
             html = self.render(reading_navigation=metadata["reading_navigation"])
-            self.assertIn(f'href="/preview/{destination}"', html)
+            self.assertIn(f'href="/preview/{destination}" rel="next"', html)
 
     def test_pager_is_after_content_and_not_inside_the_site_footer(self):
         main = (DOCS / "overrides/main.html").read_text()

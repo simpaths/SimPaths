@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sp-motion-diagram sp-motion-diagram--connected-domains-mobile sp-feature-diagram--mobile" viewBox="0 0 680 640" role="img" aria-labelledby="connected-domains-mobile-title" aria-describedby="connected-domains-mobile-desc">
+<title id="connected-domains-mobile-title">Connected life domains and policies</title>
+<desc id="connected-domains-mobile-desc">A conceptual overview of connected life domains. Selected two-way relationships connect work with family, health and income; family with health and income; health with income; human capital with work; and wealth with income. Human capital also enters wealth modelling, shown by a one-way arrow. Policies sit in the centre as the context for these life domains, not an additional life domain or a process through which every relationship must pass. The selection is not a complete map of model equations or their execution order. Wealth links depend on the specification. Blue connects human capital, work, family and health; green marks connections involving income or wealth. Colour groups relationships and does not indicate their strength or importance. Brief moving highlights follow the arrows on three selected connections: both directions between work and income and between family and health, and one direction from human capital to wealth. Their timing and selection are illustrative, not a model process sequence or a measure of effect strength. The complete diagram remains visible throughout and when motion is reduced.</desc>
+<style>
+.sp-motion-diagram--connected-domains-mobile text {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-anchor:middle;fill:#25362f;}
+svg.sp-motion-diagram--connected-domains-mobile text.label {font-size:calc(var(--sp-diagram-label,17px) * 1.06);font-weight:600;letter-spacing:-.3px;fill:#175c96;}
+svg.sp-motion-diagram--connected-domains-mobile text.axis-label {font-size:calc(var(--sp-diagram-axis,13px) * .92);fill:#626f6a;}
+svg.sp-motion-diagram--connected-domains-mobile text.note {font-size:calc(var(--sp-diagram-note,14px) * .95);fill:#536574;}
+.sp-motion-diagram--connected-domains-mobile .tone-social {--line-colour:#4673a3;--trace-colour:#0f5499;}
+.sp-motion-diagram--connected-domains-mobile .tone-financial {--line-colour:#4b8067;--trace-colour:#245c43;}
+.sp-motion-diagram--connected-domains-mobile .relationship {fill:none;stroke:var(--line-colour);stroke-width:2.1;stroke-linecap:round;}
+svg.sp-motion-diagram--connected-domains-mobile .financial text.label {fill:#30644e;}
+svg.sp-motion-diagram--connected-domains-mobile .policy text.label {fill:#8a6a24;font-weight:500;font-size:calc(var(--sp-diagram-label,17px) * .96);letter-spacing:-.2px;}
+.sp-motion-diagram--connected-domains-mobile .flow-trace[data-trace] {fill:none;stroke:var(--trace-colour);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:.12 1;stroke-dashoffset:.12;opacity:0;transition:none;pointer-events:none;}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-js .sp-motion-diagram--connected-domains-mobile .flow-trace.is-tracing {animation:sp-connected-domains-mobile-trace 1200ms linear var(--trace-delay,0ms) both;}
+}
+@keyframes sp-connected-domains-mobile-trace {
+  0% {stroke-dashoffset:.12;opacity:0;}
+  12%,82% {opacity:1;}
+  100% {stroke-dashoffset:-1;opacity:0;}
+}
+@media print {
+  .sp-motion-diagram--connected-domains-mobile .flow-trace[data-trace] {display:none;}
+}
+</style>
+<defs>
+<marker id="connected-domains-mobile-social-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#4673a3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="connected-domains-mobile-financial-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#4b8067" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g aria-hidden="true">
+<path class="relationship tone-social" data-relationship="work-family" d="M430 95C478 100 524 125 548 148" marker-end="url(#connected-domains-mobile-social-arrow)" marker-start="url(#connected-domains-mobile-social-arrow)"/>
+<path class="relationship tone-social" data-relationship="family-health" d="M582 228C598 267 598 321 582 354" marker-end="url(#connected-domains-mobile-social-arrow)" marker-start="url(#connected-domains-mobile-social-arrow)"/>
+<path class="relationship tone-financial" data-relationship="income-health" d="M428 490C480 485 520 460 545 434" marker-end="url(#connected-domains-mobile-financial-arrow)" marker-start="url(#connected-domains-mobile-financial-arrow)"/>
+<path class="relationship tone-financial" data-relationship="wealth-income" d="M135 434C160 460 200 485 252 490" marker-end="url(#connected-domains-mobile-financial-arrow)" marker-start="url(#connected-domains-mobile-financial-arrow)"/>
+<path class="relationship tone-financial" data-relationship="human-capital-wealth" d="M98 228C82 267 82 321 98 354" marker-end="url(#connected-domains-mobile-financial-arrow)"/>
+<path class="relationship tone-social" data-relationship="human-capital-work" d="M132 120C160 100 215 90 250 95" marker-end="url(#connected-domains-mobile-social-arrow)" marker-start="url(#connected-domains-mobile-social-arrow)"/>
+<path class="relationship tone-social" data-relationship="health-work" d="M380 123C448 166 482 266 528 354" marker-end="url(#connected-domains-mobile-social-arrow)" marker-start="url(#connected-domains-mobile-social-arrow)"/>
+<path class="relationship tone-financial" data-relationship="family-income" d="M535 228C500 307 447 418 386 460" marker-end="url(#connected-domains-mobile-financial-arrow)" marker-start="url(#connected-domains-mobile-financial-arrow)"/>
+<path class="relationship tone-financial" data-relationship="work-income" d="M300 123C206 213 220 385 302 460" marker-end="url(#connected-domains-mobile-financial-arrow)" marker-start="url(#connected-domains-mobile-financial-arrow)"/>
+</g>
+<g class="domain-flow" aria-hidden="true">
+<path class="flow-trace tone-financial" data-flow-pair="work-income" data-flow-direction="forward" d="M300 123C206 213 220 385 302 460" pathLength="1" data-trace="1 2" style="--trace-delay:0ms"/>
+<path class="flow-trace tone-social" data-flow-pair="family-health" data-flow-direction="reverse" d="M582 354C598 321 598 267 582 228" pathLength="1" data-trace="1 2" style="--trace-delay:350ms"/>
+<path class="flow-trace tone-financial" data-flow-pair="human-capital-wealth" data-flow-direction="forward" d="M98 228C82 267 82 321 98 354" pathLength="1" data-trace="1 2" style="--trace-delay:700ms"/>
+<path class="flow-trace tone-financial" data-flow-pair="work-income" data-flow-direction="reverse" d="M302 460C220 385 206 213 300 123" pathLength="1" data-trace="1 2" style="--trace-delay:1700ms"/>
+<path class="flow-trace tone-social" data-flow-pair="family-health" data-flow-direction="forward" d="M582 228C598 267 598 321 582 354" pathLength="1" data-trace="1 2" style="--trace-delay:2050ms"/>
+</g>
+<g data-domain="work" class="domain"><text class="label" x="340" y="96">Work</text></g>
+<g data-domain="family" class="domain"><text class="label" x="550" y="200">Family</text></g>
+<g data-domain="health" class="domain"><text class="label" x="550" y="406">Health</text></g>
+<g data-domain="income" class="domain financial"><text class="label" x="340" y="512">Income</text></g>
+<g data-domain="wealth" class="domain financial"><text class="label" x="130" y="406">Wealth</text></g>
+<g data-domain="human-capital" class="domain"><text class="label" x="130" y="172">Human</text><text class="label" x="130" y="210">capital</text></g>
+<g class="policy"><text class="label" x="340" y="294">Policies</text></g>
+<text class="note" x="340" y="590">Earlier circumstances</text><text class="note" x="340" y="620">shape later outcomes</text></svg>

@@ -28,7 +28,7 @@
 * - 2015 may be retained as a survey benchmark; existing simulated consumption
 *   validation starts in 2016 because simulated 2015 consumption is initialised.
 *******************************************************************************/
-version 18
+version 17
 set more off
 args source_dir target_dir first_year last_year
 

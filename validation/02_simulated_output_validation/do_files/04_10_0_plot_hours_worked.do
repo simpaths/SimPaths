@@ -36,11 +36,11 @@ set seed  12345
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Compute mean
@@ -49,7 +49,7 @@ collapse (mean) valid_labHrsWorkWeek [aw = dwt], by(year)
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample
@@ -58,7 +58,7 @@ keep if inrange(demAge,16,65)
 rename sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 * Compute mean and sd 
 collapse (mean) sim_labHrsWorkWeek, by(run year)
@@ -106,11 +106,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge demMaleFlag using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Compute mean 
@@ -120,11 +120,11 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge demMaleFlag using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample 
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)		
 
 * Compute mean and sd
@@ -203,11 +203,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,75)
 
 * Compute mean
@@ -216,14 +216,14 @@ collapse (mean) valid_labHrsWorkWeek [aw = dwt], by(year)
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample
 keep if inrange(demAge,16,75)		
 		
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 * Compute mean and sd 
 collapse (mean) sim_labHrsWorkWeek, by(run year)
@@ -270,11 +270,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge demMaleFlag using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,75)
 
 * Compute mean 
@@ -284,11 +284,11 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge demMaleFlag using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample 
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,75)		
 
 * Compute mean and sd
@@ -370,11 +370,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Prepare info needed for dynamic y axis labels 
@@ -397,17 +397,17 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4
+drop labC5
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 idPers sim_labHrsWorkWeek demAge using ///
+use run year labC5 idPers sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)
 
 * Combine datasets
@@ -472,11 +472,11 @@ forval year = `min_year'/`max_year' {
 * Female 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demMaleFlag demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demMaleFlag demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 0 
 keep if inrange(demAge,16,65)
 
@@ -500,17 +500,17 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run idPers year labC4 demMaleFlag sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 demMaleFlag sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if demMaleFlag == 0
 keep if inrange(demAge,16,65)
 
@@ -574,11 +574,11 @@ forval year = `min_year'/`max_year' {
 * Male 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demMaleFlag  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demMaleFlag  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 1 
 keep if inrange(demAge,16,65)
 
@@ -602,17 +602,17 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run idPers year labC4 demMaleFlag sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 demMaleFlag sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if demMaleFlag == 1
 keep if inrange(demAge,16,65)
 
@@ -680,11 +680,11 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,75)
 
 * Prepare info needed for dynamic y axis labels 
@@ -707,17 +707,17 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4
+drop labC5
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 idPers sim_labHrsWorkWeek demAge using ///
+use run year labC5 idPers sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,75)
 
 * Combine datasets
@@ -788,15 +788,15 @@ graph drop _all
 ********************************************************************************
 
 * Estimate parameters of truncated log normal distribution fit to UKHLS
-use year dwt labC4 valid_labHrsWorkWeek  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
 keep if inrange(demAge,16,65)
-keep if labC4 == 1
+keep if labC5 == 1
 //remove those that report working very low >0 valid_labHrsWorkWeek 
 
-drop labC4 
+drop labC5 
 
 * Keep those in top valid_labHrsWorkWeek category 
 keep if valid_labHrsWorkWeek >= 50 & valid_labHrsWorkWeek != . 
@@ -833,13 +833,13 @@ local median_est = exp(`mu_hat')
 local mean_est = exp(`mu_hat' + `sigma_hat'^2/2)
 
 * Generate new values directly in simulated dataset
-use run idPers year labC4 sim_labHrsWorkWeek using ///
+use run idPers year labC5 sim_labHrsWorkWeek using ///
 	"$dir_data/simulation_sample.dta", clear
 
 rename sim_labHrsWorkWeek labHrsWorkWeek
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 * Observations to be adjusted  
 gen top = 1 if labHrsWorkWeek > 35  
@@ -869,11 +869,11 @@ save "$dir_data/simulation_sample_hrs_adjusted.dta", replace
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Compute mean
@@ -882,7 +882,7 @@ collapse (mean) valid_labHrsWorkWeek [aw = dwt], by(year)
 save "$dir_data/temp_valid_mean.dta", replace
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample
@@ -895,7 +895,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 * Compute mean and sd 
 collapse (mean) sim_labHrsWorkWeek, by(run year)
@@ -944,11 +944,11 @@ graph export ///
 * Males
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge demMaleFlag using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 
 keep if inrange(demAge,16,65)
 keep if demMaleFlag == 1
@@ -960,7 +960,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge demMaleFlag using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -972,7 +972,7 @@ rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Select sample 
 keep if  demMaleFlag == 1
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)		
 
 * Compute mean and sd
@@ -1016,11 +1016,11 @@ graph export ///
 * Females 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek  demAge demMaleFlag using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 keep if demMaleFlag == 0
 
@@ -1031,7 +1031,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge demMaleFlag using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample
@@ -1046,7 +1046,7 @@ rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Select sample
 keep if demMaleFlag == 0
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 * Compute mean and sd
 collapse (mean) sim_labHrsWorkWeek, by(run year)
@@ -1096,11 +1096,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Prepare info needed for dynamic y axis labels 
@@ -1122,13 +1122,13 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4
+drop labC5
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 idPers sim_labHrsWorkWeek demAge using ///
+use run year labC5 idPers sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 	
 
@@ -1140,7 +1140,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)
 
 * Combine datasets
@@ -1204,11 +1204,11 @@ forval year = `min_year'/`max_year' {
 * Female 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demMaleFlag  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demMaleFlag  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 0 
 keep if inrange(demAge,16,65)
 
@@ -1231,13 +1231,13 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run idPers year labC4 demMaleFlag sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 demMaleFlag sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -1248,7 +1248,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 	
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if  demMaleFlag == 0
 keep if inrange(demAge,16,65)
 
@@ -1311,11 +1311,11 @@ forval year = `min_year'/`max_year' {
 * Male 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demMaleFlag  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demMaleFlag  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 1 
 keep if inrange(demAge,16,65)
 
@@ -1338,13 +1338,13 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run idPers year labC4 demMaleFlag sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 demMaleFlag sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -1355,7 +1355,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if  demMaleFlag == 1
 keep if inrange(demAge,16,65)
 
@@ -1426,15 +1426,15 @@ graph drop _all
 ********************************************************************************
 /*
 * Load data  
-use year dwt labC4 valid_labHrsWorkWeek  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
 keep if inrange(demAge,16,65)
-keep if labC4 == 1
+keep if labC5 == 1
 //remove those that report working very low >0 valid_labHrsWorkWeek 
 
-drop labC4 
+drop labC5 
 
 save "$dir_data/temp_valid_stats.dta", replace
 
@@ -1496,14 +1496,14 @@ twoway (histogram valid_labHrsWorkWeek, fraction color(ltblue)) ///
 
 ** Apply to simulated data 
 * Load simulation data 
-use run idPers year labC4 sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 rename sim_labHrsWorkWeek labHrsWorkWeek
 
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed" & inrange(demAge,16,65)
+keep if labC5 == "EmployedOrSelfEmployed" & inrange(demAge,16,65)
 
 * Observations to be adjusted  
 gen top = 1 if labHrsWorkWeek > 35  
@@ -1575,11 +1575,11 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 
 keep if inrange(demAge,16,65)
 
@@ -1589,7 +1589,7 @@ collapse (mean) valid_labHrsWorkWeek [aw = dwt], by(year)
 save "$dir_data/temp_valid_stats.dta", replace
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample
@@ -1604,7 +1604,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 twoway hist sim_labHrsWorkWeek
 
@@ -1655,11 +1655,11 @@ graph export ///
 * Males
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek  demAge demMaleFlag using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 
 keep if inrange(demAge,16,65)
 keep if demMaleFlag == 1
@@ -1671,7 +1671,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge demMaleFlag using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -1686,7 +1686,7 @@ twoway hist sim_labHrsWorkWeek
 
 * Select sample 
 keep if  demMaleFlag == 
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)		
 
 * Compute mean and sd
@@ -1731,11 +1731,11 @@ graph export ///
 * Females 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demAge demMaleFlag using ///
+use year dwt labC5 valid_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 keep if demMaleFlag == 0
 
@@ -1746,7 +1746,7 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year idPers labC4 sim_labHrsWorkWeek demAge demMaleFlag using ///
+use run year idPers labC5 sim_labHrsWorkWeek demAge demMaleFlag using ///
 	"$dir_data/simulation_sample.dta", clear
 		
 * Select sample
@@ -1761,7 +1761,7 @@ rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Select sample
 keep if  demMaleFlag == 0
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)	
 
 twoway hist sim_labHrsWorkWeek
@@ -1814,11 +1814,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if inrange(demAge,16,65)
 
 * Prepare info needed for dynamic y axis labels 
@@ -1840,17 +1840,17 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4
+drop labC5
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run year labC4 idPers sim_labHrsWorkWeek demAge using ///
+use run year labC5 idPers sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 	
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if inrange(demAge,16,65)
 	
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -1924,11 +1924,11 @@ forval year = `min_year'/`max_year' {
 * Female 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demMaleFlag  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demMaleFlag  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 0 
 keep if inrange(demAge,16,65)
 
@@ -1952,13 +1952,13 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run idPers year labC4 demMaleFlag sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 demMaleFlag sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -1970,7 +1970,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 	
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if  demMaleFlag == 0
 keep if inrange(demAge,16,65)
 
@@ -2033,11 +2033,11 @@ forval year = `min_year'/`max_year' {
 * Male 
 
 * Prepare validation data
-use year dwt labC4 valid_labHrsWorkWeek demMaleFlag  demAge using ///
+use year dwt labC5 valid_labHrsWorkWeek demMaleFlag  demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 keep if demMaleFlag == 1 
 keep if inrange(demAge,16,65)
 
@@ -2061,13 +2061,13 @@ forval year = `min_year'/`max_year' {
 
 }
 
-drop labC4 demMaleFlag
+drop labC5 demMaleFlag
 
 save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare simulated data
-use run idPers year labC4 demMaleFlag sim_labHrsWorkWeek demAge using ///
+use run idPers year labC5 demMaleFlag sim_labHrsWorkWeek demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Merge in new valid_labHrsWorkWeek worked for top category using log normal distribution
@@ -2079,7 +2079,7 @@ rename sim_labHrsWorkWeek sim_labHrsWorkWeek_orig
 rename new_sim_labHrsWorkWeek sim_labHrsWorkWeek
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 keep if  demMaleFlag == 1
 keep if inrange(demAge,16,65)
 

@@ -1,6 +1,24 @@
 # The JAS-mine Statistical Package
 
-In SimPaths, `SimPathsCollector` builds and exports summary statistics, while `SimPathsObserver` supplies live charts. See [Statistical display](../overview/modules/statistical-display.md) for run settings and the [collector source](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsCollector.java) for the current implementations. The examples below explain JAS-mine concepts; generic agent and statistic names are not SimPaths configuration keys.
+In SimPaths, `SimPathsCollector` builds and exports summary statistics, while `SimPathsObserver` supplies live charts. See [Statistical display](../overview/modules/statistical-display.md) for run settings and the [collector source](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsCollector.java) for the current implementations. The examples below explain JAS-mine concepts; generic agent and statistic names are not SimPaths configuration keys.
+
+## Current collector API
+
+SimPaths' current collector uses `microsim.dev.statistics.CrossSection` and `Stats`. For example, given a `SimPathsModel model`, an unweighted mean age can be calculated as follows:
+
+```java
+import microsim.dev.statistics.CrossSection;
+import microsim.dev.statistics.Stats;
+
+var ages = new CrossSection<>(model::getPersons, Person::getDemAge);
+double meanAge = new Stats(ages.get()).mean();
+```
+
+`model::getPersons` supplies the current population when the cross section is read. Call `ages.get()` again when recalculating the statistic after a model update. This example does not apply survey weights or eligibility filters; those belong to the statistic's definition. The collector's earnings statistics show how to combine this API with `FilteredCollection` and process-specific filters.
+
+The remaining sections explain the older `microsim.statistics` API. Its `Series`, `CrossSection`, `ICollectionFilter` and array/trace-function classes are still present in JAS-mine `5.2.0`, but are deprecated for removal. Use the current collector API for new statistics; the legacy examples below are useful when reading existing code. Do not mix the two different `CrossSection` imports.
+
+## Legacy statistics API
 
 The statistics package is the built-in library of JAS-mine specifically designed to collect data in a simulation context. Since data sets collected from simulations are frequently updated and sometimes data structures change at runtime, the code is optimized to reduce memory occupancy and CPU time consumption.
 
@@ -18,67 +36,68 @@ In order to compute statistics, a statistical object must be able to dynamically
 
 The easiest solution to solve this problem is the use of reflectors, which are provided by the reflectors package. These classes use Java Reflection to inspect dynamically the target objects' structure and data.
 
-Let's consider an example. An agent represented by the class `MyAgent` contains two integer variables called `age` and `income`, as described by the following code:
+Let's consider an example. An agent represented by the class `MyAgent` contains an integer `age` and a double `income`, as described by the following code:
 ```java
-public class MyAgent {   
-  
-    int age;   
-    double income;   
-  
+public class MyAgent {
+
+    int age;
+    double income;
+
 }
 ```
 
 Suppose that the user needs to create a series containing readings from the variable `income` for this agent. A typical instruction would be:
 ```java
-MyAgent myAgent = new MyAgent();   
+MyAgent myAgent = new MyAgent();
 Series.Double seriesIncome = new Series.Double(myAgent, "income", false);
 ```
 
 The last argument, `false`, signals that the value is not obtained from a method but must be retrieved using reflection. The constructor of the `Series.Double` class then automatically creates a `DoubleInvoker` object that reads the `income` variable within an instance of the `MyAgent` class. This way, every time the series is updated (with the `updateSource()` method, see below), the current value of the agent's income is appended to the `seriesIncome` internal data array.
 
-The reflection mechanism is very simple and elegant but, unfortunately, very inefficient, since it is about 20 time slower than a native direct access! So, in order to increase the speed, we need to access objects natively.
+Implementing a source interface provides direct access without reflection. This can be useful when values are collected frequently.
 
 JAS-mine defines a method for direct access, based on the `I*Source` and `I*ArraySource` interfaces, where the \* corresponds to the type of data to be provided:
 
 | **Single value output** | **Multiple value output (array)** |
 | --- | --- |
-| [IDoubleSource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/IDoubleSource.html) | [IDoubleArraySource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/IDoubleArraySource.html) |
-| [IFloatSource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/IFloatSource.html) | [IFloatArraySource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/IFloatArraySource.html) |
-| [ILongSource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/ILongSource.html) | [ILongArraySource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/ILongArraySource.html) |
-| [IIntSource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/IIntSource.html) | [IIntArraySource](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/IIntArraySource.html) |
+| [IDoubleSource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/IDoubleSource.java) | [IDoubleArraySource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/IDoubleArraySource.java) |
+| [IFloatSource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/IFloatSource.java) | [IFloatArraySource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/IFloatArraySource.java) |
+| [ILongSource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/ILongSource.java) | [ILongArraySource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/ILongArraySource.java) |
+| [IIntSource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/IIntSource.java) | [IIntArraySource](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/IIntArraySource.java) |
 
 Each object containing interesting data to be collected should therefore implement one or more of these interfaces, according to the data type.
 
 In order to use these interfaces to natively access data inside the `MyAgent` class, the code has to be modified as follows:
 ```java
-public class MyAgent implements IDoubleSource {   
-  
-    public enum Variables {   
-        Income;   
-    }   
-    int age;   
-    double income;   
-  
-    public double getDblValue(Enum<?> variable) {   
-  
-        if (variable.equals(Variables.Income))   
-            return income;   
-        else   
-            throw new IllegalArgumentException("Unsupported variable");   
-  
-    }   
+public class MyAgent implements IDoubleSource {
+
+    public enum Variables {
+        Income;
+    }
+    int age;
+    double income;
+
+    @Override
+    public double getDoubleValue(Enum<?> variable) {
+
+        if (variable.equals(Variables.Income))
+            return income;
+        else
+            throw new IllegalArgumentException("Unsupported variable");
+
+    }
 }
 ```
 
 The series object previously defined can be now created using the following instructions:
 ```java
-MyAgent myAgent = new MyAgent();   
-Series series = new Series.Integer(myAgent, MyAgent.Variables.Income);
+MyAgent myAgent = new MyAgent();
+Series.Double series = new Series.Double(myAgent, MyAgent.Variables.Income);
 ```
 
-This way, the series object will now access the target object's variables through its `IDoubleSource` interface, simply by passing to its `getIntValue` method the right enum (`MyAgent.Variables.Income`).
+The series accesses the target object's `IDoubleSource` interface by passing `MyAgent.Variables.Income` to `getDoubleValue()`.
 
-Although boring, this mechanism is more efficient than the previous one, and it is recommended for 'large' (or 'long') simulations. However, the choice between using the reflection or the native access is left to the user.
+Within this legacy API, the source interface avoids reflective field lookup. For new collector code, use the current API shown above.
 
 
 ## 2. Series and time series
@@ -118,43 +137,59 @@ If the user wants to collect data only from agents with particular characteristi
 
 If, for instance, we would like to compute the average income of the only "adult" agents in the agent list, we have to define a filter as follows:
 ```java
-public class Filter implements ICollectionFilter {   
-  
-    public boolean isFiltered(Object object) {   
-  
-        return ( ((MyAgent) object).age >= 18 );   
-  
-    }   
+public class Filter implements ICollectionFilter {
+
+    public boolean isFiltered(Object object) {
+
+        return ( ((MyAgent) object).age >= 18 );
+
+    }
 }
 ```
 
-Passing an instance of the `Filter` class to the cross section, we will obtain an array representing the age of the "adult" agents only.
+For a `List<MyAgent> agentList`, pass the filter to an income cross section:
+
+```java
+CrossSection.Double adultIncome =
+    new CrossSection.Double(agentList, MyAgent.Variables.Income);
+adultIncome.setFilter(new Filter());
+```
+
+This collects income for adult agents only. Statistics filters use `ICollectionFilter`; the alignment library's filter argument instead accepts a Java `Predicate`.
 
 
 ## 4. Functions
 
 A data source can be processed by a `*Function` object, which applies the function and return a value, via an `I*Source` interface.
 
-The functions contained by the `it.zero11.microsim.statistics.functions` package are divided in two main groups:
+The functions contained by the `microsim.statistics.functions` package are divided in two main groups:
 
 1. The `*ArrayFunction` objects work with `I*ArraySource` sources which are refreshed at every `updateSource()` call.
-2. The `*TraceFunction` objects work with single value sources (`I*Source`). Obviously a single value cannot be used to create a statistics, so these functions trace the value over time. For instance, the `MeanTraceFunction` computes the average value, by storing the sum and the count of the values it receives over time.
+2. The `*TraceFunction` objects work with single value sources (`I*Source`) and accumulate statistics over time. For example, `MultiTraceFunction.Double` tracks the mean alongside other summary measures of a double-valued source.
 
 As an example, the following table describes some Array functions which operate on array of source values:
 
+<div class="technical-table" role="region" aria-label="Array functions and descriptions" tabindex="0" markdown="1">
+
 | **Function** | **Description** |
 | --- | --- |
-| [MinArrayFunction](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/functions/MinArrayFunction.html) | Finds the lowest value in the array. |
-| [MaxArrayFunction](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/functions/MaxArrayFunction.html) | Finds the highest value in the array. |
-| [MeanVarianceArrayFunction](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/functions/MeanVarianceArrayFunction.html) | Computes the average and the variance for the values in the array. |
+| [MinArrayFunction](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/functions/MinArrayFunction.java) | Finds the lowest value in the array. |
+| [MaxArrayFunction](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/functions/MaxArrayFunction.java) | Finds the highest value in the array. |
+| [MeanVarianceArrayFunction](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/functions/MeanVarianceArrayFunction.java) | Computes the average and the variance for the values in the array. |
+
+</div>
 
 Finally, the following table gives an example of Trace functions which operate on single source values over time:
 
+<div class="technical-table" role="region" aria-label="Trace functions and descriptions" tabindex="0" markdown="1">
+
 | **Function** | **Description** |
 | --- | --- |
-| [MinTraceFunction](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/functions/MinTraceFunction.html) | Checks the source value over time keeping the lowest value ever received. |
-| [MaxTraceFunction](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/functions/MaxTraceFunction.html) | Checks the source value over time keeping the highest value ever received. |
-| [MultiTraceFunction](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/microsim/statistics/functions/MultiTraceFunction.html) | Computes the minimum, maximum, sum, mean and variance of the present and past readings by storing the sums and the count of the values received over time. |
+| [MinTraceFunction](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/functions/MinTraceFunction.java) | Checks the source value over time keeping the lowest value ever received. |
+| [MaxTraceFunction](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/functions/MaxTraceFunction.java) | Checks the source value over time keeping the highest value ever received. |
+| [MultiTraceFunction](https://github.com/jasmineRepo/JAS-mine-core/blob/5.2.0/src/main/java/microsim/statistics/functions/MultiTraceFunction.java) | Computes the minimum, maximum, sum, mean and variance of the present and past readings by storing the sums and the count of the values received over time. |
+
+</div>
 
 
 ## 5. The encapsulation system
@@ -180,8 +215,8 @@ The figure below shows how to build the moving average computer:
 
 Don't worry! The code to build this operation is simpler than its visual representation, as shown by the following instructions:
 ```java
-CrossSection.Double crossIncome = new CrossSection.Double(agentList, "income", false);  
-Series.Double seriesMeanIncome = new Series.Double(new MeanFunction(csIncome));  
+CrossSection.Double crossIncome = new CrossSection.Double(agentList, MyAgent.class, "income", false);
+Series.Double seriesMeanIncome = new Series.Double(new MeanArrayFunction(crossIncome));
 MovingAverageArrayFunction fMAIncome = new MovingAverageArrayFunction(seriesMeanIncome, 3 /*moving average window*/);
 ```
 
@@ -192,11 +227,11 @@ If user had to update all the elements in the encapsulation system, the system w
 
 Fortunately, JAS-mine automatically updates all statistical objects, using the `IUpdatableSource` interface. Each statistical object that retrieves data from an `I*Source` object checks if the source implements the `IUpdatableSource` interface and, if it does, updates it before reading the data.
 
-Through this method, each object in the stack is recursively updated. This makes statistics very easy to manage, but it may cause some problems when the same source is used more than once in the stack, as it would be updated twice or more. Imagine a situation in which a time series is forced to be updated twice in the same simulation step: it would append twice the current data. Even worse, if a series included in a `TimeSeries` object is updated twice in the same simulation step, it will go out of synchronization with the `TimeSeries`, and result in a compilation error.
+Through this method, each object in the stack is recursively updated. If the same source is used more than once, repeated updates could append duplicate readings or put a series out of step with its `TimeSeries`. This concerns runtime collection, not Java compilation.
 
 JAS-mine takes care of this problem by checking the simulation time before invoking the `updateSource()`, and ignoring objects which have been already updated. Obviously this choice does not permit to refresh data more than once per simulation step. In order to bypass this constraint, the user has to explicitly set to false the `checkingTime` property of the statistical object:
 ```java
-Series.Long s = new Series.Long(anAgent, "aLongVariable", false);   
+Series.Double s = new Series.Double(myAgent, MyAgent.Variables.Income);
 s.setCheckingTime(false);
 ```
 

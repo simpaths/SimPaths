@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sp-motion-diagram sp-method sp-motion-diagram--tax-mobile sp-feature-diagram--mobile" viewBox="0 0 360 466" role="img" aria-labelledby="tax-mobile-title" aria-describedby="tax-mobile-desc">
+  <title id="tax-mobile-title">From policy and circumstances to disposable income</title>
+  <desc id="tax-mobile-desc">Tax–benefit rules are represented through precomputed UKMOD results for the UK and EUROMOD results for European country models. SimPaths uses this information with earnings, working hours and family circumstances to estimate disposable income: income after taxes, including benefits. The relationship is re-evaluated as circumstances change and for employment alternatives when labour choice is modelled. This is a conceptual map, not a literal runtime call to UKMOD or EUROMOD, a full accounting formula or a diagram of the donor-matching implementation.</desc>
+  <defs>
+    <marker id="tax-mobile-policy-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#8a6a24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="tax-mobile-income-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#30644e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <g aria-hidden="true" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" fill="#25362f">
+    <text class="heading" x="180" y="23">Policy and circumstances</text>
+    <text class="heading" x="180" y="52">shape disposable income</text>
+    <text class="label" x="90" y="145" fill="#175c96">Household</text>
+    <text class="label" x="90" y="169" fill="#175c96">circumstances</text>
+    <text class="note" x="90" y="198">Earnings · hours</text>
+    <text class="note" x="90" y="220">Family situation</text>
+    <text class="label" x="270" y="86" fill="#8a6a24">Policy rules</text>
+    <path class="route" fill="none" stroke="#8a6a24" d="M270 99V121" marker-end="url(#tax-mobile-policy-arrow)"/>
+    <path class="trace" fill="none" stroke="#8a6a24" d="M270 99V121" pathLength="1" data-trace="0 1 2"/>
+    <text class="label" x="270" y="145" fill="#8a6a24">Precomputed</text>
+    <text class="label" x="270" y="169" fill="#8a6a24">results</text>
+    <text class="note" x="270" y="198">UKMOD / EUROMOD</text>
+    <path class="route" fill="none" stroke="#175c96" d="M90 252V278Q90 290 102 290H180"/>
+    <path class="trace" fill="none" stroke="#175c96" d="M90 252V278Q90 290 102 290H180" pathLength="1" data-trace="1 2"/>
+    <path class="route" fill="none" stroke="#8a6a24" d="M270 252V278Q270 290 258 290H180"/>
+    <path class="trace" fill="none" stroke="#8a6a24" d="M270 252V278Q270 290 258 290H180" pathLength="1" data-trace="1 2"/>
+    <path class="route" fill="none" stroke="#30644e" d="M180 290V309" marker-end="url(#tax-mobile-income-arrow)"/>
+    <path class="trace" fill="none" stroke="#30644e" d="M180 290V309" pathLength="1" data-trace="1 2"/>
+    <circle class="junction" color="#175c96" cx="90" cy="243" r="6" data-emphasize="1 2"/>
+    <circle class="junction" color="#8a6a24" cx="270" cy="243" r="6" data-emphasize="0 1 2"/>
+    <text class="heading" x="180" y="341" fill="#30644e">Estimated disposable income</text>
+    <text class="note" x="180" y="372">Income after taxes,</text>
+    <text class="note" x="180" y="394">including benefits</text>
+    <text class="note" x="180" y="444">Re-evaluated as circumstances change.</text>
+  </g>
+</svg>

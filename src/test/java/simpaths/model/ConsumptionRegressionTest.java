@@ -5,7 +5,7 @@ import microsim.data.excel.ExcelAssistant;
 import microsim.statistics.regression.LinearRegression;
 import org.junit.jupiter.api.Test;
 import simpaths.data.Parameters;
-import simpaths.model.enums.Les_c4;
+import simpaths.model.enums.Les_c5;
 
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
@@ -26,7 +26,7 @@ class ConsumptionRegressionTest {
         BenefitUnit bu = mock(BenefitUnit.class);
         Person ref = mock(Person.class);
         when(ref.getDemAge()).thenReturn(age);
-        when(ref.getLabC4()).thenReturn(student ? Les_c4.Student : Les_c4.NotEmployed);
+        when(ref.getLabC5()).thenReturn(student ? Les_c5.Student : Les_c5.Inactive);
         when(bu.getRefPerson()).thenReturn(ref);
         when(bu.getYear()).thenReturn(year);
         Field field = BenefitUnit.class.getDeclaredField("yDispMonth");

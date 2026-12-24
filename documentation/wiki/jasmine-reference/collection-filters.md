@@ -1,6 +1,6 @@
 # Collection Filters
 
-Filters select the agents that a process or statistic should consider. SimPaths uses Java collections and streams alongside reusable filters in [simpaths.data.filters](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/data/filters).
+Filters select the agents that a process or statistic should consider. SimPaths uses Java collections and streams alongside reusable filters in [simpaths.data.filters](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/data/filters).
 
 ## Filtering a SimPaths population
 

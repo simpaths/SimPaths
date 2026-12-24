@@ -1,5 +1,47 @@
 import { expect, test } from "@playwright/test";
 import "./annual-cycle.checks.mjs";
+import "./home-features.checks.mjs";
+
+
+test("TOC label keeps the navigation font when Inter cannot load", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The secondary TOC is hidden on mobile.");
+  await page.route("**/assets/fonts/Inter.woff2", route => route.abort());
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+
+  // Inspect the font actually painting the generated label, not only its CSS.
+  async function renderedFonts(selector, pseudoType) {
+    const { root } = await client.send("DOM.getDocument");
+    const result = await client.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    let nodeId = result.nodeId;
+    if (pseudoType) {
+      const { node } = await client.send("DOM.describeNode", { nodeId, depth: 1 });
+      nodeId = node.pseudoElements.find(element => element.pseudoType === pseudoType).nodeId;
+    }
+    const { fonts } = await client.send("CSS.getPlatformFontsForNode", { nodeId });
+    return [...new Set(fonts.filter(font => font.glyphCount > 0).map(font => font.familyName))].sort();
+  }
+
+  async function expectConsistentFallback() {
+    await expect(page.locator(".md-sidebar--secondary .md-nav__title")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check("13.4px Inter"))).toBe(false);
+    const linkSelector = ".md-sidebar--secondary .md-nav__list > .md-nav__item > .md-nav__link";
+    await expect(page.locator(linkSelector).first()).toHaveCSS("font-family", /sans-serif/);
+    const linkFonts = await renderedFonts(linkSelector);
+    expect(linkFonts.length).toBeGreaterThan(0);
+    expect(await renderedFonts(".md-sidebar--secondary .md-nav__title", "after")).toEqual(linkFonts);
+  }
+
+  await page.goto("/user-guide/uncertainty-analysis/");
+  await expectConsistentFallback();
+  await page.locator(".md-sidebar--primary").getByRole("link", { name: "Multiple Runs", exact: true }).click();
+  await page.waitForURL("**/user-guide/multiple-runs/");
+  await expectConsistentFallback();
+  await page.reload();
+  await expectConsistentFallback();
+});
 
 
 test("validation uses consistent body typography and correctly nested instructions", async ({ page }) => {
@@ -21,7 +63,8 @@ test("validation uses consistent body typography and correctly nested instructio
     "31-validating-regression-estimates",
     "32-validating-the-simulated-output"
   ]);
-  await expect(article.locator(".page-intro, strong, em")).toHaveCount(0);
+  await expect(article.locator(".page-intro, em")).toHaveCount(0);
+  await expect(article.locator(".validation-scope strong, .validation-downloads strong")).toHaveCount(5);
   await page.evaluate(() => document.fonts.ready);
   const typography = await article.locator("p, li, code").filter({hasNot: page.locator(".sp-version")}).evaluateAll(elements =>
     elements.filter(element => element.textContent.trim()).map(element => {
@@ -30,7 +73,7 @@ test("validation uses consistent body typography and correctly nested instructio
     })
   );
   expect(new Set(typography).size).toBe(1);
-  const lists = article.locator(":scope > ol");
+  const lists = article.locator(".validation-scope > ol, .validation-downloads > ol, .validation-run__grid > section > ol");
   await expect(lists).toHaveCount(4);
   for (const [index, count] of [2, 3, 4, 4].entries()) {
     await expect(lists.nth(index).locator(":scope > li")).toHaveCount(count);
@@ -55,10 +98,13 @@ test("inline code is readable and uses restrained syntax colours", async ({ page
   const inline = await method.evaluate(element => ({
     size: parseFloat(getComputedStyle(element).fontSize),
     surroundingSize: parseFloat(getComputedStyle(element.parentElement).fontSize),
+    family: getComputedStyle(element).fontFamily,
+    surroundingFamily: getComputedStyle(element.parentElement).fontFamily,
     weight: Number(getComputedStyle(element).fontWeight),
     background: getComputedStyle(element).backgroundColor
   }));
-  expect(inline.size / inline.surroundingSize).toBeCloseTo(0.95, 2);
+  expect(inline.size / inline.surroundingSize).toBeCloseTo(1, 2);
+  expect(inline.family).toBe(inline.surroundingFamily);
   expect(inline.weight).toBeLessThanOrEqual(500);
   expect(inline.background).toBe("rgba(0, 0, 0, 0)");
 
@@ -108,6 +154,7 @@ const routes = [
   ["module-labour-income", "/overview/modules/labour-income/"],
   ["module-disposable-income", "/overview/modules/disposable-income/"],
   ["module-consumption", "/overview/modules/consumption/"],
+  ["module-wealth", "/overview/modules/wealth/"],
   ["module-mental-health", "/overview/modules/mental-health/"],
   ["module-statistical-display", "/overview/modules/statistical-display/"]
 ];
@@ -200,7 +247,8 @@ test("audited guides expose the checked specifications and usable examples", asy
 
   await page.goto("/overview/modules/health/");
   await expect(page.locator("article")).toContainText("generalised ordered logit");
-  await expect(page.locator("article")).toContainText("distinct from the continuous SF-12");
+  await expect(page.locator("article")).toContainText("Self-rated health is projected on a five-point scale");
+  await expect(page.locator("article")).toContainText("continuous SF-12 physical and mental component scores");
 
   await page.goto("/overview/modules/education/");
   await expect(page.locator("article")).toContainText("generalised ordered logit model (E2)");
@@ -210,8 +258,10 @@ test("audited guides expose the checked specifications and usable examples", asy
   await expect(page.locator("article pre")).not.toHaveCount(0);
 
   await page.goto("/user-guide/uncertainty-analysis/");
-  await expect(page.locator("article")).toContainText("source-level constant currently set to false");
-  await expect(page.locator("article")).toContainText("not exposed through YAML or the command line");
+  await expect(page.locator("article")).toContainText("SimPathsMultiRun sets it to true before reading configuration");
+  await expect(page.locator("article pre").filter({ hasText: "--bootstrap false" })).toBeVisible();
+  await expect(page.locator("article pre").filter({ hasText: "bootstrapAll: false" })).toBeVisible();
+  await expect(page.locator("article")).toContainText("The command-line option overrides the YAML value");
 
   await page.goto("/jasmine-reference/querying-database/");
   await expect(page.locator("article table tbody tr")).toHaveCount(3);
@@ -222,7 +272,7 @@ test("audited guides expose the checked specifications and usable examples", asy
   await expect(page.locator("article")).not.toContainText("CeMPA WP");
 
   await page.goto("/overview/");
-  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(11);
+  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(12);
   await expect(page.locator('article a[href$="/modules/statistical-display/"]')).toHaveCount(1);
   await expect(page.locator('a[href*="overview/simulated-modules/"]')).toHaveCount(0);
 });
@@ -237,8 +287,9 @@ test("interior pages keep a contained reading measure and consistent alignment",
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await page.evaluate(() => document.fonts.ready);
       const measurement = await page.evaluate(() => {
-        const title = document.querySelector(".docs-index__heading, h1").getBoundingClientRect();
-        const article = document.querySelector(".md-content__inner").getBoundingClientRect();
+        const title = document.querySelector("h1").getBoundingClientRect();
+        // Validation has a full-width masthead above its reading area.
+        const article = (document.querySelector(".validation-scope") || document.querySelector(".md-content__inner")).getBoundingClientRect();
         const frame = document.querySelector(".md-main__inner").getBoundingClientRect();
         return { titleX: title.x, articleX: article.x, articleRight: article.right, width: article.width,
           frameX: frame.x, noSectionNav: document.documentElement.classList.contains("sp-no-section-nav"),
@@ -264,8 +315,7 @@ test("interior pages keep a contained reading measure and consistent alignment",
       for (const path of ["/documentation/", "/getting-started/"]) {
         expect(Math.abs(byPath[path].width - prose.width), path).toBeLessThanOrEqual(1);
       }
-      for (const path of ["/validation/", "/research/", "/funding/"]) {
-        expect(byPath[path].width, path).toBeLessThanOrEqual(prose.readingMeasure + 1);
+      for (const path of ["/research/", "/funding/"]) {
         expect(Math.abs(byPath[path].width - byPath["/validation/"].width), path).toBeLessThanOrEqual(1);
       }
     }
@@ -294,7 +344,7 @@ test("model overview uses a contents sidebar beside the established reading meas
   expect(overviewMeasure.overflow).toBeLessThanOrEqual(8);
 });
 
-test("validation has one centred column without a contents sidebar or reserved space", async ({ page }) => {
+test("validation uses its standalone width for parallel checks and stacks them on smaller screens", async ({ page }) => {
   await page.setViewportSize({ width: 1512, height: 900 });
   await page.goto("/validation/", { waitUntil: "domcontentloaded" });
 
@@ -303,23 +353,57 @@ test("validation has one centred column without a contents sidebar or reserved s
 
   const desktop = await page.evaluate(() => ({
     primaryDisplay: getComputedStyle(document.querySelector(".md-sidebar--primary")).display,
-    frameWidth: document.querySelector(".md-main__inner").getBoundingClientRect().width,
-    contentX: document.querySelector(".md-content__inner").getBoundingClientRect().x,
-    contentWidth: document.querySelector(".md-content__inner").getBoundingClientRect().width,
-    readingMeasure: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sp-reading-measure")) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+    frameWidth: document.querySelector(".validation-sheet").getBoundingClientRect().width,
+    contentX: document.querySelector(".validation-scope").getBoundingClientRect().x,
+    contentWidth: document.querySelector(".validation-scope").getBoundingClientRect().width,
+    mastheadX: document.querySelector(".validation-masthead__inner").getBoundingClientRect().x,
+    introWidth: document.querySelector(".validation-masthead__intro").getBoundingClientRect().width,
+    overlap: document.querySelector(".validation-masthead").getBoundingClientRect().bottom - document.querySelector(".validation-sheet").getBoundingClientRect().top,
+    readingMeasure: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sp-reading-measure")) * parseFloat(getComputedStyle(document.documentElement).fontSize),
+    pageMeasure: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sp-wide-measure")) * parseFloat(getComputedStyle(document.documentElement).fontSize)
   }));
 
   expect(desktop.primaryDisplay).toBe("none");
-  expect(Math.abs(desktop.frameWidth - desktop.contentWidth)).toBeLessThanOrEqual(1);
+  expect(desktop.frameWidth).toBeGreaterThan(desktop.contentWidth);
+  expect(Math.abs(desktop.mastheadX - desktop.contentX)).toBeLessThanOrEqual(1);
+  expect(Math.abs(desktop.overlap)).toBeLessThanOrEqual(1);
   expect(Math.abs(desktop.contentX - (1512 - desktop.contentWidth) / 2)).toBeLessThanOrEqual(1);
-  expect(desktop.contentWidth).toBeGreaterThan(500);
-  expect(desktop.contentWidth).toBeLessThanOrEqual(desktop.readingMeasure + 1);
+  expect(desktop.contentWidth).toBeGreaterThan(desktop.readingMeasure);
+  expect(desktop.contentWidth).toBeLessThanOrEqual(desktop.pageMeasure + 1);
+  expect(Math.abs(desktop.introWidth - desktop.contentWidth)).toBeLessThanOrEqual(1);
+
+  for (const width of [1512, 1280, 1100, 1024, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => ({
+      columns: [...document.querySelectorAll(".validation-scope > ol, .validation-downloads > ol, .validation-run__grid")]
+        .map(element => getComputedStyle(element).gridTemplateColumns.split(" ").length),
+      workflowWidths: [...document.querySelectorAll(".validation-run__grid > section")]
+        .map(element => element.getBoundingClientRect().width),
+      overflow: document.documentElement.scrollWidth - innerWidth
+    }));
+    expect(layout.columns, `${width}px`).toEqual(width >= 1280 ? [2, 3, 2] : [1, 1, 1]);
+    expect(Math.max(...layout.workflowWidths)).toBeLessThanOrEqual(desktop.readingMeasure + 1);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+  }
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobilePrimaryVisibility = await page
     .locator(".md-sidebar--primary")
     .evaluate((element) => getComputedStyle(element).visibility);
   expect(mobilePrimaryVisibility).toBe("visible");
+
+  const sectionLinks = page.getByRole("navigation", { name: "Validation sections" }).getByRole("link");
+  await expect(sectionLinks).toHaveCount(3);
+  for (const link of await sectionLinks.all()) {
+    const destination = new URL(await link.getAttribute("href"), page.url());
+    await link.click();
+    await expect(page).toHaveURL(destination.href);
+    const heading = page.locator(`[id="${destination.hash.slice(1)}"]`);
+    await expect(heading).toBeInViewport();
+    const headingTop = await heading.evaluate(element => element.getBoundingClientRect().top);
+    const headerBottom = await page.locator(".md-header").evaluate(element => element.getBoundingClientRect().bottom);
+    expect(headingTop).toBeGreaterThanOrEqual(headerBottom);
+  }
 });
 
 test("roadmap contains public priorities rather than editorial notes", async ({ page }) => {
@@ -382,6 +466,7 @@ test("roadmap contains public priorities rather than editorial notes", async ({ 
 
 test("site state exposes explicit styling hooks", async ({ page }) => {
   await page.setViewportSize({ width: 1512, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/documentation/", { waitUntil: "domcontentloaded" });
 
   await expect(page.locator("body")).toHaveClass(/sp-page-docs-index/);
@@ -390,8 +475,8 @@ test("site state exposes explicit styling hooks", async ({ page }) => {
 
   const searchTrigger = page.locator('.md-search__form > button[data-sp-toggle="search"]');
   const closedSearch = await page.locator(".md-search").boundingBox();
-  expect(closedSearch.width).toBeGreaterThanOrEqual(145);
-  expect(closedSearch.width).toBeLessThanOrEqual(165);
+  expect(closedSearch.width).toBeGreaterThanOrEqual(190);
+  expect(closedSearch.width).toBeLessThanOrEqual(210);
 
   await searchTrigger.click();
   await expect(page.locator("body")).toHaveClass(/sp-search-open/);
@@ -436,7 +521,7 @@ test("site state exposes explicit styling hooks", async ({ page }) => {
 
   await searchTrigger.click();
   await expect(page.locator("body")).not.toHaveClass(/sp-search-open/);
-  await expect.poll(async () => (await page.locator(".md-search").boundingBox()).width).toBeLessThanOrEqual(165);
+  await expect.poll(async () => (await page.locator(".md-search").boundingBox()).width).toBeLessThanOrEqual(210);
   const restoredSearch = await page.locator(".md-search").boundingBox();
   expect(Math.abs(restoredSearch.width - closedSearch.width)).toBeLessThanOrEqual(1);
 
@@ -448,7 +533,7 @@ test("site state exposes explicit styling hooks", async ({ page }) => {
   await expect(page.locator(".sp-modules-branch")).not.toHaveCount(0);
 });
 
-test("search stays white with neutral focus emphasis and no header wash", async ({ page }, testInfo) => {
+test("search has a subtle resting field and retains clear keyboard focus", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -459,6 +544,7 @@ test("search stays white with neutral focus emphasis and no header wash", async 
     const style = getComputedStyle(form);
     return {
       background: style.backgroundColor, border: style.borderColor, shadow: style.boxShadow,
+      radius: parseFloat(style.borderRadius),
       height: form.getBoundingClientRect().height,
       headerBackground: getComputedStyle(header).backgroundImage,
       headerWash: getComputedStyle(header, "::before").content,
@@ -466,8 +552,10 @@ test("search stays white with neutral focus emphasis and no header wash", async 
     };
   });
   const closed = await appearance();
-  expect(closed.background).toBe("rgb(255, 255, 255)");
-  expect(closed.border).toBe("rgba(48, 48, 48, 0.2)");
+  expect(closed.background).not.toBe("rgba(0, 0, 0, 0)");
+  expect(closed.border).toBe("rgba(37, 54, 47, 0.14)");
+  expect(closed.shadow).toBe("none");
+  expect(closed.radius).toBeGreaterThanOrEqual(closed.height / 2);
   expect(closed.headerWash).toBe("none");
   expect(closed.inputDecoration).toBe("none");
   await page.locator(".md-search").hover();
@@ -477,9 +565,10 @@ test("search stays white with neutral focus emphasis and no header wash", async 
   await expect(page.locator(".md-search__input")).toBeFocused();
   await expect(page.locator("body")).toHaveClass(/sp-search-open/);
   const open = await appearance();
-  expect(open.background).toBe(closed.background);
-  expect(open.border).toBe("rgb(48, 48, 48)");
-  expect(open.shadow).toContain("0px 0px 0px 1px");
+  expect(open.background).toBe("rgb(255, 255, 255)");
+  expect(open.border).toBe("rgba(37, 54, 47, 0.16)");
+  expect(open.shadow).toContain("rgba(25, 45, 35, 0.07)");
+  expect(open.radius).toBeGreaterThanOrEqual(open.height / 2);
   expect(open.height).toBe(closed.height);
   expect(open.headerBackground).toBe(closed.headerBackground);
   expect(open.headerWash).toBe("none");
@@ -541,7 +630,7 @@ test("search results form one aligned opaque panel at desktop breakpoints", asyn
 
 test("setup guides keep content readable and notes responsive", async ({ page }, testInfo) => {
   for (const name of ["environment-setup", "first-simulation"]) {
-    await page.setViewportSize({ width: testInfo.project.name === "desktop" ? 1440 : 390, height: 900 });
+    await page.setViewportSize({ width: testInfo.project.name === "desktop" ? 1280 : 390, height: 900 });
     await page.goto(`/getting-started/${name}/`);
     const guide = page.locator(".setup-guide");
     await expect(guide.locator("h1")).toHaveCount(1);
@@ -550,15 +639,17 @@ test("setup guides keep content readable and notes responsive", async ({ page },
     await expect(guide.locator("table").first()).toBeVisible();
     await expect(guide).not.toContainText("IN PROGRESS");
     await expect(guide).not.toContainText("3.9.16");
-    const layout = await guide.locator(".setup-guide__step").evaluateAll(nodes => nodes.map(node => {
-      const main = node.firstElementChild.getBoundingClientRect();
-      const note = node.lastElementChild.getBoundingClientRect();
-      return { sideBySide: note.left >= main.right, stacked: note.top >= main.bottom,
-        noteSize: parseFloat(getComputedStyle(node.lastElementChild).fontSize),
-        bodySize: parseFloat(getComputedStyle(node.firstElementChild).fontSize) };
+    const layout = await guide.locator(".setup-guide__note").evaluateAll(nodes => nodes.map(note => {
+      const command = note.closest("section").querySelector(".highlight").getBoundingClientRect();
+      const column = note.closest(".setup-guide").getBoundingClientRect();
+      return { stacked: note.getBoundingClientRect().top >= command.bottom,
+        fullWidth: Math.abs(command.width - column.width) < 1,
+        noteSize: parseFloat(getComputedStyle(note).fontSize),
+        bodySize: parseFloat(getComputedStyle(note.closest("section")).fontSize) };
     }));
-    expect(layout.every(row => testInfo.project.name === "desktop" ? row.sideBySide : row.stacked)).toBe(true);
-    expect(layout.every(row => row.noteSize >= 13 && row.noteSize / row.bodySize <= 0.8)).toBe(true);
+    expect(layout.length).toBeGreaterThan(0);
+    expect(layout.every(row => row.fullWidth && row.stacked)).toBe(true);
+    expect(layout.every(row => row.noteSize >= 13 && row.noteSize < row.bodySize)).toBe(true);
     const inlineStyles = await guide.locator(":not(pre) > code").evaluateAll(nodes => nodes.map(node => {
       const css = getComputedStyle(node), parent = getComputedStyle(node.parentElement);
       return css.fontFamily === parent.fontFamily && css.fontSize === parent.fontSize &&
@@ -594,11 +685,28 @@ test("setup guides keep content readable and notes responsive", async ({ page },
       expect(noteBox.y).toBeGreaterThanOrEqual(commandBox.y + commandBox.height);
       expect(Math.abs(noteBox.x - tableBox.x)).toBeLessThan(1);
       expect(Math.abs(tableBox.width - guideBox.width)).toBeLessThan(1);
-      await expect(guide.locator('h3[id="6-training-data-fallback"]')).toContainText("Training data fallback");
-      await expect(guide.locator('h3[id="7-policy-schedule-file"]')).toContainText("Policy schedule file");
-      for (const id of ["1-local-requirements", "2-clone-the-repository", "3-build-the-executables", "4-check-the-required-input-layout", "5-understand-first-time-setup", "8-common-setup-problems"])
-        await expect(guide.locator(`h2[id="${id}"]`)).toHaveCount(1);
+      for (const id of ["1-local-requirements", "2-clone-the-repository", "3-build-the-executables", "4-check-the-required-input-layout", "5-understand-first-time-setup", "6-training-data-fallback", "7-policy-schedule-file", "8-common-setup-problems"])
+        await expect(guide.locator(`[id="${id}"]`)).toHaveCount(1);
+      await expect(guide.locator(".highlight").filter({ hasText: "mvn clean package" })).toHaveCount(1);
+      await expect(guide.locator(".highlight").filter({ hasText: "java -jar" })).toHaveCount(0);
+    } else {
+      await expect(guide.locator(".highlight code")).toHaveText([
+        "java -jar singlerun.jar -Setup -c UK -s 2021 -g false",
+        "java -jar singlerun.jar -Run -g false"
+      ]);
+      await expect(guide).toContainText("DemographicStatistics.csv");
     }
+  }
+});
+
+test("setup and run reference tables fit the phone without sideways scrolling", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile");
+  for (const path of ["/getting-started/first-simulation/", "/user-guide/single-runs/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const table = page.locator(".technical-table--prose");
+    await expect(table).toBeVisible();
+    expect(await table.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }
 });
 
@@ -620,7 +728,7 @@ test("contents marker follows headings without shifting the rail", async ({ page
   expect(sizes.link / sizes.root).toBeCloseTo(0.67);
   const initialTop = (await nav.boundingBox()).y;
   const links = nav.locator("a.md-nav__link");
-  for (const index of [3, 6, 1]) {
+  for (const index of [1, 2, 0]) {
     await links.nth(index).focus();
     await links.nth(index).press("Enter");
     await expect(links.nth(index)).toHaveAttribute("aria-current", "location");
@@ -770,14 +878,25 @@ test("sidebar filtering survives an in-page jump and resets on a new document", 
   await expect(sidebar.getByRole("link", { name: "Environment Setup", exact: true })).toBeVisible();
 });
 
-test("getting-started pages provide a deliberate reading journey", async ({ page }) => {
-  const journey = ["/getting-started/", "/getting-started/environment-setup/", "/getting-started/data/", "/getting-started/first-simulation/", "/user-guide/"];
-  await page.goto(journey[0]);
-  await expect(page.locator(".sp-section-routes a")).toHaveCount(4);
-  for (const destination of journey.slice(1)) {
-    await page.locator('.sp-page-nav a[rel="next"]').click();
-    await expect(page).toHaveURL(new URL(destination, page.url()).href);
+test("getting-started pages separate the training run from research inputs", async ({ page }) => {
+  for (const [label, first, ...next] of [
+    ["Try SimPaths", "/getting-started/environment-setup/", "/getting-started/first-simulation/", "/user-guide/"],
+    ["Use SimPaths for research", "/getting-started/data/", "/getting-started/data/initial-population-uk/",
+      "/getting-started/data/tax-benefit-donors-uk/", "/user-guide/single-runs/"]
+  ]) {
+    await page.goto("/getting-started/");
+    await expect(page.locator(".sp-section-routes a")).toHaveCount(2);
+    await expect(page.locator(".sp-page-nav")).toHaveCount(0);
+    await page.locator(".sp-section-routes a").filter({ hasText: label }).click();
+    await expect(page).toHaveURL(first);
+    for (const destination of next) {
+      await page.locator('.sp-page-nav a[rel="next"]').click();
+      await expect(page).toHaveURL(destination);
+    }
   }
+});
+
+test("standalone pages omit the reading navigation", async ({ page }) => {
   for (const destination of ["/research/", "/funding/", "/validation/"]) {
     await page.goto(destination);
     await expect(page.locator(".sp-page-nav")).toHaveCount(0);
@@ -786,8 +905,8 @@ test("getting-started pages provide a deliberate reading journey", async ({ page
 
 test("dark theme preserves header, sidebar and filter contrast", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/documentation/");
-  await page.getByRole("combobox", { name: "Colour theme", exact: true }).selectOption("dark");
   await expect(page.locator("body")).toHaveAttribute("data-md-color-scheme", "slate");
   await page.evaluate(() => scrollTo(0, 0));
   await page.evaluate(async () => {
@@ -825,22 +944,41 @@ test("dark theme preserves header, sidebar and filter contrast", async ({ page }
   for (const sample of contrasts) expect(sample.ratio, sample.selector).toBeGreaterThanOrEqual(sample.minimum);
 });
 
+test("theme follows the computer after old preferences, reloads and navigation", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/documentation/");
+  await page.evaluate(() => localStorage.setItem('/.__palette', JSON.stringify({
+    index: 2, color: {media: '(prefers-color-scheme: dark)', scheme: 'slate', primary: 'custom', accent: 'custom'}
+  })));
+  await page.reload();
+  await expect(page.locator('body')).toHaveAttribute('data-md-color-scheme', 'default');
+  await expect(page.locator('.sp-theme-control, [data-md-component="top"]')).toHaveCount(0);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator('body')).toHaveAttribute('data-md-color-scheme', 'slate');
+  await page.locator('.md-content').getByRole('link', {name: /^Getting Started/}).click();
+  await expect(page).toHaveURL(/\/getting-started\//);
+  await expect(page.locator('body')).toHaveAttribute('data-md-color-scheme', 'slate');
+  await expect(page.locator('[data-md-component="top"]')).toHaveCount(0);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator('body')).toHaveAttribute('data-md-color-scheme', 'default');
+});
+
 test("homepage keeps its explanation together and model overview links directly to modules", async ({ page }) => {
   await page.goto("/");
   const intro = page.locator('.simpaths-home-intro-band__lede');
   await expect(intro).toContainText("modelling individual and household life courses");
   await expect(intro).toHaveCSS('font-weight', '450');
-  await expect(intro).toHaveCSS('color', 'rgb(52, 49, 52)');
+  await expect(intro).toHaveCSS('color', 'rgb(53, 59, 56)');
   await expect(page.locator('.simpaths-home-intro-band__body').first()).toContainText("UK, Greece, Hungary, Italy and Poland");
-  const description = page.locator('.simpaths-home-features dd');
+  const description = page.locator('.sp-feature-exhibit__body p');
   await expect(description).toHaveCount(4);
   for (const paragraph of await description.all()) {
     await expect(paragraph).toHaveCSS('font-weight', '400');
-    await expect(paragraph).toHaveCSS('color', 'rgb(52, 49, 52)');
+    await expect(paragraph).toHaveCSS('color', 'rgb(37, 54, 47)');
   }
   await page.goto('/overview/');
   await expect(page.locator('article h1')).toHaveText(/^Model overview(?:¶)?$/);
-  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(11);
+  await expect(page.locator('.model-overview__components a[href*="/modules/"]')).toHaveCount(12);
   await expect(page.locator('article')).not.toContainText('These pages document the UK model');
   await expect(page.locator('.model-overview__topics')).toHaveCount(0);
   await expect(page.locator('body')).toHaveClass(/sp-tab-model/);
@@ -852,28 +990,6 @@ test("homepage keeps its explanation together and model overview links directly 
   await expect(page).toHaveURL(/\/overview\/modules\/ageing\/$/);
 });
 
-test("former model description links preserve their destination and fragments", async ({ page, browser }) => {
-  for (const suffix of ['', '?source=bookmark#simulated-modules', '#model-description']) {
-    await page.goto('/overview/model-description/' + suffix);
-    await expect(page).toHaveURL(new URL('/overview/' + suffix, page.url()).href);
-    await expect(page.locator('article h1')).toHaveText(/^Model overview(?:¶)?$/);
-    if (suffix.includes('#')) {
-      await expect.poll(() => page.locator('#' + suffix.split('#')[1]).evaluate(el =>
-        el.getBoundingClientRect().top - document.querySelector('.md-header').getBoundingClientRect().bottom
-      )).toBeGreaterThanOrEqual(0);
-    }
-  }
-  const fallback = await browser.newContext({ javaScriptEnabled: false });
-  try {
-    const noScript = await fallback.newPage();
-    await noScript.goto(new URL('/overview/model-description/', page.url()).href);
-    await expect(noScript).toHaveURL(new URL('/overview/', page.url()).href);
-    await expect(noScript.locator('article h1')).toHaveText(/^Model overview(?:¶)?$/);
-  } finally {
-    await fallback.close();
-  }
-});
-
 test("homepage introduces a first simulation and highlights selected research", async ({ page }) => {
   await page.setViewportSize({ width: 1512, height: 900 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -883,6 +999,12 @@ test("homepage introduces a first simulation and highlights selected research", 
   await expect(page.locator(".simpaths-home-paths__header p")).toHaveCount(0);
   await expect(page.locator(".simpaths-home-paths__route")).toHaveCount(0);
   await expect(page.locator(".simpaths-first-run__steps a")).toHaveCount(3);
+  expect(await page.locator(".simpaths-first-run__steps a").evaluateAll(links =>
+    links.map(link => link.pathname + link.hash))).toEqual([
+    "/getting-started/environment-setup/", "/getting-started/first-simulation/",
+    "/getting-started/first-simulation/#3-run-the-simulation-only"
+  ]);
+  await expect(page.locator(".simpaths-first-run__number")).toHaveCount(3);
   await expect(page.locator(".simpaths-first-run__note")).toContainText("not substantive analysis");
   await expect(page.locator(".simpaths-home-paths a")).toHaveCount(4);
   await expect(page.locator(".simpaths-home-paths__browse")).toHaveAttribute("href", /documentation\/$/);
@@ -926,9 +1048,13 @@ test("homepage introduces a first simulation and highlights selected research", 
       }),
       columns: getComputedStyle(list).gridTemplateColumns.split(" ").length,
       entryCount: entries.length,
-      entryHeights: entries.map((entry) => Math.round(entry.getBoundingClientRect().height)),
+      entryPositions: entries.map((entry) => {
+        const { left, top, bottom } = entry.getBoundingClientRect();
+        return { left, top, bottom };
+      }),
       entryBorders: entries.map((entry) => getComputedStyle(entry).borderTopWidth),
       entryBackgrounds: entries.map((entry) => getComputedStyle(entry).backgroundColor),
+      entryShadows: entries.map((entry) => getComputedStyle(entry).boxShadow),
       entryCursors: entries.map((entry) => getComputedStyle(entry).cursor),
       entryHrefs: entries.map((entry) => entry.href),
       entryArrows: entries.map((entry) => getComputedStyle(entry, "::after").content),
@@ -937,6 +1063,7 @@ test("homepage introduces a first simulation and highlights selected research", 
       journalColors: journals.map((journal) => getComputedStyle(journal).color),
       authorColors: authors.map((author) => getComputedStyle(author).color),
       summaryCount: document.querySelectorAll(".simpaths-home-research-band .research-summary").length,
+      headerAboveList: header.getBoundingClientRect().bottom <= list.getBoundingClientRect().top,
       headerLeft: Math.round(header.getBoundingClientRect().left),
       firstEntryLeft: Math.round(entries[0].getBoundingClientRect().left)
     };
@@ -944,48 +1071,49 @@ test("homepage introduces a first simulation and highlights selected research", 
 
   expect(presentation.pathHeight).toBeGreaterThan(300);
   expect(presentation.pathHeight).toBeLessThan(550);
-  expect(presentation.pathBackground).toBe("rgb(232, 240, 245)");
-  expect(presentation.pathHeadingColor).toBe("rgb(52, 49, 52)");
-  expect(presentation.researchBackground).toBe("rgb(247, 247, 249)");
-  expect(presentation.researchHeadingColor).toBe("rgb(52, 49, 52)");
-  expect(presentation.pathColumns).toBe(3);
-  expect(Math.max(...presentation.stepTops) - Math.min(...presentation.stepTops)).toBeLessThanOrEqual(1);
+  expect(presentation.pathBackground).toBe("rgb(204, 230, 255)");
+  expect(presentation.pathHeadingColor).toBe("rgb(37, 54, 47)");
+  expect(presentation.researchBackground).toBe("rgb(247, 248, 247)");
+  expect(presentation.researchHeadingColor).toBe("rgb(37, 54, 47)");
+  expect(presentation.pathColumns).toBe(1);
+  expect(presentation.stepTops[0]).toBeLessThan(presentation.stepTops[1]);
+  expect(presentation.stepTops[1]).toBeLessThan(presentation.stepTops[2]);
   expect(presentation.pathFrameBackground).toBe("rgba(0, 0, 0, 0)");
   expect(presentation.pathFrameShadow).toBe("none");
   expect(new Set(presentation.stepBackgrounds)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
   expect(presentation.pathDescriptionCount).toBe(3);
   expect(presentation.pathBeforeResearch).toBe(true);
   expect(presentation.researchContentContained).toBe(true);
-  expect(presentation.columns).toBe(3);
+  expect(presentation.columns).toBe(2);
   expect(presentation.entryCount).toBe(3);
-  expect(new Set(presentation.entryHeights).size).toBe(1);
+  expect(presentation.entryPositions[0].left).toBeLessThan(presentation.entryPositions[1].left);
+  expect(presentation.entryPositions[1].left).toBe(presentation.entryPositions[2].left);
+  expect(presentation.entryPositions[0].top).toBe(presentation.entryPositions[1].top);
+  expect(presentation.entryPositions[1].bottom).toBeLessThan(presentation.entryPositions[2].top);
   expect(presentation.entryBorders).toEqual(["0px", "0px", "0px"]);
-  expect(presentation.entryBackgrounds).toEqual([
-    "rgb(255, 255, 255)",
-    "rgb(255, 255, 255)",
-    "rgb(255, 255, 255)"
-  ]);
+  expect(new Set(presentation.entryBackgrounds)).toEqual(new Set(["rgba(0, 0, 0, 0)"]));
+  expect(new Set(presentation.entryShadows)).toEqual(new Set(["none"]));
   expect(presentation.entryCursors).toEqual(["pointer", "pointer", "pointer"]);
   expect(presentation.entryHrefs.every((href) => href.startsWith("https://"))).toBe(true);
-  expect(presentation.entryArrows.every((arrow) => arrow !== "none")).toBe(true);
-  expect(presentation.titleWeights.every((weight) => weight < 600)).toBe(true);
-  expect(new Set(presentation.labelColors).size).toBe(3);
-  expect(new Set(presentation.journalColors)).toEqual(new Set(["rgb(100, 97, 107)"]));
-  expect(new Set(presentation.authorColors)).toEqual(new Set(["rgb(100, 97, 107)"]));
-  expect(presentation.summaryCount).toBe(0);
-  expect(presentation.headerLeft).toBeLessThan(presentation.firstEntryLeft);
+  expect(presentation.entryArrows).toEqual(["none", "none", "none"]);
+  expect(presentation.titleWeights[0]).toBeGreaterThan(presentation.titleWeights[1]);
+  expect(presentation.titleWeights[1]).toBe(presentation.titleWeights[2]);
+  expect(new Set(presentation.labelColors)).toEqual(new Set(["rgb(48, 100, 78)"]));
+  expect(new Set(presentation.journalColors)).toEqual(new Set(["rgb(98, 108, 102)"]));
+  expect(new Set(presentation.authorColors)).toEqual(new Set(["rgb(23, 23, 23)"]));
+  expect(presentation.summaryCount).toBe(1);
+  expect(presentation.headerLeft).toBe(presentation.firstEntryLeft);
+  expect(presentation.headerAboveList).toBe(true);
 
   const firstResearchEntry = page.locator(".simpaths-home-research-band .research-entry").first();
   await firstResearchEntry.hover();
   await page.waitForTimeout(250);
   const hoverState = await firstResearchEntry.evaluate((entry) => ({
     background: getComputedStyle(entry).backgroundColor,
-    arrowBackground: getComputedStyle(entry, "::after").backgroundColor,
-    titleDecoration: getComputedStyle(entry.querySelector(".research-title")).textDecorationLine
+    titleDecoration: getComputedStyle(entry.querySelector(".research-title")).textDecorationLine,
   }));
-  expect(hoverState.background).not.toBe("rgb(255, 255, 255)");
-  expect(hoverState.arrowBackground).toBe("rgb(255, 255, 255)");
-  expect(hoverState.titleDecoration).toContain("underline");
+  expect(hoverState.background).toBe("rgba(0, 0, 0, 0)");
+  expect(hoverState.titleDecoration).toBe("none");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -998,6 +1126,8 @@ test("homepage introduces a first simulation and highlights selected research", 
 
     return {
       pathColumns: getComputedStyle(document.querySelector(".simpaths-first-run__steps")).gridTemplateColumns.split(" ").length,
+      researchColumns: getComputedStyle(document.querySelector(".simpaths-home-research-band .research-list")).gridTemplateColumns.split(" ").length,
+      researchTops: [...document.querySelectorAll(".simpaths-home-research-band .research-entry")].map(entry => entry.getBoundingClientRect().top),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       direction: getComputedStyle(inner).flexDirection,
       height: meta.getBoundingClientRect().height,
@@ -1013,13 +1143,16 @@ test("homepage introduces a first simulation and highlights selected research", 
   });
 
   expect(mobileFooter.pathColumns).toBe(1);
+  expect(mobileFooter.researchColumns).toBe(1);
+  expect(mobileFooter.researchTops[0]).toBeLessThan(mobileFooter.researchTops[1]);
+  expect(mobileFooter.researchTops[1]).toBeLessThan(mobileFooter.researchTops[2]);
   expect(mobileFooter.overflow).toBeLessThanOrEqual(8);
   expect(mobileFooter.direction).toBe("column");
   expect(mobileFooter.height).toBeLessThan(260);
   expect(mobileFooter.copyrightWidth).toBeGreaterThan(0);
   expect(mobileFooter.copyrightWidth).toBeLessThanOrEqual(390);
-  expect(mobileFooter.background).toBe("rgb(39, 35, 45)");
-  expect(mobileFooter.textColor).toBe("rgb(198, 194, 205)");
+  expect(mobileFooter.background).toBe("rgb(40, 85, 76)");
+  expect(mobileFooter.textColor).toBe("rgb(233, 236, 229)");
   expect(mobileFooter.brandColor).toBe("rgb(255, 255, 255)");
   expect(Math.abs(mobileFooter.bandToFooterGap)).toBeLessThanOrEqual(1);
   expect(mobileFooter.textTransform).toBe("none");
@@ -1048,7 +1181,7 @@ test("homepage hero is complete and stable at first paint", async ({ page }) => 
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("SimPaths");
   await expect(hero.locator(".simpaths-home-hero__strap")).toHaveText("Life Course Microsimulation");
   await expect(hero.locator(".simpaths-home-hero__logo")).toBeVisible();
-  await expect(hero).toHaveCSS("background-color", "rgb(39, 35, 45)");
+  await expect(hero).toHaveCSS("background-color", "rgb(209, 235, 222)");
   const intro = page.locator(".simpaths-home-intro-band");
   await expect(intro.locator(".simpaths-home-intro-band__lede")).toContainText("SimPaths is an open-source framework");
   await expect(intro.locator(".simpaths-home-routes")).toHaveCount(0);
@@ -1061,134 +1194,39 @@ test("homepage hero is complete and stable at first paint", async ({ page }) => 
     const layout = await hero.evaluate(element => {
       const band = element.getBoundingClientRect();
       const strap = element.querySelector(".simpaths-home-hero__strap").getBoundingClientRect();
+      const intro = document.querySelector(".simpaths-home-intro-band__lede").getBoundingClientRect();
+      const features = document.querySelector(".simpaths-home-feature-map").getBoundingClientRect();
       return {
         firstScreen: band.bottom <= innerHeight && strap.bottom <= band.bottom,
         fullWidth: Math.abs(band.width - innerWidth) <= 1 && Math.abs(band.left) <= 1,
+        introWidth: intro.width, introX: intro.x, featuresX: features.x, featuresWidth: features.width,
+        homeMeasure: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sp-home-max")) * parseFloat(getComputedStyle(document.documentElement).fontSize),
         overflow: document.documentElement.scrollWidth - innerWidth
       };
     });
     expect(layout.firstScreen, `Homepage hero at ${width}px`).toBe(true);
     expect(layout.fullWidth).toBe(true);
+    expect(layout.introWidth).toBeLessThanOrEqual(layout.homeMeasure + 1);
+    expect(Math.abs(layout.introX - (width - layout.introWidth) / 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs(layout.introX - layout.featuresX)).toBeLessThanOrEqual(1);
+    expect(Math.abs(layout.introWidth - layout.featuresWidth)).toBeLessThanOrEqual(1);
     expect(layout.overflow).toBeLessThanOrEqual(1);
   }
   expect(mathRequests).toEqual([]);
 });
 
-test("documentation masthead integrates the SimPaths mark", async ({ page }) => {
-  const logoRequests = [];
-  await page.route("**/assets/images/documentation-logo-mark*.svg", route => {
-    logoRequests.push(route.request().url());
-    return route.abort();
-  });
-  await page.setViewportSize({ width: 1512, height: 900 });
-  await page.goto("/documentation/", { waitUntil: "domcontentloaded" });
-
-  const desktop = await page.evaluate(() => {
-    const masthead = document.querySelector(".docs-index__masthead");
-    const markElement = document.querySelector(".docs-index__mark");
-    const mark = markElement.getBoundingClientRect();
-    const title = masthead.querySelector("h1").getBoundingClientRect();
-    const intro = masthead.querySelector(".docs-index__intro").getBoundingClientRect();
-    const lightImage = masthead.querySelector(".docs-index__mark-image--light");
-    const darkImage = masthead.querySelector(".docs-index__mark-image--dark");
-
-    return {
-      title: masthead.querySelector("h1").textContent.trim(),
-      fallbackTitles: [...document.querySelectorAll(".md-content__inner > h1")].map((item) =>
-        item.textContent.trim()
-      ),
-      headingLayout: getComputedStyle(masthead.querySelector(".docs-index__heading")).display,
-      markGap: title.left - mark.right,
-      markWidth: mark.width,
-      markBackground: getComputedStyle(markElement).backgroundColor,
-      markBeforeTitle: mark.right < title.left,
-      introAlignedWithMark: Math.abs(intro.left - mark.left) < 1,
-      lightImageInline: lightImage.tagName === "svg" && lightImage.querySelectorAll("path").length > 0,
-      lightImageAspectRatio: lightImage.viewBox.baseVal.width / lightImage.viewBox.baseVal.height,
-      lightImageDisplay: getComputedStyle(lightImage).display,
-      darkImageDisplay: getComputedStyle(darkImage).display
-    };
-  });
-
-  expect(desktop.title).toBe("SimPaths Documentation");
-  expect(desktop.fallbackTitles).toEqual([]);
-  expect(desktop.headingLayout).toBe("flex");
-  expect(desktop.markGap).toBeGreaterThanOrEqual(10);
-  expect(desktop.markGap).toBeLessThanOrEqual(14);
-  expect(desktop.markWidth).toBeGreaterThanOrEqual(60);
-  expect(desktop.markWidth).toBeLessThanOrEqual(80);
-  expect(desktop.markBackground).toBe("rgb(255, 255, 255)");
-  expect(desktop.markBeforeTitle).toBe(true);
-  expect(desktop.introAlignedWithMark).toBe(true);
-  expect(desktop.lightImageInline).toBe(true);
-  expect(desktop.lightImageAspectRatio).toBeGreaterThan(1.8);
-  expect(desktop.lightImageAspectRatio).toBeLessThan(1.9);
-  expect(desktop.lightImageDisplay).toBe("block");
-  expect(desktop.darkImageDisplay).toBe("none");
-
-  const darkMode = await page.evaluate(() => {
-    document.documentElement.dataset.mdColorScheme = "slate";
-    const darkImage = document.querySelector(".docs-index__mark-image--dark");
-    return {
-      markBackground: getComputedStyle(document.querySelector(".docs-index__mark")).backgroundColor,
-      light: getComputedStyle(document.querySelector(".docs-index__mark-image--light")).display,
-      dark: getComputedStyle(darkImage).display,
-      darkImageInline: darkImage.tagName === "svg" && darkImage.querySelectorAll("path").length > 0,
-      darkImageAspectRatio: darkImage.viewBox.baseVal.width / darkImage.viewBox.baseVal.height
-    };
-  });
-
-  expect(darkMode.markBackground).toBe("rgb(255, 255, 255)");
-  expect(darkMode.light).toBe("block");
-  expect(darkMode.dark).toBe("none");
-  expect(darkMode.darkImageInline).toBe(true);
-  expect(darkMode.darkImageAspectRatio).toBeGreaterThan(1.8);
-  expect(darkMode.darkImageAspectRatio).toBeLessThan(1.9);
-
-  // Also cover Material's in-place navigation, not only a fresh page load.
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.locator(".md-tabs").getByRole("link", { name: "Documentation", exact: true }).click();
-  await expect(page).toHaveURL(/\/documentation\/$/);
-  await expect(page.locator(".docs-index__mark svg:visible")).toHaveCount(1);
-  await expect(page.locator(".docs-index__mark img")).toHaveCount(0);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload({ waitUntil: "domcontentloaded" });
-
-  const mobile = await page.evaluate(() => {
-    const masthead = document.querySelector(".docs-index__masthead");
-    const mark = document.querySelector(".docs-index__mark").getBoundingClientRect();
-    const title = masthead.querySelector("h1").getBoundingClientRect();
-
-    return {
-      headingLayout: getComputedStyle(masthead.querySelector(".docs-index__heading")).display,
-      markGap: title.left - mark.right,
-      markBeforeTitle: mark.right < title.left,
-      alignedCentre: Math.abs((mark.top + mark.bottom) / 2 - (title.top + title.bottom) / 2) < 1,
-      overflow: document.documentElement.scrollWidth - window.innerWidth
-    };
-  });
-
-  expect(mobile.headingLayout).toBe("flex");
-  expect(mobile.markGap).toBeGreaterThanOrEqual(10);
-  expect(mobile.markGap).toBeLessThanOrEqual(14);
-  expect(mobile.markBeforeTitle).toBe(true);
-  expect(mobile.alignedCentre).toBe(true);
-  expect(mobile.overflow).toBe(0);
-  expect(logoRequests).toEqual([]);
-});
-
 test("research keeps readable citations beside year and type, stacking on mobile", async ({ page }, testInfo) => {
   await page.goto("/research/", { waitUntil: "domcontentloaded" });
   const catalogue = page.locator(".research-page");
-  await expect(catalogue.locator("h2")).toHaveText(["The model paper", "Selected publications"]);
-  for (const [heading, count] of [["The model paper", 1], ["Selected publications", 7]]) {
+  await expect(catalogue.locator("h2")).toHaveText(["Publications"]);
+  await expect(catalogue.locator(".research-primary .research-publication__meta")).toHaveText(/2025\s+Reference paper/);
+  for (const [heading, count] of [["Reference paper", 1], ["Publications", 7]]) {
     await expect(page.getByRole("region", { name: heading, exact: true }).locator("article")).toHaveCount(count);
   }
   await expect(page.locator(".sp-page-nav")).toHaveCount(0);
   await expect(catalogue.locator("details")).toHaveCount(0);
   await expect(catalogue.locator(".research-publication__summary")).toHaveCount(0);
-  await expect(catalogue.locator("article a")).toHaveCount(8);
+  await expect(catalogue.locator("article h3 a")).toHaveCount(8);
   await expect(catalogue.locator('a[href$=".pdf"]')).toHaveCount(2);
   await expect(catalogue.locator('a[href$=".pdf"]').first()).toContainText("(PDF)");
   await expect(catalogue.locator(".research-primary h3 a")).toHaveText("SimPaths: an open-source microsimulation model for life course analysis");
@@ -1223,8 +1261,20 @@ test("research keeps readable citations beside year and type, stacking on mobile
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
   const modelLink = catalogue.locator(".research-primary h3 a");
+  const referenceCard = catalogue.locator(".research-primary__paper");
+  await referenceCard.hover();
+  await expect(modelLink).toHaveCSS("text-decoration-line", "none");
+  expect(await referenceCard.evaluate(card => {
+    const bounds = card.getBoundingClientRect();
+    return document.elementFromPoint(bounds.left + 10, bounds.top + 10)?.closest("a")?.href;
+  })).toBe(await modelLink.getAttribute("href"));
   await modelLink.focus();
+  expect(await modelLink.evaluate(link => getComputedStyle(link, "::before").outlineStyle)).toBe("solid");
   await modelLink.press("Tab");
+  await expect(page.getByRole("button", { name: "Copy citation", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "BibTeX", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   const nextPaper = catalogue.locator(".research-list .research-publication h3 a").first();
   await expect(nextPaper).toBeFocused();
   expect(await nextPaper.evaluate(element => getComputedStyle(element).outlineStyle)).toBe("solid");
@@ -1322,8 +1372,8 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   ]);
   await expect(page.locator(".funding-panel--current h3")).toHaveCount(6);
   await expect(page.locator(".funding-panel--past h3")).toHaveCount(5);
-  await expect(page.locator(".funding-summary dd")).toHaveText(["6", "5", "2019-2028"]);
-  await expect(page.locator(".funding-summary dt")).toHaveText(["Current grants", "Completed", "Span"]);
+  await expect(page.locator(".funding-summary")).toHaveCount(0);
+  await expect(page.locator(".funding-lead")).toContainText(/income support.*care.*well-being/s);
   await expect(page.locator(".funding-focus")).toHaveCount(0);
   await expect(page.locator(".funding-actions, .funding-eyebrow")).toHaveCount(0);
   await expect(page.locator(".md-content__inner .sp-page-nav")).toHaveCount(0);
@@ -1332,15 +1382,17 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   const layout = () => page.evaluate(() => {
     const styles = selector => getComputedStyle(document.querySelector(selector));
     const columns = selector => styles(selector).gridTemplateColumns.split(" ").length;
+    const lead = document.querySelector(".funding-lead").getBoundingClientRect();
     return {
-      summaryColumns: columns(".funding-summary"),
+      leadAligned: [...document.querySelectorAll(".funding-list")].every(list => {
+        const bounds = list.getBoundingClientRect();
+        return Math.abs(lead.left - bounds.left) < 1 && Math.abs(lead.right - bounds.right) < 1;
+      }),
       entryColumns: columns(".funding-entry"),
       panelBackground: styles(".funding-panel--current").backgroundColor,
       entryBackground: styles(".funding-entry").backgroundColor,
       entryColor: styles(".funding-entry").color,
       titleColor: styles(".funding-title").color,
-      summaryTopRule: styles(".funding-summary").borderTopWidth,
-      summaryBottomRule: styles(".funding-summary").borderBottomWidth,
       listTopRule: styles(".funding-list").borderTopWidth,
       rowBottomRule: styles(".funding-list li").borderBottomWidth,
       titleWrap: styles(".funding-title").textWrap,
@@ -1352,11 +1404,12 @@ test("funding uses a compact linked ledger without changing grant details", asyn
       overflow: document.documentElement.scrollWidth - window.innerWidth
     };
   });
-  expect(await layout()).toMatchObject({
-    summaryColumns: 3, entryColumns: 3,
+  const desktop = await layout();
+  expect(desktop).toMatchObject({
+    leadAligned: true, entryColumns: 3,
     panelBackground: "rgba(0, 0, 0, 0)", entryBackground: "rgba(0, 0, 0, 0)",
-    entryColor: "rgb(36, 42, 49)", titleColor: "rgb(36, 42, 49)",
-    summaryTopRule: "1px", summaryBottomRule: "1px", listTopRule: "1px", rowBottomRule: "1px",
+    entryColor: "rgb(53, 59, 56)", titleColor: "rgb(53, 59, 56)",
+    listTopRule: "1px", rowBottomRule: "1px",
     titleWrap: "wrap", metadataFirst: true, fullWidthRows: true, overflow: 0
   });
   const firstGrant = page.locator(".funding-entry").first();
@@ -1366,11 +1419,12 @@ test("funding uses a compact linked ledger without changing grant details", asyn
   await expect(firstGrant).toHaveCSS("outline-style", "solid");
   await page.screenshot({ path: testInfo.outputPath("funding-desktop.png"), fullPage: true, animations: "disabled" });
   await page.setViewportSize({ width: 900, height: 900 });
-  expect(await layout()).toMatchObject({entryColumns: 3, overflow: 0});
+  expect(await layout()).toMatchObject({leadAligned: true, entryColumns: 3, overflow: 0});
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    expect(await layout()).toMatchObject({
-      summaryColumns: 3, entryColumns: 2,
+    const mobile = await layout();
+    expect(mobile).toMatchObject({
+      leadAligned: true, entryColumns: 2,
       metadataFirst: true, fullWidthRows: true, overflow: 0
     });
   }
@@ -1431,7 +1485,7 @@ test("funding interactions use funder colours with readable, stable hover and ke
       await page.evaluate(() => document.activeElement.blur());
       const resting = await state(row);
       expect(resting.brand).toBe(brands[ids[index]]);
-      expect(resting.color).toEqual(scheme === "default" ? [36, 42, 49, 1] : [226, 229, 233, 1]);
+      expect(resting.color).toEqual(scheme === "default" ? [53, 59, 56, 1] : [227, 232, 229, 1]);
       expect(resting.background[3]).toBe(0);
       await row.hover();
       const hovered = await state(row);
@@ -1578,7 +1632,7 @@ test("documentation sidebar bars, rows and dividers share both edges", async ({ 
   await expect(tools).toHaveCount(1);
 });
 
-test("documentation sidebar hover is neutral and keeps the current-page marker", async ({ page }, testInfo) => {
+test("documentation sidebar hover uses blue and keeps the current-page marker", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Hover feedback applies to the desktop sidebar.");
   await page.goto("/documentation/");
   await expect(page.locator('body')).toHaveClass(/sp-docs-navigation/);
@@ -1586,16 +1640,18 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
   const link = sidebar.getByRole('link', { name: 'Environment Setup', exact: true });
   const before = await link.boundingBox();
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgb(236, 238, 240)');
-  await expect(link).toHaveCSS('color', 'rgb(26, 29, 33)');
+  const sky = 'rgb(204, 230, 255)';
+  const ink = 'rgb(11, 64, 117)';
+  await expect(link).toHaveCSS('background-color', sky);
+  await expect(link).toHaveCSS('color', ink);
   await expect(link).toHaveCSS('box-shadow', 'none');
   await expect(link).toHaveCSS('transform', 'none');
   await expect(link).toHaveCSS('font-weight', '430');
   expect(await link.boundingBox()).toEqual(before);
 
   for (const [scheme, colour, surface] of [
-    ['default', 'rgb(26, 29, 33)', 'rgb(236, 238, 240)'],
-    ['slate', 'rgb(241, 237, 242)', 'rgba(239, 168, 210, 0.08)']
+    ['default', ink, sky],
+    ['slate', sky, 'rgb(36, 67, 95)']
   ]) {
     await page.locator('body').evaluate((body, value) => body.setAttribute('data-md-color-scheme', value), scheme);
     for (const [name, weight] of [['Getting Started', '580'], ['User Guide', '580'], ['Developer Guide', '580'], ['Input Data', '540']]) {
@@ -1614,16 +1670,36 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
       await expect(group).toHaveCSS('color', colour);
       await expect(group).toHaveCSS('outline-style', 'solid');
       await expect(group).toHaveCSS('outline-width', '2px');
-      await expect(group.locator('..')).toHaveCSS('background-color', surface);
+      await expect(group).toHaveCSS('background-color', surface);
     }
+    const toggle = sidebar.getByRole('button', { name: 'Toggle Input Data' });
+    const row = toggle.locator('..');
+    await toggle.focus();
+    await expect(toggle).toHaveCSS('outline-style', 'solid');
+    await expect(toggle).toHaveCSS('background-color', surface);
+    await toggle.hover();
+    await expect(toggle.locator('.md-nav__icon')).toHaveCSS('color', colour);
+    await expect(row).toHaveCSS('background-color', surface);
+    await toggle.click();
+    const child = sidebar.getByRole('link', { name: 'Initial Population (UK)', exact: true });
+    await child.hover();
+    await expect(child).toHaveCSS('background-color', surface);
+    await expect(child).toHaveCSS('color', colour);
+    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await toggle.click();
   }
   await page.locator('body').evaluate(body => body.setAttribute('data-md-color-scheme', 'default'));
 
   await link.click();
   await expect(link).toHaveClass(/md-nav__link--active/);
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgba(151, 42, 108, 0.07)');
-  await expect(link).toHaveCSS('border-left-width', '2px');
+  const selected = 'rgb(187, 221, 255)';
+  const marker = 'rgb(15, 84, 153) 2px 0px 0px 0px inset';
+  await expect(link).toHaveCSS('background-color', selected);
+  await page.mouse.move(0, 0);
+  await expect(link).toHaveCSS('background-color', selected);
+  await expect(link).toHaveCSS('box-shadow', marker);
+  await expect(link).toHaveCSS('color', ink);
   await expect(link).toHaveCSS('font-weight', '600');
   await page.keyboard.press('Tab');
   await link.focus();
@@ -1632,27 +1708,45 @@ test("documentation sidebar hover is neutral and keeps the current-page marker",
   await expect(link).toHaveCSS('outline-offset', '-2px');
 
   const documentation = sidebar.getByRole('link', { name: 'Documentation', exact: true });
-  await expect(documentation.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(documentation.locator('..')).toHaveCSS('border-top-width', '1px');
+  await expect(documentation.locator('..')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(documentation.locator('..')).toHaveCSS('border-top-width', '0px');
   await expect(documentation.locator('..')).toHaveCSS('box-shadow', 'none');
   await documentation.hover();
-  await expect(documentation).toHaveCSS('color', 'rgb(26, 29, 33)');
-  await expect(documentation).toHaveCSS('font-weight', '560');
-  await expect(documentation.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(documentation).toHaveCSS('color', ink);
+  await expect(documentation).toHaveCSS('font-weight', '600');
+  await expect(documentation.locator('..')).toHaveCSS('background-color', sky);
   const mark = await documentation.evaluate(link => {
     const style = getComputedStyle(link, '::before');
-    return { background: style.backgroundImage, width: parseFloat(style.width), height: parseFloat(style.height) };
+    return { background: style.backgroundImage, content: style.content };
   });
-  expect(mark.background).toContain('homepage-hero-logo.svg');
-  expect(mark.width).toBeGreaterThan(20);
-  expect(mark.height).toBeGreaterThan(12);
+  expect(mark).toEqual({ background: 'none', content: 'none' });
   await documentation.click();
   await expect(page).toHaveURL(/\/documentation\/$/);
-  await expect(documentation.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(documentation.locator('..')).toHaveCSS('background-color', selected);
+  await expect(documentation.locator('..')).toHaveCSS('box-shadow', marker);
+  await expect(documentation).toHaveCSS('color', ink);
 
-  await sidebar.getByRole('link', { name: 'User Guide', exact: true }).click();
+  const userGuide = sidebar.getByRole('link', { name: 'User Guide', exact: true });
+  await userGuide.click();
   await expect(page).toHaveURL(/\/user-guide\/$/);
   await expect(page.locator('.md-content h1')).toHaveText(/^User Guide(?:¶)?$/);
+  await expect(userGuide.locator('..')).toHaveCSS('background-color', selected);
+  await expect(userGuide).toHaveCSS('color', ink);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/getting-started/data/initial-population-uk/');
+  const parent = sidebar.getByRole('link', { name: 'Input Data', exact: true });
+  const current = sidebar.getByRole('link', { name: 'Initial Population (UK)', exact: true });
+  const darkSelected = 'rgb(44, 82, 118)';
+  await expect(current).toHaveCSS('background-color', darkSelected);
+  await expect(current).toHaveCSS('color', sky);
+  await expect(current).toHaveCSS('box-shadow', 'rgb(147, 188, 224) 2px 0px 0px 0px inset');
+  await parent.hover();
+  await expect(parent.locator('..')).toHaveCSS('background-color', 'rgb(36, 67, 95)');
+  await parent.click();
+  await expect(parent.locator('..')).toHaveCSS('background-color', darkSelected);
+  await expect(parent).toHaveCSS('color', sky);
+  await expect(current).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test("long documentation navigation remains clear of the footer", async ({ page }, testInfo) => {
@@ -1673,4 +1767,141 @@ test("long documentation navigation remains clear of the footer", async ({ page 
   });
 
   expect(overlapPixels).toBeLessThanOrEqual(1);
+});
+
+async function openWithInstantNavigation(page, path) {
+  // Static previews retain the production sitemap origin. Material rewrites the
+  // hostname but not the port, so match the test host to exercise real page swaps.
+  await page.route("**/sitemap.xml", async route => {
+    const response = await route.fetch();
+    const origin = new URL(route.request().url()).origin;
+    const body = (await response.text()).replace(/(<loc>)https?:\/\/[^/]+/g, `$1${origin}`);
+    await route.fulfill({ response, body });
+  });
+  const sitemapLoaded = page.waitForResponse(/\/sitemap\.xml$/);
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await sitemapLoaded;
+}
+
+test("documentation sidebar stays in place through instant page changes", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "The mobile drawer closes on navigation.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await openWithInstantNavigation(page, "/getting-started/data/initial-population-uk/");
+  await page.evaluate(() => document.fonts.ready);
+  const rail = page.locator(".md-sidebar--primary");
+  const scroll = rail.locator(".md-sidebar__scrollwrap");
+  const inputData = rail.getByRole("button", { name: "Toggle Input Data" });
+  await expect(inputData).toHaveAttribute("aria-expanded", "true");
+  await scroll.evaluate(el => { el.scrollTop = 120; });
+  await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(120);
+
+  for (const name of ["Single Runs", "Multiple Runs", "Repository Guide"]) {
+    const target = rail.getByRole("link", { name, exact: true });
+    await target.hover();
+    // Sampling during replacement catches a one-frame jump even if the final
+    // position happens to be correct. A full reload would also lose the sample.
+    await page.evaluate(() => {
+      window.railPositions = [];
+      const sample = () => {
+        const el = document.querySelector(".md-sidebar--primary .md-sidebar__scrollwrap");
+        window.railPositions.push(el?.scrollTop);
+        window.railFrame = requestAnimationFrame(sample);
+      };
+      sample();
+    });
+    const before = await target.boundingBox();
+    await target.click();
+    await expect(target).toHaveClass(/md-nav__link--active/);
+    const positions = await page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      cancelAnimationFrame(window.railFrame);
+      return window.railPositions;
+    });
+    expect([...new Set(positions)]).toEqual([120]);
+    expect((await target.boundingBox()).y).toBeCloseTo(before.y, 0);
+    await expect(inputData).toHaveAttribute("aria-expanded", "true");
+    await expect(rail.getByRole("link", { name: "Initial Population (UK)" })).toBeVisible();
+  }
+});
+
+test("reference citation controls copy both formats and survive instant navigation", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await openWithInstantNavigation(page, "/research/");
+  await page.evaluate(() => { window.citationNavigationMarker = true; });
+  const copy = page.getByRole("button", { name: "Copy citation", exact: true });
+  const toggle = page.getByRole("button", { name: "BibTeX", exact: true });
+  await expect(page.locator("#reference-bibtex")).toBeHidden();
+  await copy.click();
+  await expect(page.getByRole("status")).toHaveText("Citation copied.");
+  const citation = await page.evaluate(() => navigator.clipboard.readText());
+  expect(citation).toContain("Bronka, P., van de Ven, J., Kopasker, D., Katikireddi, S. V. and Richiardi, M.");
+  expect(citation).toContain("International Journal of Microsimulation, 18(1), 95–133.");
+  expect(citation).toContain("https://doi.org/10.34196/ijm.00318");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#reference-bibtex")).toBeVisible();
+  await page.getByRole("button", { name: "Copy BibTeX", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("BibTeX copied.");
+  const bibtex = await page.evaluate(() => navigator.clipboard.readText());
+  expect(bibtex).toMatch(/^@article\{Bronka2025SimPaths,/);
+  expect(bibtex).toContain("van de Ven, Justin");
+  expect(bibtex).toContain("Katikireddi, Srinivasa Vittal");
+  expect(bibtex).toContain("pages = {95--133}");
+  expect(bibtex).toContain("doi = {10.34196/ijm.00318}");
+  expect(bibtex).not.toContain("Copy");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#reference-bibtex")).toBeHidden();
+  // Header and in-content links use the site's instant navigation lifecycle.
+  await page.locator('.md-header__title').click();
+  await page.locator('.archive-link').click();
+  expect(await page.evaluate(() => window.citationNavigationMarker)).toBe(true);
+  await expect(copy).toBeVisible();
+  await copy.click();
+  await expect(page.getByRole("status")).toHaveText("Citation copied.");
+});
+
+test("a denied clipboard leaves a selectable reference instead of a false success", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: () => Promise.reject(new Error("Clipboard blocked for test"))
+    }});
+  });
+  await page.goto("/research/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Copy citation", exact: true }).click();
+  const fallback = page.getByRole("textbox", { name: "Citation to copy" });
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toBeFocused();
+  await expect(page.getByRole("status")).toContainText("Automatic copying is unavailable");
+  expect(await fallback.evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length)).toBe(true);
+  await page.getByRole("button", { name: "BibTeX", exact: true }).click();
+  await page.getByRole("button", { name: "Copy BibTeX", exact: true }).click();
+  expect(await page.evaluate(() => window.getSelection().toString())).toContain("@article{Bronka2025SimPaths,");
+});
+
+test("breadcrumbs navigate parent sections and stay clear of the page heading", async ({ page }) => {
+  await page.goto("/developer-guide/jasmine/model-and-schedule/", { waitUntil: "domcontentloaded" });
+  const trail = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
+  await expect(trail.getByRole("link")).toHaveText(["Documentation", "Developer Guide", "JAS-mine Architecture"]);
+  const layout = await page.evaluate(() => {
+    const trail = document.querySelector('.sp-breadcrumbs').getBoundingClientRect();
+    const title = document.querySelector('h1').getBoundingClientRect();
+    const firstLink = document.querySelector('.sp-breadcrumbs a').getBoundingClientRect();
+    return { gap: title.top - trail.bottom, alignment: Math.abs(title.left - firstLink.left), overflow: document.documentElement.scrollWidth - innerWidth };
+  });
+  expect(layout.gap).toBeGreaterThan(0);
+  expect(layout.alignment).toBeLessThanOrEqual(1);
+  expect(layout.overflow).toBe(0);
+  await trail.getByRole("link", { name: "JAS-mine Architecture", exact: true }).click();
+  await expect(page).toHaveURL(/\/developer-guide\/jasmine\/$/);
+  await expect(trail.getByRole("link")).toHaveText(["Documentation", "Developer Guide"]);
+  await trail.getByRole("link", { name: "Documentation", exact: true }).click();
+  await expect(page).toHaveURL(/\/documentation\/$/);
+  await expect(trail).toHaveCount(0);
+  await page.goto("/overview/modules/education/", { waitUntil: "domcontentloaded" });
+  await trail.getByRole("link", { name: "Simulated Modules", exact: true }).click();
+  await expect(page).toHaveURL(/\/overview\/#simulated-modules$/);
+  await expect(page.locator("#simulated-modules")).toBeInViewport();
 });

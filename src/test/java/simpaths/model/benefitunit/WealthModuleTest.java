@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WealthModuleTest {
@@ -33,6 +34,28 @@ class WealthModuleTest {
         assertEquals(3.1, module.getInitialHousingResidualCapRmseMultiplier(), TOLERANCE);
         assertTrue(module.isCapInitialMortgageResiduals());
         assertEquals(1.75, module.getInitialMortgageResidualCapRmseMultiplier(), TOLERANCE);
+    }
+
+    @Test
+    void initialHousingCapAppliesByDefaultAndCanBeDisabled() throws Exception {
+        WealthModule module = new WealthModule();
+        assertFalse(module.isCapInitialMortgageResiduals());
+        double property = Math.sinh(3.0);
+        BenefitUnit owner = benefitUnit(property, 0.0, property, 0.0, 0.0, 0.0);
+
+        try (ParameterOverrides ignored = new ParameterOverrides()
+                .set("regHW1c", regression(1.0, BenefitUnit.Variables.HousingPersistence, 100.0))
+                .set("coefficientMapRMSE", rmseMap(0.25))) {
+            var capped = module.initializePopulation(List.of(owner), true);
+            assertEquals(1, capped.housingCappedUpper());
+            assertEquals(2.6 * 0.25, capped.maxAbsoluteHousingResidualAfter(), TOLERANCE);
+            assertObservedLevels(owner, property, 0.0, property, 0.0, 0.0, 0.0);
+
+            SimPathsMultiRun.updateParameters(module, Map.of("capInitialHousingResiduals", false));
+            var uncapped = module.initializePopulation(List.of(owner), true);
+            assertEquals(0, uncapped.housingCappedUpper());
+            assertEquals(2.0, uncapped.maxAbsoluteHousingResidualAfter(), TOLERANCE);
+        }
     }
 
     @Test

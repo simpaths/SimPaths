@@ -63,7 +63,7 @@
 * Debt amounts retain the original survey CPIH / simulation CPI conventions,
 * documented in the WAS preparation and debt plotting do-files.
 *******************************************************************************/
-version 18
+version 17
 clear all
 set more off
 args obsolete_config
@@ -79,16 +79,20 @@ capture macro drop wealth_*
 *******************************************************************************/
 * >>> EDIT <<< Code/output roots. Relative paths use Stata's working directory;
 * absolute paths containing spaces are also supported.
-global wealth_code_root "./validation/02_simulated_output_validation"
-global wealth_output_root "./validation/02_simulated_output_validation/wealth_outputs"
+global wealth_code_root "$path"
+global wealth_output_root "$path/wealth_outputs"
 
 * >>> EDIT <<< Independent completed runs. Add/remove numbered folders as needed
 * and set wealth_n_runs accordingly. These are CSV directories, not their parents.
-global wealth_n_runs 3
-global wealth_csv_dir_1 "/path/to/first_completed_run/csv"
-global wealth_csv_dir_2 "/path/to/second_completed_run/csv"
-global wealth_csv_dir_3 "/path/to/third_completed_run/csv"
-global wealth_initial_year 2015
+global wealth_n_runs 5
+
+global wealth_csv_dir_1 "$dir_ind/simulated_outputs/all_align_off/20261222_0/csv"
+global wealth_csv_dir_2 "$dir_ind/simulated_outputs/all_align_off/20261222_1/csv"
+global wealth_csv_dir_3 "$dir_ind/simulated_outputs/all_align_off/20261222_2/csv"
+global wealth_csv_dir_4 "$dir_ind/simulated_outputs/all_align_off/20261222_3/csv"
+global wealth_csv_dir_5 "$dir_ind/simulated_outputs/all_align_off/20261222_4/csv"
+
+global wealth_initial_year 2013	
 
 * >>> EDIT <<< Enable modules independently (1=yes, 0=no).
 global wealth_consumption 1
@@ -97,9 +101,9 @@ global wealth_pensions 1
 global wealth_debt 1
 
 * >>> EDIT <<< Compiled survey inputs. Required definitions are in the header.
-global wealth_LCF_dir "/path/to/compiled_LCFS"
-global wealth_WAS_file "/path/to/compiled_WAS/was_wealthdata_5_8_longitudinal.dta"
-global wealth_UKHLS_file "/path/to/UKHLS_pooled_ipop.dta"
+global wealth_LCF_dir "$dir_ind/modules/wealth/03 consumption/output_lcfs"
+global wealth_WAS_file "$dir_ind/modules/wealth/999 finalised specifications/data/was_wealthdata_5_8_longitudinal.dta"
+global wealth_UKHLS_file "$dir_ind/input_processing/initial_populations/data/UKHLS_pooled_ipop.dta"
 
 * >>> EDIT <<< Comparison windows. Defaults preserve the original exercise.
 global wealth_consumption_first 2016

@@ -4,7 +4,7 @@ const externalServer = process.env.SIMPATHS_DOCS_URL;
 
 export default defineConfig({
   testDir: ".",
-  testMatch: "layout.spec.mjs",
+  testMatch: ["layout.spec.mjs", "scroll.spec.mjs", "search.spec.mjs"],
   outputDir: "test-results",
   reporter: [["list"]],
   fullyParallel: false,
@@ -12,7 +12,7 @@ export default defineConfig({
   use: {
     baseURL: externalServer || "http://127.0.0.1:8142",
     colorScheme: "light",
-    reducedMotion: "reduce",
+    contextOptions: { reducedMotion: "reduce" },
     screenshot: "only-on-failure",
     trace: "retain-on-failure"
   },

@@ -1,4 +1,4 @@
-"""Source-level contracts for the pristine palette preview; these are not browser tests."""
+"""Source-level contracts for the SimPaths Online palette preview; these are not browser tests."""
 
 from pathlib import Path
 import re
@@ -51,12 +51,12 @@ class SitePaletteTest(unittest.TestCase):
         for theme, overrides in (("default", {}), ("slate", dark)):
             for section in ("guides", "resources", "reference"):
                 panel = self.rule(filename, f".md-typeset .docs-index__section--{section}")
-                yield theme, section, {**base, **overrides, **panel}
+                yield theme, section, {**self.tokens, **base, **overrides, **panel}
 
-    def test_pristine_light_palette_roles(self):
+    def test_online_light_palette_roles(self):
         expected = {
-            "--sp-paper": "#FFFFFF", "--sp-midnight": "#343134",
-            "--sp-accent": "#972A6C", "--sp-ghost": "#D5D2DA",
+            "--sp-paper": "#FFFFFF", "--sp-midnight": "#25362F",
+            "--sp-accent": "#30644E", "--sp-link": "#0F5499",
             "--sp-surface": "#FFFFFF",
             "--sp-surface-strong": "#FFFFFF",
         }
@@ -66,21 +66,21 @@ class SitePaletteTest(unittest.TestCase):
             self.assertNotIn(token, self.tokens)
         light = self.rule("01-foundation.css", '[data-md-color-scheme="default"]')
         self.assertEqual(light["--md-default-bg-color"], "var(--sp-paper)")
-        self.assertEqual(light["--md-default-bg-color--light"], "#F6F6F8")
-        self.assertEqual(light["--md-default-fg-color"], "#343134")
+        self.assertEqual(light["--md-default-bg-color--light"], "#F4F7F5")
+        self.assertEqual(light["--md-default-fg-color"], "var(--sp-body-ink)")
 
     def test_homepage_directory_and_research_bands_keep_the_approved_palette(self):
         expected = {
             ".simpaths-home-hero": "var(--sp-home-hero-bg)",
             ".simpaths-home-intro-band": "var(--sp-paper)",
-            ".simpaths-home-paths": "#E8F0F5",
-            ".simpaths-home-research-band": "#F7F7F9",
-            ".md-typeset .simpaths-home-research-band a.research-entry": "#fff",
+            ".simpaths-home-paths": "var(--sp-blue-surface)",
+            ".simpaths-home-research-band": "#F7F8F7",
+            ".md-typeset .simpaths-home-research-band .research-list > a.research-entry": "transparent",
         }
         for selector, colour in expected.items():
             with self.subTest(selector=selector):
                 self.assertEqual(self.rule("08-home.css", selector)["background"], colour)
-        self.assertEqual(self.tokens["--sp-home-hero-bg"], "#27232D")
+        self.assertEqual(self.tokens["--sp-home-hero-bg"], "#D1EBDE")
 
     def test_first_run_steps_have_no_card_frame_or_shadow(self):
         filename = "08-home.css"
@@ -93,15 +93,16 @@ class SitePaletteTest(unittest.TestCase):
 
     def test_homepage_band_labels_follow_the_new_backgrounds(self):
         filename = "08-home.css"
-        self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-paths__header h2")["color"], "var(--md-default-fg-color)")
-        self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-research-band .research-header .section-heading")["color"], "#343134")
-        self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-research-band .archive-link")["color"], "#343134 !important")
+        self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-paths__header h2")["color"], "var(--sp-panel-heading)")
+        self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-research-band .research-header .section-heading")["color"], "var(--sp-panel-heading)")
+        self.assertEqual(self.rule(filename, ".md-typeset .simpaths-home-research-band .archive-link")["color"], "var(--sp-accent) !important")
 
-    def test_footer_uses_graphite_and_reserves_white_for_the_brand(self):
+    def test_footer_uses_blue_green_and_reserves_white_for_the_brand(self):
         filename = "05-site-chrome.css"
         footer = self.rule(filename, ".md-footer")
-        self.assertEqual(footer["background"], "#27232D")
-        self.assertEqual(footer["--sp-footer-muted"], "#C6C2CD")
+        background = resolve_colour(footer["background"], self.tokens)
+        self.assertEqual(background, "#28554C")
+        self.assertEqual(footer["--sp-footer-muted"], "#E9ECE5")
         for selector in (".md-footer", ".md-footer-meta", ".md-copyright",
                          ".md-copyright__highlight", ".md-social__link::after",
                          ".md-social__link:hover::after"):
@@ -120,7 +121,7 @@ class SitePaletteTest(unittest.TestCase):
             linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
             return sum(c * weight for c, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
 
-        contrast = (luminance(footer["--sp-footer-muted"]) + 0.05) / (luminance(footer["background"]) + 0.05)
+        contrast = (luminance(footer["--sp-footer-muted"]) + 0.05) / (luminance(background) + 0.05)
         self.assertGreaterEqual(contrast, 4.5)
 
     def test_homepage_prose_follows_the_theme_while_light_panel_metadata_stays_muted(self):
@@ -128,26 +129,26 @@ class SitePaletteTest(unittest.TestCase):
         for selector, colour in {
             ".md-typeset .simpaths-home-intro-band__lede": "var(--sp-midnight)",
             ".md-typeset .simpaths-home-intro-band__body": "var(--sp-midnight)",
-            ".md-typeset .simpaths-home-features dd": "var(--sp-midnight)",
+            ".md-typeset .sp-feature-exhibit__body p": "var(--sp-panel-heading)",
         }.items():
             with self.subTest(selector=selector):
                 rule = self.rule(filename, selector)
                 self.assertEqual(rule["color"], colour)
                 self.assertNotIn("opacity", rule)
         for selector, colour in {
-            ".md-typeset .simpaths-home-research-band .research-journal": "#64616B",
-            ".md-typeset .simpaths-home-research-band .research-authors": "#64616B",
+            ".md-typeset .simpaths-home-research-band .research-journal": "var(--sp-panel-muted)",
+            ".md-typeset .simpaths-home-research-band .research-authors": "#171717",
         }.items():
             self.assertEqual(self.rule(filename, selector)["color"], colour)
 
-    def test_documentation_intro_and_funding_retain_original_treatments(self):
+    def test_documentation_intro_and_funding_use_neutral_body_text(self):
         self.assertEqual(self.rule("04-landing-components.css", ".md-typeset .docs-index__intro")["color"],
-                         "rgba(31, 38, 48, 0.72)")
+                         "var(--md-default-fg-color)")
         funding = self.rule("06-page-sections.css", ".md-typeset .funding-page")
-        self.assertEqual(funding["--funding-rule"], "#E1DFE5")
-        self.assertEqual(funding["--funding-copy"], "#242a31")
-        self.assertEqual(funding["--funding-meta"], "#64616B")
-        self.assertEqual(funding["--funding-label-bg"], "#F4F4F6")
+        self.assertEqual(funding["--funding-rule"], "#D2DCD5")
+        self.assertEqual(funding["--funding-copy"], "#353B38")
+        self.assertEqual(funding["--funding-meta"], "#626C66")
+        self.assertEqual(funding["--funding-label-bg"], "#F4F7F5")
 
     def test_documentation_sections_have_solid_surfaces_without_individual_card_frames(self):
         filename = "04-landing-components.css"
@@ -157,7 +158,7 @@ class SitePaletteTest(unittest.TestCase):
                 self.assertRegex(surface, r"^#[0-9A-Fa-f]{6}$")
         self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["background"],
                          "var(--docs-panel-background)")
-        self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["border-radius"], "6px")
+        self.assertEqual(self.rule(filename, ".md-typeset .docs-index__section")["border-radius"], "var(--sp-card-radius)")
         link = self.rule(filename, ".md-typeset .docs-hub--index .docs-index__section a.docs-index__link")
         self.assertEqual(link["background"], "transparent")
         self.assertEqual(link["border"], "0 !important")
@@ -176,15 +177,16 @@ class SitePaletteTest(unittest.TestCase):
                 focus = resolve_colour(colours["--docs-panel-ink"], colours)
                 self.assertGreaterEqual(contrast_ratio(focus, surface), 3)
 
-    def test_reading_tables_use_the_page_surface_instead_of_a_separate_palette(self):
-        for selector in (".md-typeset table:not([class])", ".md-typeset table:not([class]) th"):
-            rule = self.rule("03-content.css", selector)
-            self.assertEqual(rule["background"], "transparent")
+    def test_reading_tables_reuse_the_site_palette(self):
+        self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class])")["background"],
+                         "transparent")
+        self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class]) th")["background"],
+                         "var(--sp-home-hero-bg)")
         self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class])")["color"], "inherit")
         self.assertEqual(self.rule("03-content.css", ".md-typeset table:not([class]) th")["color"],
                          "inherit")
 
-    def test_funder_and_research_accents_are_preserved(self):
+    def test_funder_brands_and_research_publication_palette(self):
         expected = {
             "nihr": "#0051c2", "horizon-europe": "#003399", "phi": "#f0d764",
             "chanse-norface": "#42bccd", "inapp": "#18376e", "health-foundation": "#de0031",
@@ -193,19 +195,32 @@ class SitePaletteTest(unittest.TestCase):
         for funder, colour in expected.items():
             selector = f'.md-typeset .funding-entry[data-funder="{funder}"]'
             self.assertEqual(self.rule("06-page-sections.css", selector)["--funding-brand"], colour)
-        for colour in ("#c62e67", "#7040a3", "#1f70aa"):
-            self.assertIn(f"--research-accent: {colour};", self.styles["08-home.css"])
+        self.assertEqual(self.rule("08-home.css", ".md-typeset .simpaths-home-research-band .research-label")["color"],
+                         "var(--research-accent)")
+        card = self.rule("08-home.css", ".md-typeset .simpaths-home-research-band .research-list > a.research-entry")
+        self.assertEqual(card["--research-accent"], "var(--sp-accent)")
 
-    def test_white_navigation_search_and_retained_syntax_colours(self):
+    def test_sidebar_surfaces_do_not_inherit_header_tints(self):
+        for selector in (
+            ".md-nav__title",
+            ".md-nav__link.md-nav__container",
+            ".md-nav__link.md-nav__container > .md-nav__link",
+            ".md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container",
+        ):
+            with self.subTest(selector=selector):
+                self.assertEqual(self.rule("02-shell-navigation.css", selector)["background"],
+                                 "var(--md-default-bg-color) !important")
+
+    def test_tinted_navigation_white_search_and_silver_code_background(self):
         self.assertEqual(self.rule("02-shell-navigation.css", ".md-tabs")["background"],
-                         "var(--md-default-bg-color) !important")
+                         "var(--sp-header-bg) !important")
         self.assertIn("--sp-search-surface: #fff;", self.styles["05-site-chrome.css"])
-        self.assertIn("--sp-code-bg: #ffffff;", self.styles["03-content.css"])
+        self.assertIn("--sp-code-bg: #F1F3F6;", self.styles["03-content.css"])
 
     def test_dark_palette_uses_semantic_ink_and_preserves_light_panel_ink(self):
         dark = self.rule("01-foundation.css", '[data-md-color-scheme="slate"]')
-        self.assertEqual(dark["--md-default-fg-color"], "var(--sp-midnight)")
-        for token in ("--sp-panel-ink", "--sp-panel-muted", "--sp-panel-link", "--sp-panel-link-hover"):
+        self.assertEqual(dark["--md-default-fg-color"], "var(--sp-body-ink)")
+        for token in ("--sp-panel-ink", "--sp-panel-heading", "--sp-panel-muted", "--sp-panel-link", "--sp-panel-link-hover"):
             self.assertNotIn(token, dark)
             self.assertGreaterEqual(contrast_ratio(self.tokens[token], "#FFFFFF"), 4.5)
         self.assertNotIn('[data-md-color-scheme="slate"] .md-typeset a {', self.styles["01-foundation.css"])

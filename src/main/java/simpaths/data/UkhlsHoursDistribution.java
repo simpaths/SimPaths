@@ -16,7 +16,7 @@ import java.util.Map;
  * DistributionOption.OBSERVED_LHW use it to draw realised hours within their band, so that each hour is drawn
  * with its observed share within the band.
  *
- * Loaded from input/ukhls_lhw_distribution.xlsx (see Parameters.USE_UKHLS_LHW_DISTRIBUTION), which has one sheet
+ * Loaded from input/model_parameters/ukhls_lhw_distribution.xlsx (see Parameters.USE_UKHLS_LHW_DISTRIBUTION), which has one sheet
  * per sample type and gender, named e.g. "Couple_female", listing the frequency of each observed weekly hours value.
  */
 public class UkhlsHoursDistribution {

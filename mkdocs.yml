@@ -36,7 +36,6 @@ theme:
     - navigation.tabs.sticky
     - navigation.sections
     - navigation.indexes
-    - navigation.top
     - navigation.footer
     - toc.follow
     - search.suggest
@@ -47,25 +46,26 @@ theme:
 
 extra_css:
   # Keep this order: later component files intentionally refine earlier layers.
-  - assets/css/01-foundation.css?v=20261011-matching-hero-2
-  - assets/css/02-shell-navigation.css?v=20261011-navigation-fix-1
-  - assets/css/03-content.css?v=20261012-equations-1
-  - assets/css/04-landing-components.css?v=20261102-docs-palette-1
-  - assets/css/05-site-chrome.css?v=20261011-audit-1
-  - assets/css/06-page-sections.css?v=20261011-contrast-fix-1
-  - assets/css/07-roadmap.css?v=20261011-audit-1
-  - assets/css/08-home.css?v=20261012-policy-heading-2
-  - assets/css/09-model-explorer.css?v=20261011-audit-1
-  - assets/css/10-developer-guide.css?v=20261011-audit-1
+  - assets/css/01-foundation.css?v=5275b096d50f
+  - assets/css/02-shell-navigation.css?v=351c5a00cf7b
+  - assets/css/03-content.css?v=9793434d3409
+  - assets/css/04-landing-components.css?v=27c27baed6de
+  - assets/css/05-site-chrome.css?v=cf3e57b77621
+  - assets/css/06-page-sections.css?v=e37ed0154586
+  - assets/css/07-roadmap.css?v=20261130-reading-spacing
+  - assets/css/08-home.css?v=dc10cddafef7
+  - assets/css/09-model-explorer.css?v=172f0cde262d
+  - assets/css/10-developer-guide.css?v=20261130-reading-spacing
 
 extra_javascript:
   - assets/js/mathjax.js?v=20261011-audit-1
-  - assets/js/site-state.js?v=20261011-audit-1
-  - assets/js/navigation-controls.js?v=20261011-audit-1
-  - assets/js/theme-preference.js?v=20261011-audit-1
+  - assets/js/site-state.js?v=20261128-header-band-join
+  - assets/js/navigation-controls.js?v=20261128-search-results
+  - assets/js/search.js?v=20261128-search-results
   - assets/js/toc-indicator.js?v=20260905-toc-marker-1
-  - assets/js/sidebar-filter.js?v=20261011-navigation-fix-1
-  - assets/js/annual-cycle.js?v=20261011-audit-1
+  - assets/js/sidebar-filter.js?v=ee045e1209d0
+  - assets/js/citation-tools.js?v=20261129-citation-tools
+  - assets/js/home-features.js?v=9eaeed6c427a
 
 plugins:
   - search:
@@ -131,8 +131,10 @@ nav:
           - Labour Income: overview/modules/labour-income.md
           - Disposable Income: overview/modules/disposable-income.md
           - Consumption: overview/modules/consumption.md
+          - Wealth: overview/modules/wealth.md
           - Mental Health: overview/modules/mental-health.md
           - Statistical Display: overview/modules/statistical-display.md
+      - European Models: overview/eu-model.md
       - Model Parameterisation: overview/parameterisation.md
       - Development Roadmap: overview/roadmap.md
       - How to Cite: overview/how-to-cite.md
@@ -142,11 +144,11 @@ nav:
       - Getting Started:
           - getting-started/index.md
           - Environment Setup: getting-started/environment-setup.md
+          - Running Your First Simulation: getting-started/first-simulation.md
           - Input Data:
               - getting-started/data/index.md
               - Initial Population (UK): getting-started/data/initial-population-uk.md
               - Tax-Benefit Donors (UK): getting-started/data/tax-benefit-donors-uk.md
-          - Running Your First Simulation: getting-started/first-simulation.md
           - Video Tutorials: getting-started/video-tutorials.md
       - User Guide:
           - user-guide/index.md
@@ -177,6 +179,7 @@ nav:
               - Introduce a New Variable: developer-guide/how-to/new-variable.md
               - Add Parameters to the GUI: developer-guide/how-to/add-gui-parameters.md
               - Perform MultiRun Simulations: developer-guide/how-to/multirun-simulations.md
+              - Run and Update Integration Tests: developer-guide/how-to/integration-tests.md
           - JAS-mine Reference:
               - jasmine-reference/index.md
               - Statistical Package: jasmine-reference/statistical-package.md

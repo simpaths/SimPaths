@@ -37,8 +37,8 @@ The principles below explain the underlying JAS-mine architecture. For library-l
 </div>
 
 * [JAS-mine GitHub repository](https://github.com/jasmineRepo)
-* [JAS-mine core API](https://raw.githack.com/jasmineRepo/JAS-mine-core/master/microsim-core/doc/index.html)
-* [JAS-mine GUI API](https://raw.githack.com/jasmineRepo/JAS-mine-gui/master/microsim-gui/doc/index.html)
+* [JAS-mine core source (5.2.0)](https://github.com/jasmineRepo/JAS-mine-core/tree/5.2.0/src/main/java/microsim)
+* [JAS-mine GUI source (5.2.0)](https://github.com/jasmineRepo/JAS-mine-core/tree/5.2.0/src/main/java/microsim/gui)
 * [JAS-mine documentation](https://www.microsimulation.ac.uk/jas-mine/)
 * [JAS-mine reference paper](http://microsimulation.org/IJM/V10_1/IJM_2017_10_1_4.pdf)
 
@@ -56,7 +56,9 @@ JAS-mine extends the _Model-Observer_ paradigm introduced by the [Swarm](http://
 * The **Observer** allows the user to inspect the simulation in real time and monitor some pre-defined outcome variables as the simulation unfolds.
 This three-layer methodological protocol allows for extensive re-use of code and facilitates model building, debugging and communication.
 
-Moreover, JAS-mine envisages **strict separation between the code and the data**, with all parameters and input tables stored either in an input database or in specific MS Excel files. The regression package provides tools for simulating outcomes from standard regression models (OLS, probit/logit, multinomial, ordered and generalised ordered models): in particular, there is no need to specify the variables that enter a regression model, as they are directly read from the data files. This greatly facilitates exploration of the parameter space, testing different econometric specifications, and scenario analysis.
+Moreover, JAS-mine envisages **strict separation between the code and the data**, with all parameters and input tables stored either in an input database or in specific MS Excel files.
+
+The regression package provides tools for simulating outcomes from standard regression models (OLS, probit/logit, multinomial, ordered and generalised ordered models): in particular, there is no need to specify the variables that enter a regression model, as they are directly read from the data files. This greatly facilitates exploration of the parameter space, testing different econometric specifications, and scenario analysis.
 </details>
 
 <details class="dev-guide-panel" markdown="1">
@@ -79,7 +81,9 @@ SimPaths shares with all JAS-mine projects some architectural choices.
 
 The [Swarm protocol](https://www.swarm.org/wiki/Swarm_main_page) for agent-based platforms architecture recommends splitting the simulation into an internal *Model* and an external *Observer*. These two aspects of the artificial world should remain markedly separate.
 
-The purpose of the *Observer* is to inspect the model's objects. Through the *Observer* the state of simulation can be monitored and graphically represented in real time, while the simulation is running. However, for the purpose of analysis and validation, the *Observer* alone may not be adequate, because it implies the need to define in advance the aggregations on which to analyze the simulation outcome. A variation in perspective requires re-running the experiment.
+The purpose of the *Observer* is to inspect the model's objects. Through the *Observer* the state of simulation can be monitored and graphically represented in real time, while the simulation is running.
+
+However, for the purpose of analysis and validation, the *Observer* alone may not be adequate, because it implies the need to define in advance the aggregations on which to analyze the simulation outcome. A variation in perspective requires re-running the experiment.
 
 According to a different approach, the simulation is aimed exclusively at producing numerical outputs which can be analyzed in depth ex-post using ad-hoc statistical-econometric tools.
 
@@ -91,7 +95,9 @@ JAS-mine combines these two different approaches extending the *Model-Observer* 
 
 This three-layer methodological protocol allows for extensive re-use of code and facilitates model-building, debugging and communication.
 
-JAS-mine allows multiple *Models* (and multiple *Collectors* and *Observers*) to run simultaneously, since they share the same scheduler (known as a singleton). This allows for the creation of complex structures where agents of different *Models* can interact. Each *Model* is implemented in a separate Java class that creates the objects and plans the schedule of events for that *Model*. *Model* classes require the implementation of the `SimulationManager` interface, which implies the specification of a `buildObjects()` method to build objects and agents, and a `buildSchedule()` method for planning the simulation events. Analogously, *Collector* classes must implement the `CollectorManager` interface, and *Observer* classes must implement the `ObserverManager` interface.
+JAS-mine allows multiple *Models* (and multiple *Collectors* and *Observers*) to run simultaneously, since they share the same scheduler (known as a singleton). This allows for the creation of complex structures where agents of different *Models* can interact.
+
+Each *Model* is implemented in a separate Java class that creates the objects and plans the schedule of events for that *Model*. *Model* classes require the implementation of the `SimulationManager` interface, which implies the specification of a `buildObjects()` method to build objects and agents, and a `buildSchedule()` method for planning the simulation events. Analogously, *Collector* classes must implement the `CollectorManager` interface, and *Observer* classes must implement the `ObserverManager` interface.
 </details>
 
 
@@ -100,7 +106,9 @@ JAS-mine allows multiple *Models* (and multiple *Collectors* and *Observers*) to
 
 The core of the JAS-mine toolkit is represented by the simulation engine. It is based on the standard discrete-event simulation paradigm, which allows to manage the time with high flexibility and multi-scale perspective.
 
-The JAS-mine engine is based on the scheduler, which handles all the events in the simulation. The scheduler is a “singleton” (in software engineering, the singleton pattern is a design pattern that restricts the instantiation of a class to one object), which means that all the agents in the simulation share the same scheduler. Events can be scheduled in advance (for instance once every simulation period) or dynamically, by the agents themselves (for instance, job termination is scheduled upon hiring). This allows to implement both continuous-time and discrete-time simulations.
+The JAS-mine engine is based on the scheduler, which handles all the events in the simulation. The scheduler is a “singleton” (in software engineering, the singleton pattern is a design pattern that restricts the instantiation of a class to one object), which means that all the agents in the simulation share the same scheduler.
+
+Events can be scheduled in advance (for instance once every simulation period) or dynamically, by the agents themselves (for instance, job termination is scheduled upon hiring). This allows to implement both continuous-time and discrete-time simulations.
 
 <details class="dev-guide-focus" markdown="1">
 <summary>Focus: Time in simulation</summary>
@@ -109,11 +117,15 @@ The abstract representation of a continuous phenomenon in a simulation model req
 
 With some confusion in the notation, **discrete-event** computer simulations can be cast either in **discrete time** or in **continuous time**.
 
-With **discrete time**, time is broken into regular (equi-spaced) time slices (∆t) and the simulator calculates the variation of state variables for all the elements of the simulated model between one point in time and the next. Nothing is known about the order of the events that happen within each time period: discrete events (marriage, job loss, etc.) could have happened at any moment in ∆t while inherently continuous events (ageing, wealth accumulation, etc.) are best thought to progress linearly between one point in time and the next.
+With **discrete time**, time is broken into regular (equi-spaced) time slices (∆t) and the simulator calculates the variation of state variables for all the elements of the simulated model between one point in time and the next.
+
+Nothing is known about the order of the events that happen within each time period: discrete events (marriage, job loss, etc.) could have happened at any moment in ∆t while inherently continuous events (ageing, wealth accumulation, etc.) are best thought to progress linearly between one point in time and the next.
 
 By contrast, simulations cast in **continuous time** are characterized by irregular timeframes that are punctuated by the occurrence of discrete events. Between consecutive events, no change in the system is assumed to occur; thus the simulation can directly jump in time from one event to the next. Inherently continuous events must be discretized.
 
-The event list orders the events and the simulation is performed by extracting the event that is closest in time and submitting it to the model's agents, which change their state according to the signal (corresponding to the event) they have received. In the case of continuous simulations, the order of the processes that are applied must be exogenously assumed (and the assumption must be coherent with the specification of the model used for estimating the coefficients governing each process). The events may also be generated and scheduled not only in the initial planning phase but also while running the simulation.
+The event list orders the events and the simulation is performed by extracting the event that is closest in time and submitting it to the model's agents, which change their state according to the signal (corresponding to the event) they have received.
+
+In the case of continuous simulations, the order of the processes that are applied must be exogenously assumed (and the assumption must be coherent with the specification of the model used for estimating the coefficients governing each process). The events may also be generated and scheduled not only in the initial planning phase but also while running the simulation.
 </details>
 
 </details>
@@ -130,7 +142,9 @@ One distinguishing feature of the platform lies in the integration with relation
 
 The software paradigm that is best suited to represent and manipulate population data is object-oriented programming (OOP). On the other hand, input and output data (especially in complex projects) are best stored in a relational database. Unfortunately, database relational modelling is less intuitive than OOP and requires a specific language (SQL) to retrieve and modify data.
 
-In JAS-mine the interaction between the simulation and the (input and output) data is inspired by Object-Relational Mapping (ORM), a programming approach that facilitates the integration of object-oriented software systems with relational databases. An ORM product (JAS-mine uses [Hibernate](http://hibernate.org/orm/)) constructs an object-oriented interface to provide services on data persistence, while abstracting at the same time from the implementation characteristics of the specific RDBMS (database management software) used. The management of input data persistence layers and simulation results is performed using standard database management tools, and the platform takes care of the automatic translation of the relational model (which is typical of a database) into the object-oriented simulation model, where each category of individuals or objects that populate the model is represented by a specific class, with its own properties and methods.
+In JAS-mine the interaction between the simulation and the (input and output) data is inspired by Object-Relational Mapping (ORM), a programming approach that facilitates the integration of object-oriented software systems with relational databases. An ORM product (JAS-mine uses [Hibernate](http://hibernate.org/orm/)) constructs an object-oriented interface to provide services on data persistence, while abstracting at the same time from the implementation characteristics of the specific RDBMS (database management software) used.
+
+The management of input data persistence layers and simulation results is performed using standard database management tools, and the platform takes care of the automatic translation of the relational model (which is typical of a database) into the object-oriented simulation model, where each category of individuals or objects that populate the model is represented by a specific class, with its own properties and methods.
 
 ![Hibernate Position](http://www.tutorialspoint.com/images/hibernate_position.jpg)
 
@@ -142,10 +156,16 @@ The main advantages of using an ORM system are:
 
 The most common ORM products available today offer a number of functions that would otherwise be performed manually by the programmer; in particular, the operations of loading the object graph based on association links defined at language level, and reading/writing/deleting are entirely automated. For instance, loading an instance of the `Student` class may result in the automatic loading of data concerning the student's exam grades.
 
-The use of an ORM facilitates the achievement of higher quality software standards, in particular improving its correctness, maintainability, potential evolutions and portability. On the down side, choosing an ORM paradigm introduces a software layer that impacts on performance, an aspect that is relevant to data-intensive applications like simulations. Translating the entity-relational model that is typical of a database into an object-based model requires additional activities that may slow down data upload and reading. Given the continuous increases in the speed and power of modern computers, we opted for a lean architectural structure even at the cost of slowing down the simulation engine.
+The use of an ORM facilitates the achievement of higher quality software standards, in particular improving its correctness, maintainability, potential evolutions and portability.
+
+On the down side, choosing an ORM paradigm introduces a software layer that impacts on performance, an aspect that is relevant to data-intensive applications like simulations. Translating the entity-relational model that is typical of a database into an object-based model requires additional activities that may slow down data upload and reading.
+
+Given the continuous increases in the speed and power of modern computers, we opted for a lean architectural structure even at the cost of slowing down the simulation engine.
 </details>
 
-This also allows to separate data creation from data analysis, which is crucial for understanding the behaviour of the simulation model. As the statistical analysis of the model output is possibly intensive in computing time, performing it in real time might be an issue, in large-scale applications. A common solution is to limit real-time monitoring of simulation outcomes to a selected subset of output variables. This however requires identifying the output of interest before the simulation is run. If additional computations are required to better understand how the model behaves, the model has to be run again: the bigger the model, the more impractical this solution is.
+This also allows to separate data creation from data analysis, which is crucial for understanding the behaviour of the simulation model. As the statistical analysis of the model output is possibly intensive in computing time, performing it in real time might be an issue, in large-scale applications.
+
+A common solution is to limit real-time monitoring of simulation outcomes to a selected subset of output variables. This however requires identifying the output of interest before the simulation is run. If additional computations are required to better understand how the model behaves, the model has to be run again: the bigger the model, the more impractical this solution is.
 
 On the other hand, the power of modern RDBMS make it feasible to keep track of a much larger set of variables, for later analysis. Also, the statistical techniques envisaged, and the specific modeler’s skills, might suggest the use of external software solutions, without the need to integrate them in the simulation machine.
 

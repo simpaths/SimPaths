@@ -4,11 +4,25 @@ Uncertainty analysis examines how precisely a model can estimate an outcome or p
 
 ## Sources of uncertainty {#decide-what-to-vary}
 
-Uncertainty regarding a model’s projections can arise from a variety of reasons (Creedy et al., 2007; Bilcke et al., 2011; Sharif et al., 2012). In particular, sources of uncertainty are generally distinguished in (i) input data, for instance due to sampling errors in the initial population, (ii) model structure, that is the validity of the general modelling approach used (also called “methodological uncertainty”), (iii) model specification, which concerns the choice of the covariates and the functional forms used, and in particular the crucial assumption that any regularity observed in the data will not break up in the future, (iv) model parameters, pointing to the imprecision of the estimates and/or externally provided parameters, and finally (v) Montecarlo variation of the model output, which originates from the fact that the simulated aggregate quantities are also imprecise estimates of the theoretical aggregate quantities that the model implicitly defines. None of the above sources of uncertainty is generally considered in microsimulation studies, although this is recognised and criticised (see for instance Goedemé et al, 2013). However, “the calculation of confidence intervals around model results that account for all sources of error remains a major challenge” (Mitton et al., 2000).
+Uncertainty regarding a model’s projections can arise from a variety of reasons (Creedy et al., 2007; Bilcke et al., 2011; Sharif et al., 2012). In particular, sources of uncertainty are generally distinguished in:
+
+- (i) input data, for instance due to sampling errors in the initial population;
+- (ii) model structure, that is the validity of the general modelling approach used (also called “methodological uncertainty”);
+- (iii) model specification, which concerns the choice of the covariates and the functional forms used, and in particular the crucial assumption that any regularity observed in the data will not break up in the future;
+- (iv) model parameters, pointing to the imprecision of the estimates and/or externally provided parameters;
+- (v) Montecarlo variation of the model output, which originates from the fact that the simulated aggregate quantities are also imprecise estimates of the theoretical aggregate quantities that the model implicitly defines.
+
+None of the above sources of uncertainty is generally considered in microsimulation studies, although this is recognised and criticised (see for instance Goedemé et al, 2013). However, “the calculation of confidence intervals around model results that account for all sources of error remains a major challenge” (Mitton et al., 2000).
 
 To varying degrees, all these sources of uncertainty can be explored by means of a combination of sensitivity analysis and statistical techniques. Sensitivity analysis asks how results change when assumptions change. Probabilistic statistical analysis assigns distributions to uncertain quantities and propagates them into results.
 
-Generally speaking, uncertainty over the input data quality / appropriateness (source i) should be limited when high-quality survey data are used. Comparison of the input data with other available information on the population of interest helps checking this. Uncertainty over model structure and parameterisation (sources ii-iii) can be explored by systematic [validation](../validation/index.md) of the specification of each module and the overall performance of the model. Montecarlo variation of the model outcome (source v) can be brought down to negligible by appropriately scaling up simulated population size. Multiple runs with different seeds of the random number generators allow precise quantification. The remaining source of uncertainty is parameters uncertainty, stemming from sampling errors in estimation (source iv). Parameter uncertainty stems from the imprecision of the underlying estimates, and can be quantified by exploring how the model behaves under different parameterisations. This is discussed more in details in the Section below.
+Generally speaking, uncertainty over the input data quality / appropriateness (source i) should be limited when high-quality survey data are used. Comparison of the input data with other available information on the population of interest helps checking this.
+
+Uncertainty over model structure and parameterisation (sources ii-iii) can be explored by systematic [validation](../validation/index.md) of the specification of each module and the overall performance of the model.
+
+Montecarlo variation of the model outcome (source v) can be brought down to negligible by appropriately scaling up simulated population size. Multiple runs with different seeds of the random number generators allow precise quantification.
+
+The remaining source of uncertainty is parameters uncertainty, stemming from sampling errors in estimation (source iv). Parameter uncertainty stems from the imprecision of the underlying estimates, and can be quantified by exploring how the model behaves under different parameterisations. This is discussed more in details in the Section below.
 
 To be noted, these sources need not be independent. For example, the quality of survey data can influence both the initial population from which projections take off, and the estimated coefficients used in projection.
 
@@ -40,9 +54,22 @@ Creedy et al. (2007) compare repeated parameter draws with a less computationall
 
 ### Check coefficient resampling in your version
 
-Coefficient resampling is controlled by `Parameters.bootstrapAll`, a source-level constant currently set to `false`. When enabled, the parameter-loading routine resamples the coefficient maps covered by its bootstrap block before constructing the regression objects.
+Coefficient resampling is controlled by `Parameters.bootstrapAll`. Its field default is `false`, but `SimPathsMultiRun` sets it to `true` before reading configuration. When enabled, the parameter-loading routine resamples the coefficient maps covered by its bootstrap block before constructing the regression objects.
 
-This setting is not exposed through YAML or the command line. Enabling coefficient resampling requires changing the constant and rebuilding the model. Check this setting in the executable used for the analysis before interpreting variation across runs.
+For multi-run experiments, select the setting on the command line:
+
+```bash
+java -jar multirun.jar -config default.yml --bootstrap false
+```
+
+Use `--bootstrap true` to enable resampling. Alternatively, set it in the configuration file:
+
+```yaml
+parameter_args:
+  bootstrapAll: false
+```
+
+Merge this into the existing `parameter_args` block. The command-line option overrides the YAML value. These controls belong to `multirun.jar`; `singlerun.jar` does not expose the same option. Record the effective setting for the executable used in the analysis.
 
 Not every input parameter is necessarily covered by that bootstrap block. Inspect the loader for the processes used in your analysis.
 

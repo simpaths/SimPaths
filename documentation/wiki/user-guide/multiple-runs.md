@@ -1,6 +1,6 @@
 # Multiple Runs
 
-For uncertainty experiments, check [Uncertainty Analysis](uncertainty-analysis.md) before interpreting variation across seeds. The verified development version enables coefficient resampling as well as simulation randomness; changing seeds does not isolate Monte Carlo variation.
+For uncertainty experiments, check [Uncertainty Analysis](uncertainty-analysis.md) before interpreting variation across seeds. The multi-run launcher enables coefficient resampling by default; use `--bootstrap false` for fixed-coefficient runs. With resampling enabled, changing seeds does not isolate Monte Carlo variation.
 
 Avoid setting the same field at both the top level and under `model_args`: the latter is applied when constructing the model and can override the wrapper's value.
 
@@ -8,14 +8,15 @@ Avoid setting the same field at both the top level and under `model_args`: the l
 
 ## 1. Before you start
 
-Make sure the project builds and the input database has been created at least once:
+Use the `multirun.jar` created during [Environment Setup](../getting-started/environment-setup.md). Set `startYear` in `config/default.yml` to match the population in your database. The example configuration starts in 2019. If you are reusing the [training database](../getting-started/first-simulation.md), set `startYear: 2021`.
+
+If you have already prepared the database for these inputs, go straight to [the run command](#2-basic-command). For new [research inputs](../getting-started/data/index.md), check the policy schedule and build the database once from the repository root.
 
 ```bash
-mvn clean package
 java -jar multirun.jar -DBSetup
 ```
 
-The setup step rebuilds `input/input.mv.db` from the initial-population files and the UKMOD donor outputs. If you have already completed setup and none of those inputs have changed, you do not need to repeat it before every run.
+This replaces `input/input.mv.db` with a database built from the population files and UKMOD donor outputs.
 
 ## 2. Basic command
 
@@ -40,9 +41,10 @@ The main configuration file is `config/default.yml`. The most useful top-level s
 The same file also exposes:
 
 - `model_args`: settings passed into `SimPathsModel`
+- `wealth_args`: settings passed into the model's `WealthModule`
 - `innovation_args`: rules for varying parameters across runs
 - `collector_args`: output and persistence settings
-- `parameter_args`: input-directory and donor-data settings
+- `parameter_args`: input-directory settings and fields on `Parameters`, including `bootstrapAll`
 
 ## 4. Useful command-line options
 
@@ -54,6 +56,7 @@ The most important command-line flags are:
 - `-s <year>` and `-e <year>`: override the run horizon
 - `-p <int>`: override population size
 - `-g true|false`: run with or without the GUI
+- `--bootstrap true|false`: enable or disable coefficient resampling; overrides `parameter_args.bootstrapAll`
 - `-DBSetup`: rebuild the input database and exit without running simulations
 - `-f`: write console output and log output to `output/logs/`
 - `--persist=root|run|none`: control where processed population data are reused
@@ -78,7 +81,7 @@ The main options are:
 - `intertemporalElasticityInnov`: apply interest-rate innovations across runs
 - `labourSupplyElasticityInnov`: apply disposable-income innovations across runs
 
-These are intended for uncertainty and sensitivity work. If you only want repeated stochastic runs, leaving `randomSeedInnov: true` is normally enough.
+These are intended for uncertainty and sensitivity work. For repeated stochastic runs with fixed coefficients, use `randomSeedInnov: true` and `--bootstrap false`, and hold other inputs and innovation settings fixed.
 
 ## 7. Output collection
 
@@ -88,7 +91,8 @@ The main switches are:
 
 - `exportToCSV`: write CSV outputs
 - `exportToDatabase`: write outputs to the H2 database
-- `persistStatistics`, `persistStatistics2`, `persistStatistics3`: write the main summary outputs
+- `persistWealthIncomeStatistics`, `persistDemographicStatistics`, `persistAlignmentStatistics`, `persistLabourStatistics`, `persistHealthStatistics`, `persistWellbeingByGender`: write the corresponding summary outputs
+- `persistWealthValidationStatistics`, `persistHealthSpendingStatistics`: enable additional specialised outputs
 - `persistPersons`, `persistBenefitUnits`, `persistHouseholds`: write record-level panels
 
 Record-level outputs can become very large, so they should only be enabled when needed.

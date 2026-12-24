@@ -60,12 +60,15 @@ model_args:
 #    projectMortality: true   # if false, disables stochastic mortality (population does not die)
 
   # --- Alignment flags ---
-  # See model-concepts.md for a full explanation of what alignment does.
+  # Each alignment is described on its module page in documentation/wiki/overview/modules/.
 #    alignPopulation: true        # align age-sex-region totals to official population projections
 #    alignFertility: false        # scale birth probabilities to match projected fertility rates
-#    alignEducation: false        # align completed education distribution to targets
 #    alignInSchool: false         # align school participation rate (age 16–29) to targets
 #    alignCohabitation: true      # align share of cohabiting individuals to targets
+#    alignRetirement: false       # align share of retired persons aged 50+ (MIN_AGE_TO_RETIRE) to targets.
+                                  # The search runs up to RETIREMENT_ALIGNMENT_END_YEAR (2023) and later years
+                                  # keep its last adjustment; in a run starting in 2023 that adjustment is the
+                                  # one-year catch-up to the 2023 target, so leave it off for long projections
 #    alignEmployment: false       # align employment share to targets
 
   # --- Labour market modules ---
@@ -150,7 +153,7 @@ model_args:
 # single-run GUI.
 
 wealth_args:
-#    capInitialHousingResiduals: false      # cap the imputed HW1c persistent state at population load only
+#    capInitialHousingResiduals: true       # set false to disable the HW1c cap at population load
 #    initialHousingResidualCapRmseMultiplier: 2.6  # symmetric cap in multiples of the HW1c innovation RMSE
 #    capInitialMortgageResiduals: false     # independently cap the imputed HW2c persistent state
 #    initialMortgageResidualCapRmseMultiplier: 2.6 # symmetric cap in multiples of the HW2c innovation RMSE
@@ -163,6 +166,7 @@ wealth_args:
 innovation_args:
 #    randomSeedInnov: true                # if true, increment randomSeed by 1 for each successive run
                                           # (default true — each run gets a distinct seed)
+#    randomSeedStep: 10                   # the change in randomSeedFixed per multi-run simulation
 #    flagDatabaseSetup: false             # if true, run database setup instead of simulation
                                           # (equivalent to -DBSetup on the command line)
 #    intertemporalElasticityInnov: false  # if true, applies interest rate shocks across runs:
@@ -210,6 +214,9 @@ collector_args:
 # ── parameter_args: file paths and global flags ───────────────────────────────
 
 parameter_args:
+#  bootstrapAll: false
+#  flagUnemployment: true   # run the unemployment process (J1); overridden by responsesToLowWageOffer
+                            # when enableIntertemporalOptimisations is true
 #  input_directory: input                                         # path to input data folder
 #  input_directory_initial_populations: input/InitialPopulations  # path to initial population CSVs
 #  ukmod_output_directory: input/UKMOD/UKMODoutput    # path to UKMOD output files

@@ -7,7 +7,7 @@ Java, and then evaluated for simulated agents.
 
 The library used by SimPaths supports linear regression; binary logit and
 probit; ordered and generalised ordered logit and probit; and multinomial
-logit. Multinomial probit is not supported in JAS-mine Core 4.3.25.
+logit. These examples use JAS-mine Core `5.2.0`, the dependency declared in SimPaths' `pom.xml`; it does not support multinomial probit.
 
 The relevant classes are in the `microsim.statistics.regression` package. A
 regression object stores the estimated coefficients (the beta values) and
@@ -37,39 +37,48 @@ utilities; they are not merely presentation labels.
 ```java
 MultiKeyCoefficientMap coefficients =
         ExcelAssistant.loadCoefficientMap(
-                "input/reg_example.xlsx",
+                "input/regression_files/reg_example.xlsx",
                 "Model1",
                 1);
 ```
 
-The first two arguments identify the workbook and worksheet. The final
+`reg_example.xlsx` and its `Model1` worksheet are illustrative inputs to create for this example; they are not bundled SimPaths files. The first two arguments identify the workbook and worksheet. The final
 argument is the number of leading key columns; all remaining columns are
-loaded as values. A simple regression map has one key column, `REGRESSOR`, and
+loaded as values.
+
+A simple regression map has one key column, `REGRESSOR`, and
 one value column, `COEFFICIENT`. Further value columns, named after the
 regressors, can hold the covariance matrix used for coefficient bootstrapping.
 
 An object evaluated by a regression normally implements `IDoubleSource`. It
-uses an enum to identify the values corresponding to the coefficient names:
+uses an enum to identify the values corresponding to the coefficient names. The following teaching class is separate from SimPaths' `Person` class:
 
 ```java
-public enum Regressors {
-    Constant,
-    Age,
-    Female
-}
+public class ExampleAgent implements IDoubleSource {
+    public enum Regressors { Constant, Age, Female, Cut1, Cut2 }
 
-@Override
-public double getDoubleValue(Enum<?> variableId) {
-    return switch ((Regressors) variableId) {
-        case Constant -> 1.0;
-        case Age -> age;
-        case Female -> gender == Gender.Female ? 1.0 : 0.0;
-    };
+    private final int age;
+    private final boolean female;
+
+    public ExampleAgent(int age, boolean female) {
+        this.age = age;
+        this.female = female;
+    }
+
+    @Override
+    public double getDoubleValue(Enum<?> variableId) {
+        return switch ((Regressors) variableId) {
+            case Constant -> 1.0;
+            case Age -> age;
+            case Female -> female ? 1.0 : 0.0;
+            case Cut1, Cut2 -> 0.0;
+        };
+    }
 }
 ```
 
 Coefficient names are case sensitive and must match constants in the supplied
-regressor enum.
+regressor enum. The two cut-point identifiers are included for the ordered example below. Each regression example uses its own suitable coefficient map; the three-row table above is sufficient only for the linear and binary examples.
 
 ### 1.2 Linear regression
 
@@ -90,9 +99,10 @@ LinearRegression regression = new LinearRegression(coefficients);
 The score for an agent is obtained using:
 
 ```java
+ExampleAgent agent = new ExampleAgent(40, true);
 double score = regression.getScore(
-        person,
-        Person.Regressors.class);
+        agent,
+        ExampleAgent.Regressors.class);
 ```
 
 The returned value is the linear predictor. Any transformation, random
@@ -135,8 +145,8 @@ The probability of a specified outcome can be requested directly:
 ```java
 double probability = regression.getProbability(
         Indicator.True,
-        person,
-        Person.Regressors.class);
+        agent,
+        ExampleAgent.Regressors.class);
 ```
 
 Probabilities for both alternatives are available through
@@ -183,10 +193,10 @@ apply at each threshold.
 An ordered logit is created as follows:
 
 ```java
-OrderedRegression<OutcomeLevel> regression =
+OrderedRegression<EducationLevel> regression =
         new OrderedRegression<>(
                 RegressionType.OrderedLogit,
-                OutcomeLevel.class,
+                EducationLevel.class,
                 coefficients);
 ```
 
@@ -213,7 +223,7 @@ must therefore also appear in the regressor enum and return zero at agent
 level:
 
 ```java
-case Cut1, Cut2, Cut3 -> 0.0;
+case Cut1, Cut2 -> 0.0;
 ```
 
 ### 2.3 Generalised ordered logit and probit
@@ -262,12 +272,16 @@ The constructor accepts one flattened, single-key coefficient map. A
 category-specific coefficient is identified by an underscore followed by the
 matching enum constant:
 
+<div class="technical-table" role="region" aria-label="Regressor names and meanings" tabindex="0" markdown="1">
+
 | REGRESSOR | Meaning |
 |---|---|
 | `Constant_Low` | Intercept for `P(Y > Low)` |
 | `Age_Low` | Age coefficient for `P(Y > Low)` |
 | `Constant_Medium` | Intercept for `P(Y > Medium)` |
 | `Age_Medium` | Age coefficient for `P(Y > Medium)` |
+
+</div>
 
 For the three-category example, no `High` equation is required because `High`
 is the final residual category. Suffixes are case sensitive and must exactly
@@ -322,24 +336,23 @@ The baseline alternative has numerator one. A model with `J` alternatives
 therefore requires coefficient maps for exactly `J-1` alternatives.
 
 ```java
-MultinomialRegression<CareOutcome> regression =
+MultinomialRegression<EducationLevel> regression =
         new MultinomialRegression<>(
                 RegressionType.MultinomialLogit,
-                CareOutcome.class,
+                EducationLevel.class,
                 coefficients);
 ```
 
 As in the generalised ordered class, coefficients in a flattened map use
-suffixes matching the outcome enum, such as `Constant_Formal` and
-`Age_Formal`. The alternative without a category-specific coefficient set is
-the baseline.
+suffixes matching the outcome enum, such as `Constant_Medium` and
+`Age_Medium`. With coefficient sets for `Medium` and `High`, `Low` is the baseline. This reuses the example enum to demonstrate the API; treating education as unordered is a separate modelling choice.
 
 ### 2.5 Obtaining probabilities and drawing an outcome
 
 The discrete-outcome classes implement `IDiscreteChoiceModel` and expose a
 common interface:
 
-```java
+```text
 getEventList()
 getProbability(...)
 getProbabilities(...)
@@ -350,8 +363,8 @@ For example:
 ```java
 Map<EducationLevel, Double> probabilities =
         regression.getProbabilities(
-                person,
-                Person.Regressors.class);
+                agent,
+                ExampleAgent.Regressors.class);
 ```
 
 Regression objects calculate probabilities; random outcome selection is a
@@ -447,11 +460,11 @@ For a multinomial model whose coefficient maps have already been separated by
 outcome, JAS-mine also provides:
 
 ```java
-Map<Outcome, MultiKeyCoefficientMap> bootstrapped =
+Map<EducationLevel, MultiKeyCoefficientMap> bootstrapped =
         RegressionUtils.bootstrapMultinomialRegression(
                 coefficientMaps,
                 covarianceMatrix,
-                Outcome.class);
+                EducationLevel.class);
 ```
 
 The covariance matrix must cover every coefficient in every non-baseline

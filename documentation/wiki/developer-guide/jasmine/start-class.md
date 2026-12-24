@@ -14,7 +14,7 @@ engine.setExperimentBuilder(experimentBuilder);
 engine.setup();
 ```
 
-This is an excerpt from [SimPathsStart](https://github.com/simpaths/SimPaths/blob/b223738b9cdf1d814cc3c6f09b04bc4930d3c667/src/main/java/simpaths/experiment/SimPathsStart.java). It assumes the engine and input configuration have already been prepared; it is not a complete replacement `main()` method.
+This is an excerpt from [SimPathsStart](https://github.com/simpaths/SimPaths/blob/18b11d1bc29f070a3226c66f28d417bed440057b/src/main/java/simpaths/experiment/SimPathsStart.java). It assumes the engine and input configuration have already been prepared; it is not a complete replacement `main()` method.
 
 ## Interactive and headless use
 

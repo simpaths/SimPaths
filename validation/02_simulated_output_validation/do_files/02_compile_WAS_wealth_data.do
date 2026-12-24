@@ -6,7 +6,7 @@
 * COUNTRY:              UK
 * DATA:                 WAS EUL version - UKDA-7215-stata [rounds 5-8]
 * AUTHORS: 				Liang Shi (LS), Justin van de Ven (JV), Daria Popova (DP)
-* LAST UPDATE:          28 October 2026 (LS)
+* LAST UPDATE:          23 December 2026
 * NOTE:                 Compiles survey data only; no estimation or simulation.
 *
 *	File currently compiles data in round 5-8
@@ -41,7 +41,7 @@
 */
 
 ********************************************************************************
-version 18
+version 17
 set more off
 args raw_dir output_dir log_dir
 * Supply the local WAS raw-data folder, a dedicated output folder and optionally
@@ -107,8 +107,8 @@ foreach file in "${dir_was_data}/was_round_5_hhold_eul_feb_20.dta" ///
 
 	/* value of main home */
 	desc dvhvalue
-	gen main_mort = totmort + allendw
-	label var main_mort "total mortgage debt owed on main home"
+	gen double main_mort = totmort
+	label var main_mort "Outstanding mortgage debt on main home"
 
 	/* other variables for wage regression	*/
 	gen house = accom==1
@@ -133,7 +133,7 @@ foreach file in "${dir_was_data}/was_round_5_hhold_eul_feb_20.dta" ///
 	gen hrp_intermediate = (hrpnssec3==2)
 	label var hrp_intermediate "household head Socio-economic Class 2 of 3 (intermediate occupations)"
 
-	keep case year dvhvalue main_mort flat room house_d house_s house_t accm_o accm_m accm_r accm_f hrp_manager hrp_intermediate
+	keep case year dvhvalue main_mort allendw flat room house_d house_s house_t accm_o accm_m accm_r accm_f hrp_manager hrp_intermediate
 
 	sort case
 	save "${dir_data}/was_temp_hh`ww'.dta", replace
@@ -282,11 +282,10 @@ foreach file in "${dir_was_data}/was_round_5_person_eul_oct_2020.dta" ///
 		replace dup=0 if partno==17				// partno=17 if no partner in household
 		tab dup
 		sort case person
-		gen partnered = inlist(dvmrdf,1,2,8)		/* Married/cohabiting/couple categories */
-		label var partnered "In a partnership"
+		gen byte partnered_status = inlist(dvmrdf,1,2,8)		/* Married/cohabiting/couple categories */
 		/* Person 2's partner is person 1 if they are in the same HH and person 1's partner is person 2 */
-		replace partno=1 if partno==2 & person==2 & person[_n-1]==1 & partno[_n-1]==2 & partnered==1 & case==case[_n-1]
-		drop dup
+		replace partno=1 if partno==2 & person==2 & person[_n-1]==1 & partno[_n-1]==2 & partnered_status==1 & case==case[_n-1]
+		drop dup partnered_status
 		duplicates tag case partno, gen(dup)
 		replace dup=0 if partno==17
 		tab dup
@@ -629,6 +628,8 @@ foreach file in "${dir_was_data}/was_round_5_person_eul_oct_2020.dta" ///
 
 		gen assts = dvffassets + dvfinfval - cc_debt_i - hp_debt_i - loan_debt_i - mail_debt_i
 		egen assets = sum(assts), by (case bu)
+		// Add the endowment once, after summing individual assets in the benefit unit holding the main home.
+		replace assets = assets + allendw if hrp_bu > 0 & allendw > 0 & !missing(hrp_bu, allendw)
 		label var assets "net value of financial and non-financial (non-property) assets"
 
 		// pension assets
