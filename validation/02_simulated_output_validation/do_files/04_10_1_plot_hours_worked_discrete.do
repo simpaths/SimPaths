@@ -31,11 +31,11 @@
 * Comparison of the discretized labour supply hours 
 
 * Load UKHLS data 
-use year dwt labC4 valid_cat_hours valid_labHrsWorkEnum_no demAge using ///
+use year dwt labC5 valid_cat_hours valid_labHrsWorkEnum_no demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 		
 * Select sample
-keep if labC4 == 1
+keep if labC5 == 1
 drop if valid_labHrsWorkEnum_no == 0
 keep if inrange(demAge,16,65)
 
@@ -50,11 +50,11 @@ gen sim = 0
 save "$dir_data/valid_props", replace
 
 * Prepare simulated data
-use run year labC4 idPers sim_cat_hours sim_labHrsWorkEnum_no demAge using ///
+use run year labC5 idPers sim_cat_hours sim_labHrsWorkEnum_no demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 drop if sim_labHrsWorkEnum_no == 0
 keep if inrange(demAge,16,65)
 				
@@ -117,11 +117,11 @@ graph export ///
 ********************************************************************************
 
 * Load UKHLS data 
-use year dwt labC4 valid_cat_hours valid_labHrsWorkEnum_no demAge using ///
+use year dwt labC5 valid_cat_hours valid_labHrsWorkEnum_no demAge using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 		
 * Select sample		
-keep if labC4 == 1
+keep if labC5 == 1
 drop if valid_labHrsWorkEnum_no == 0
 keep if inrange(demAge,16,65)
 
@@ -135,11 +135,11 @@ gen sim = 0
 save "$dir_data/valid_props", replace
 
 * Load SimPaths data
-use run year labC4 idPers sim_cat_hours sim_labHrsWorkEnum_no demAge using ///
+use run year labC5 idPers sim_cat_hours sim_labHrsWorkEnum_no demAge using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Select sample	
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 drop if sim_labHrsWorkEnum_no == 0
 keep if inrange(demAge,16,65)
 				
@@ -207,11 +207,11 @@ graph drop _all
 ********************************************************************************
 
 * Load UKHLS data 
-use year dwt labC4 valid_cat_hours valid_labHrsWorkEnum_no demAge ///
+use year dwt labC5 valid_cat_hours valid_labHrsWorkEnum_no demAge ///
 	demMaleFlag using "$dir_data/ukhls_validation_sample.dta", clear
 
 * Select sample	
-keep if labC4 == 1
+keep if labC5 == 1
 drop if valid_labHrsWorkEnum_no == 0
 keep if inrange(demAge,16,65)
 
@@ -225,11 +225,11 @@ gen sim = 0
 save "$dir_data/valid_props", replace
 
 * Load SimPaths data
-use run year labC4 idPers sim_cat_hours sim_labHrsWorkEnum_no demAge ///
+use run year labC5 idPers sim_cat_hours sim_labHrsWorkEnum_no demAge ///
 	demMaleFlag using "$dir_data/simulation_sample.dta", clear
 
 * Select sample	
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 drop if sim_labHrsWorkEnum_no == 0
 keep if inrange(demAge,16,65)
 				

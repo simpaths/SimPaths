@@ -27,11 +27,11 @@
 ********************************************************************************
 
 * Prepare validation data
-use year idBu idPers demAge dwt labC4 valid_yEmpBuGrossLevelYear using ///
+use year idBu idPers demAge dwt labC5 valid_yEmpBuGrossLevelYear using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Keep only employed individuals
-keep if labC4 == 1
+keep if labC5 == 1
 
 keep if demAge >= 16
 
@@ -55,11 +55,11 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare SimPaths data
-use run year idPers idBu demAge labC4 sim_yEmpBuGrossLevelYear using ///
+use run year idPers idBu demAge labC5 sim_yEmpBuGrossLevelYear using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 keep if demAge >= 16
 
@@ -120,11 +120,11 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year demAge dwt labC4 valid_yEmpPersGrossLevelYear using ///
+use year demAge dwt labC5 valid_yEmpPersGrossLevelYear using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 
 * Keep only employed individuals
-keep if labC4 == 1
+keep if labC5 == 1
 
 keep if inrange(demAge,18,65)
 
@@ -145,11 +145,11 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare SimPaths data
-use run year demAge labC4 sim_yEmpPersGrossLevelYear using ///
+use run year demAge labC5 sim_yEmpPersGrossLevelYear using ///
 	"$dir_data/simulation_sample.dta", clear
 
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
+keep if labC5 == "EmployedOrSelfEmployed"
 
 keep if inrange(demAge,18,65)
 
@@ -210,13 +210,13 @@ graph export ///
 ********************************************************************************
 
 * Prepare validation data
-use year idPers idBu demAge dwt labC4 valid_yEmpBuGrossLevelYear ///
+use year idPers idBu demAge dwt labC5 valid_yEmpBuGrossLevelYear ///
 	valid_labHrsWorkEnumWeek  using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Keep only employed individuals
-keep if labC4 == 1
-drop labC4
+keep if labC5 == 1
+drop labC5
 
 keep if inrange(demAge,18,65)
 
@@ -271,12 +271,12 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare SimPaths data
-use run year idPers idBu demAge labC4 sim_yEmpBuGrossLevelYear ///
+use run year idPers idBu demAge labC5 sim_yEmpBuGrossLevelYear ///
 	sim_labHrsWorkEnumWeek using "$dir_data/simulation_sample.dta", clear	
 	
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
-drop labC4
+keep if labC5 == "EmployedOrSelfEmployed"
+drop labC5
 
 keep if inrange(demAge,18,65)
 
@@ -438,13 +438,13 @@ graph drop _all
 ********************************************************************************
 
 * Prepare validation data
-use year demAge dwt labC4 valid_yEmpPersGrossLevelYear ///
+use year demAge dwt labC5 valid_yEmpPersGrossLevelYear ///
 	valid_labHrsWorkEnumWeek  using ///
 	"$dir_data/ukhls_validation_sample.dta", clear
 	
 * Keep only employed individuals
-keep if labC4 == 1
-drop labC4
+keep if labC5 == 1
+drop labC5
 
 keep if inrange(demAge,18,65)
 
@@ -496,12 +496,12 @@ save "$dir_data/temp_valid_stats.dta", replace
 
 
 * Prepare SimPaths data
-use run year demAge labC4 sim_yEmpPersGrossLevelYear sim_labHrsWorkEnumWeek ///
+use run year demAge labC5 sim_yEmpPersGrossLevelYear sim_labHrsWorkEnumWeek ///
 	using "$dir_data/simulation_sample.dta", clear	
 	
 * Keep only employed individuals
-keep if labC4 == "EmployedOrSelfEmployed"
-drop labC4
+keep if labC5 == "EmployedOrSelfEmployed"
+drop labC5
 
 keep if inrange(demAge,18,65)
 
