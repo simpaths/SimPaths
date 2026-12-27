@@ -101,10 +101,9 @@ psi_wL   = -0.05;   // direct L->w elasticity (negative: more L -> lower w)
                     // it separately, so it is not invented here.
 
 // ----- DEMAND COMPOSITION -----
-// Investment share computed from this sample: mean(inv_level/y_level) = 0.1769
-// over 2000q1-2025q1. With Poland, the LOWEST of the five (Germany 0.20, Spain
-// 0.21, Sweden 0.23): UK investment has been weak throughout the sample.
-s_inv    = 0.18;    // investment share of GDP (ONS P51G / B1GQ, sample mean)
+// Mean quarterly investment share of private demand over 2000q1-2025q1.
+// The weights of consumption and investment in d sum to one.
+s_inv    = 0.225776656377755;  // mean(inv_level / (c_level + inv_level))
 
 // ----- CAPITAL EXTENSION -----
 alpha_k  = 0.33;    // capital share (matching Ramsey calibration alpha_K=0.33)
@@ -147,4 +146,4 @@ chi_u    = 0.0422;  // unemployment SHARE of WAP, U/WAP = chi_L * 0.054446
                     // Implied U/L = chi_u/chi_L = 5.45%, vs sample mean 5.44%
 
 chi_n    = chi_L - chi_u;   // = 0.7328 -> TOTAL employment / WAP
-                            // The observable feeding n is total employment, the same concept as this share.
+                            // The UK n series is survey employment (L - U), ages 15-74.

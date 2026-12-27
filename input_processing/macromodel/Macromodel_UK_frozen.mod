@@ -1,6 +1,6 @@
 // =========================================================================
 // FROZEN MODEL - AUTO-GENERATED
-// Generated: 2026-11-09 14:07:33
+// Generated: 2026-12-27 09:34:08
 // Source: Macromodel_UK (estimation results)
 // DO NOT EDIT MANUALLY - regenerate with generate_frozen_model.m
 // =========================================================================
@@ -126,7 +126,7 @@ parameters
     // DIRECT LABOR FORCE EFFECT ON WAGES (reduced-form wage drift)
     psi_wL      // wage response to labor force (bypasses slow θ channel)
     // DEMAND COMPOSITION
-    s_inv       // steady-state investment share of GDP (I_ss/Y_ss)
+    s_inv       // investment share of private demand I_ss/(C_ss + I_ss)
     // CAPITAL PARAMETERS
     alpha_k     // capital share in production (Cobb-Douglas)
     delta_k     // quarterly capital depreciation rate
@@ -235,7 +235,7 @@ lambda_w = 0.60;
 // scheme. The 2020-21 Coronavirus Job Retention Scheme (furlough) was a one-off,
 // and its quarters are censored in the estimation data.
 rho_h    = 0.80;    // hours persistence (as Poland and Spain, below Germany/Sweden's 0.85)
-omega_h  = 0.326054;  // ESTIMATED (posterior mode)    // hours weight in production (same starting point; ESTIMATED)
+omega_h  = 0.309720;  // ESTIMATED (posterior mode)    // hours weight in production (same starting point; ESTIMATED)
 
 // ----- DIRECT LABOR FORCE -> WAGE EFFECT (CALIBRATED) -----
 psi_wL   = -0.05;   // direct L->w elasticity (negative: more L -> lower w)
@@ -246,10 +246,9 @@ psi_wL   = -0.05;   // direct L->w elasticity (negative: more L -> lower w)
                     // it separately, so it is not invented here.
 
 // ----- DEMAND COMPOSITION -----
-// Investment share computed from this sample: mean(inv_level/y_level) = 0.1769
-// over 2000q1-2025q1. With Poland, the LOWEST of the five (Germany 0.20, Spain
-// 0.21, Sweden 0.23): UK investment has been weak throughout the sample.
-s_inv    = 0.18;    // investment share of GDP (ONS P51G / B1GQ, sample mean)
+// Mean quarterly investment share of private demand over 2000q1-2025q1.
+// The weights of consumption and investment in d sum to one.
+s_inv    = 0.225776656377755;  // mean(inv_level / (c_level + inv_level))
 
 // ----- CAPITAL EXTENSION -----
 alpha_k  = 0.33;    // capital share (matching Ramsey calibration alpha_K=0.33)
@@ -260,7 +259,7 @@ delta_k  = 0.025;   // quarterly depreciation ~9.6% annual
                     // delta_k governs the cyclical capital law of motion only.
 rho_inv  = 0.85;    // investment persistence (same starting point)
 phi_inv_y = 0.3;    // investment sensitivity to output gap (structural floor)
-phi_inv_r = 0.054197;  // ESTIMATED (posterior mode)    // investment sensitivity to interest rate
+phi_inv_r = 0.056496;  // ESTIMATED (posterior mode)    // investment sensitivity to interest rate
 
 // =========================================================================
 // STEADY STATE LABOR MARKET (UK, 2000q1-2025q1 sample)
@@ -292,7 +291,7 @@ chi_u    = 0.0422;  // unemployment SHARE of WAP, U/WAP = chi_L * 0.054446
                     // Implied U/L = chi_u/chi_L = 5.45%, vs sample mean 5.44%
 
 chi_n    = chi_L - chi_u;   // = 0.7328 -> TOTAL employment / WAP
-                            // The observable feeding n is total employment, the same concept as this share.
+                            // The UK n series is survey employment (L - U), ages 15-74.
 
 
 // =========================================================================
@@ -323,10 +322,11 @@ model(linear);
     // DEMAND SIDE: Smets-Wouters-style C/I decomposition
     // -----------------------------------------------------------------------
     
-    // 2a. Consumption Euler equation with EXTERNAL HABITS
-    c - hab*c(-1) = (c(+1) - hab*c) - (1/sigma) * (R - pi(+1)) + d_shock;
+    // 2a. External habits scale the log deviation of surplus consumption
+    // by 1/(1-hab). Convert the annualised real rate to a quarterly rate.
+    c - hab*c(-1) = (c(+1) - hab*c) - ((1-hab)/(4*sigma)) * (R - pi(+1)) + d_shock;
 
-    // 2b. Aggregate demand identity (GDP expenditure decomposition)
+    // 2b. Private demand combines consumption and investment.
     d = (1 - s_inv) * c + s_inv * inv;
     
     // 3. Demand-supply gap
@@ -444,14 +444,14 @@ end;
 //
 // These are STARTING values; Bayesian estimation will update them.
 shocks;
-    var eps_a;      stderr 0.5701;  // ESTIMATED    // technology
-    var eps_d;      stderr 0.4135;  // ESTIMATED    // demand
-    var eps_r;      stderr 0.5076;  // ESTIMATED    // monetary: active, independent Bank of England
-    var eps_L;      stderr 0.2517;  // ESTIMATED    // labor force: migration-driven swings
+    var eps_a;      stderr 0.5582;  // ESTIMATED    // technology
+    var eps_d;      stderr 0.1691;  // ESTIMATED    // demand
+    var eps_r;      stderr 0.5155;  // ESTIMATED    // monetary: active, independent Bank of England
+    var eps_L;      stderr 0.1967;  // ESTIMATED    // labor force: migration-driven swings
     var eps_sep;    stderr 0.10;    // separation: high turnover, flexible market
-    var eps_h;      stderr 0.3894;  // ESTIMATED    // hours shock (no standing short-time work scheme)
-    var eps_p;      stderr 1.4866;  // ESTIMATED    // cost-push: floating GBP pass-through, energy
-    var eps_inv;    stderr 2.3953;  // ESTIMATED    // investment: volatile business investment
+    var eps_h;      stderr 0.3890;  // ESTIMATED    // hours shock (no standing short-time work scheme)
+    var eps_p;      stderr 1.4754;  // ESTIMATED    // cost-push: floating GBP pass-through, energy
+    var eps_inv;    stderr 2.3555;  // ESTIMATED    // investment: volatile business investment
 end;
 
 // =========================================================================

@@ -903,10 +903,9 @@ label variable w "Real wage per employee - HP-filtered (% deviation)"
 * EMPLOYMENT-UNEMPLOYMENT-LABOR FORCE CYCLES
 *===============================================================================
 *
-* CONCEPT CHOICE: all persons in employment, national (residence-based) concept
-* - L: pop_active (labour force, national)
-* - n: employment_nat (all persons in employment, employees and self-employed,
-*      national concept)
+* CONCEPT CHOICE: resident employment, including employees and self-employed
+* - L: pop_active (labour force)
+* - n: UK survey employment (L - U, ages 15-74), employment_nat elsewhere
 * - u: unemp_pers_ilo / pop_active (ILO unemployment rate)
 * - h: hours per person in employment, domestic concept
 *
@@ -925,11 +924,17 @@ label variable w "Real wage per employee - HP-filtered (% deviation)"
 * 3. The identity U = L - N holds in concept (see check 5b)
 *===============================================================================
 
-// 1. EMPLOYMENT (national concept, all persons in employment)
-gen ln_employment_nat = log(employment_nat)
-tsfilter hp emp_cycle = ln_employment_nat, smooth(1600)
+// 1. UK employment uses the same LFS population as L and U. Retain
+// employment_nat for the national accounts comparison below.
+gen double model_employment = employment_nat
+if "$country" == "UK" {
+    replace model_employment = pop_active - unemp_pers_ilo
+    assert model_employment > 0 & !missing(model_employment) if inrange(time, tq(`startdate'), tq(`enddate'))
+}
+gen ln_employment = log(model_employment)
+tsfilter hp emp_cycle = ln_employment, smooth(1600)
 gen n = 100 * emp_cycle  // % deviation from trend
-label variable n "Employment (national, all persons in employment) - HP-filtered (% deviation)"
+label variable n "Employment - HP-filtered (% deviation)"
 
 // 2. UNEMPLOYMENT RATE: HP-filter (not just demean!)
 // Demeaning would treat post-Hartz low unemployment as a "boom"
@@ -1011,7 +1016,7 @@ gen unemployment_from_identity = (unemp_pers_ilo / pop_active) * 100
 gen residual_u = ur_ilo - unemployment_from_identity
 summarize residual_u  // Should be ~0 (identity holds by construction)
 
-// 5b. Employment identity: U = L - N in concept (ILO labour force 15-74 minus
+// 5b. Compare survey employment with the national accounts (ILO labour force 15-74 minus
 // national-concept employment of all ages). The residual is workers past 74
 // and the usual concept differences; printed, not enforced.
 gen employment_identity_resid = (pop_active - unemp_pers_ilo - employment_nat) / pop_active * 100
@@ -1033,7 +1038,7 @@ keep time ///
     HICP hicp_qoq_ann ///
     R_eur3 ///
     real_wage_per_employee w ///
-    employment_nat n ///
+    model_employment n ///
     ur_ilo u ///
     pop_active L ///
     hours_employment_pp h ///
@@ -1062,7 +1067,7 @@ rename hicp_qoq_ann pi
 
 rename R_eur3 R
 rename real_wage_per_employee w_level
-rename employment_nat n_level  // National concept, all persons in employment
+rename model_employment n_level  // UK: LFS labour force less unemployment, ages 15-74
 rename ur_ilo u_level  // ILO unemployment rate (consistent with national concept)
 rename pop_active L_level  // Labor force (national concept)
 
@@ -1172,7 +1177,7 @@ save data_for_dynare_${country}, replace
 //              currency D11 by their own HICP and convert at the FIXED 2015 rate,
 //              so the column carries no exchange-rate movement. Diagnostic only:
 //              nothing in the MATLAB pipeline reads it.
-//   n_level  = persons in employment, national concept (thousands)
+//   n_level  = UK: LFS employment (L - U), ages 15-74. Elsewhere: national concept (thousands)
 //   u_level  = ILO unemployment rate (%)
 //   L_level  = labor force, national concept (thousands)
 //   h_level  = hours per person employed, domestic concept (hours/quarter)

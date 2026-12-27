@@ -109,7 +109,7 @@ parameters
     // DIRECT LABOR FORCE EFFECT ON WAGES (reduced-form wage drift)
     psi_wL      // wage response to labor force (bypasses slow θ channel)
     // DEMAND COMPOSITION
-    s_inv       // steady-state investment share of GDP (I_ss/Y_ss)
+    s_inv       // investment share of private demand I_ss/(C_ss + I_ss)
     // CAPITAL PARAMETERS
     alpha_k     // capital share in production (Cobb-Douglas)
     delta_k     // quarterly capital depreciation rate
@@ -156,10 +156,11 @@ model(linear);
     // DEMAND SIDE: Smets-Wouters-style C/I decomposition
     // -----------------------------------------------------------------------
     
-    // 2a. Consumption Euler equation with EXTERNAL HABITS
-    c - hab*c(-1) = (c(+1) - hab*c) - (1/sigma) * (R - pi(+1)) + d_shock;
+    // 2a. External habits scale the log deviation of surplus consumption
+    // by 1/(1-hab). Convert the annualised real rate to a quarterly rate.
+    c - hab*c(-1) = (c(+1) - hab*c) - ((1-hab)/(4*sigma)) * (R - pi(+1)) + d_shock;
 
-    // 2b. Aggregate demand identity (GDP expenditure decomposition)
+    // 2b. Private demand combines consumption and investment.
     d = (1 - s_inv) * c + s_inv * inv;
     
     // 3. Demand-supply gap

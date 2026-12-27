@@ -37,7 +37,7 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
 %   pi  = pi_obs - pi*                           (inflation target trend)
 %   R   = R_obs - R*_smooth                      (smoothed ex-ante real rate + pi*)
 %   n   = 100 * [ln n_obs - ln N_trend]          (employment)
-%   L   = 100 * [ln L_obs - ln L_demo]           (demographic labor force)
+%   L   = 100 * [ln L_obs - ln L_trend]          (historical labour force)
 %   h   = 100 * [ln h_obs - ln h_trend]          (log-linear hours trend)
 %
 % Usage:
@@ -221,10 +221,12 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
 
     fprintf('\n--- Constructing labor input trends ---\n');
 
-    % 3a. Labor force: demographic trend (used for L̂ detrending only).
-    % The file may extend beyond the in-sample horizon when populated with a
-    % SimPaths-aligned projection; in that case the post-sample tail overrides
-    % the trailing-growth extrapolation used by extend_exogenous.
+    % 3a. Estimate the historical labour force trend on the same sample and
+    % with the same HP setting as employment. The demographic file can contain
+    % projections within the estimation sample, so use it only for the forward
+    % Ramsey paths and the handoff.
+    labour_lambda = 160000;
+    L_trend = exp(hp_filter_trend(log(data.L_level), labour_lambda));
     demo_L_file = artifact_path('data', sprintf('demographic_L_%s.csv', lower(country)));
     if exist(demo_L_file, 'file')
         demo_data = readtable(demo_L_file);
@@ -233,8 +235,7 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
     else
         % Fallback: HP trend of observed labor force (very smooth)
         fprintf('  ⚠ %s not found, computing HP trend of observed L...\n', demo_L_file);
-        L_demo_full = hp_filter_trend(log(data.L_level), 160000);
-        L_demo_full = exp(L_demo_full);
+        L_demo_full = L_trend;
     end
     if length(L_demo_full) >= T
         L_demo = L_demo_full(1:T);
@@ -262,21 +263,16 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
     end
 
     % 3c. Employment trend (for the Ramsey production function)
-    % HP-filtered n_level (all persons in employment, national concept).
-    % This is consistent with:
-    %   - A_0 calibration (uses n_level)
-    %   - h_level (hours per person employed)
-    %   - The DSGE model's n̂ variable (employment gap)
-    N_trend = hp_filter_trend(log(data.n_level), 160000);
+    % UK survey employment (L - U, ages 15-74) feeds the base-year
+    % calibration, Ramsey production and the DSGE employment gap.
+    N_trend = hp_filter_trend(log(data.n_level), labour_lambda);
     N_trend = exp(N_trend);
     fprintf('  N_trend (employment, mean) = %.1f thousand\n', mean(N_trend, 'omitnan'));
 
-    % Diagnostic (printed, never gated): with N all persons in employment,
-    % U = L - N holds in concept, so L_demo*(1-NAWRU) and N_trend measure the
-    % same employment; the gap is the difference between the concepts of the
-    % labour-force and employment series.
-    N_from_L1 = L_demo(1) * (1 - nawru(1));
-    fprintf('  L_demo*(1-NAWRU) vs N_trend at %s: %.1f vs %.1f (gap %+.2f%%)\n', ...
+    % The level identity holds before smoothing. Independently smoothed
+    % labour force, unemployment and employment need not satisfy it exactly.
+    N_from_L1 = L_trend(1) * (1 - nawru(1));
+    fprintf('  L_trend*(1-NAWRU) vs N_trend at %s: %.1f vs %.1f (gap %+.2f%%)\n', ...
             char(string(data.time(1))), N_from_L1, N_trend(1), ...
             100 * (N_from_L1 - N_trend(1)) / N_trend(1));
 
@@ -709,7 +705,7 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
     detrended.n = 100 * (log(data.n_level) - log(N_trend));
 
     % L: labor force gap
-    detrended.L = 100 * (log(data.L_level) - log(L_demo));
+    detrended.L = 100 * (log(data.L_level) - log(L_trend));
 
     % h: hours gap
     detrended.h = 100 * (log(data.h_level) - log(h_trend));
@@ -762,7 +758,7 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
     trend.r_star_smooth = r_star_smooth;        % Smoothed ex-ante real rate (for R detrending)
     trend.N = N_trend;
     trend.P = P_trend;                  % Resident population (consumers)
-    trend.L = L_demo;
+    trend.L = L_trend;
     trend.h = h_trend;
     trend.pi_star = pi_star;
     trend.R_trend = R_trend;
@@ -821,7 +817,7 @@ function [detrended, trend, diagnostics] = ramsey_trend(country, data_file, opti
     ref.w = w_trend(1:handoff_idx);
     ref.r_star = r_trend(1:handoff_idx);
     ref.N = N_trend(1:handoff_idx);
-    ref.L = L_demo(1:handoff_idx);
+    ref.L = L_trend(1:handoff_idx);
     ref.h = h_trend(1:handoff_idx);
     ref.g_Y = gY_smooth(1:handoff_idx);               % Government spending share (for Java solver)
     ref.nx_Y = nxY_smooth(1:handoff_idx);             % Net export share (for Java solver)

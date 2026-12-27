@@ -14,7 +14,7 @@ function calibrate_growth_model(country)
 %      (demographic_P_{country}.csv) trend files
 %   5. Writes updated JSON with calibrated base_year_values
 %
-% Symbols: N = persons in employment (national concept, thousands), h = hours
+% Symbols: N = persons in employment (UK LFS ages 15-74, thousands), h = hours
 % per person employed per quarter, P = resident population (thousands, census
 % breaks spliced in the data stage), L = labour force, K = capital, A = TFP.
 %

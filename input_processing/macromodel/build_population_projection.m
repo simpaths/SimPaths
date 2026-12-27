@@ -420,9 +420,8 @@ function build_population_projection(dsge_country, simpaths_pop_file, options)
     %% =====================================================================
     %% 6. EXTEND demographic_L_{country}.csv AND demographic_P_{country}.csv
     %% =====================================================================
-    % MATLAB ramsey_trend.m reads both files: L_demo for the in-sample labour-
-    % force trend, the growth of both files after the last data quarter to
-    % extend the in-sample solve's N and P, and both from projection_start on
+    % MATLAB ramsey_trend.m uses the growth of both files after the last
+    % data quarter to extend the in-sample solve's N and P, and both from projection_start on
     % for the handoff solve. To keep MATLAB and Java consuming the same
     % demographic story, the post-projection_start rows of L_demo follow the
     % worker path and those of P_demo the resident-population path computed

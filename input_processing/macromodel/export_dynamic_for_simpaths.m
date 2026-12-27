@@ -691,28 +691,28 @@ fprintf(fid, '    // Matrix dimensions\n');
 fprintf(fid, '    private static final int N_STATE = %d;\n', n_state);
 fprintf(fid, '    private static final int N_JUMP = %d;\n', n_jump);
 fprintf(fid, '    private static final int N_SHOCK = %d;\n', M_.exo_nbr);
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    // State-space matrices\n');
 fprintf(fid, '    private double[][] A;   // %d × %d (state transition)\n', n_state, nspred);
 fprintf(fid, '    private double[][] Bs;  // %d × %d (shock → states)\n', n_state, M_.exo_nbr);
 fprintf(fid, '    private double[][] C;   // %d × %d (lagged states → jumps)\n', n_jump, nspred);
 fprintf(fid, '    private double[][] D;   // %d × %d (shocks → jumps)\n', n_jump, M_.exo_nbr);
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    // State variable indices (within s vector)\n');
 for i = 1:n_state
     fprintf(fid, '    public static final int S_%s = %d;\n', upper(state_var_names_decl{i}), i-1);
 end
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    // Jump variable indices (within y vector)\n');
 for i = 1:n_jump
     fprintf(fid, '    public static final int Y_%s = %d;\n', upper(jump_var_names_decl{i}), i-1);
 end
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    // Shock indices\n');
 for i = 1:M_.exo_nbr
     fprintf(fid, '    public static final int EPS_%s = %d;\n', upper(strrep(exo_names{i}, 'eps_', '')), i-1);
 end
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    /**\n');
 fprintf(fid, '     * Update state variables: s_new = A * s_old + Bs * eps\n');
 fprintf(fid, '     */\n');
@@ -729,7 +729,7 @@ fprintf(fid, '            }\n');
 fprintf(fid, '        }\n');
 fprintf(fid, '        return sNew;\n');
 fprintf(fid, '    }\n');
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    /**\n');
 fprintf(fid, '     * Compute jump variables: y = C * s_old + D * eps\n');
 fprintf(fid, '     */\n');
@@ -746,17 +746,17 @@ fprintf(fid, '            }\n');
 fprintf(fid, '        }\n');
 fprintf(fid, '        return y;\n');
 fprintf(fid, '    }\n');
-fprintf(fid, '    \n');
+fprintf(fid, '\n');
 fprintf(fid, '    /**\n');
 fprintf(fid, '     * Get wage and inflation, both state variables, for the\n');
 fprintf(fid, '     * microsimulation.\n');
 fprintf(fid, '     */\n');
 fprintf(fid, '    public double[] getMicrosimFeedback(double[] sOld, double[] eps) {\n');
 fprintf(fid, '        double[] sNew = updateStates(sOld, eps);\n');
-fprintf(fid, '        \n');
+fprintf(fid, '\n');
 fprintf(fid, '        double w = sNew[S_W];    // wage is a state\n');
 fprintf(fid, '        double pi = sNew[S_PI];  // inflation is a state too (indexation)\n');
-fprintf(fid, '        \n');
+fprintf(fid, '\n');
 fprintf(fid, '        return new double[]{w, pi};  // to the microsimulation\n');
 fprintf(fid, '    }\n');
 fprintf(fid, '}\n');
@@ -775,7 +775,7 @@ fprintf(fid, '3. **Causality:** One-way coupling:\n');
 fprintf(fid, '   - Scenario → DSGE: shocks in standard-deviation units (none from SimPaths)\n');
 fprintf(fid, '   - DSGE → SimPaths: Wage (Δw) and inflation (Δπ)\n');
 fprintf(fid, '4. **Steady state:** All zeros (log-linearized model)\n');
-fprintf(fid, '5. **Indexing:** JSON uses 1-based (MATLAB), Java code uses 0-based\n\n');
+fprintf(fid, '5. **Indexing:** JSON uses 1-based (MATLAB), Java code uses 0-based\n');
 
 fclose(fid);
 fprintf('    ✓ SIMPATHS_INTERFACE.md\n');

@@ -15,7 +15,17 @@ population_breaks   none
 script_checksum  3425691504 (length 84068)
 git_head         ref: refs/heads/JW/planner-population
 
-Files written by this run
+UK employment update
+-----------------------------------------
+The source vintage above is unchanged. For the UK rebuild, StataNow 19
+reconstructed survey employment for ages 15-74 from the saved labour force
+and unemployment rate, N = L * (1 - u_level / 100). The n_level column and
+the HP comparison series n were updated. The other columns retain their
+original values. The comparison uses the standard 1,600 filter, the existing
+COVID mask and demeaning. The Ramsey and DSGE estimation uses 160,000.
+Updated make_datasets.do checksum 1066182634 (length 84343).
+
+Files written by the original run
 -----------------------------------------
   input_processing/macromodel/data/data_for_dynare_levels_UK.csv  Ramsey calibration input
   input_processing/macromodel/data/data_for_dynare_hp_UK.csv      HP benchmark only
@@ -28,4 +38,4 @@ and written by ramsey_trend.m; the .dta is this script's HP frame. Same stem,
 different producer, different content (integration contract 12).
 
 Series definitions: see the mata series_codes_* blocks in make_datasets.do
-at the checksum above.
+at the original checksum above.
