@@ -48,7 +48,7 @@ and re-estimate the DSGE.
 
 Run this smoke test in a disposable checkout. The database setup command
 replaces that checkout's input database with the training database.
-From the disposable checkout's root, build the JAR and run the 2019–2022 test.
+From the disposable checkout's root, build the JAR and run the 2021–2022 test.
 
 ```text
 mvn package
@@ -56,6 +56,10 @@ java -jar multirun.jar -DBSetup -config test_create_database.yml
 java -jar multirun.jar -config test_macro_uk.yml
 ```
 
-The smoke test applies a one-standard-deviation UK rate shock in 2020Q1.
+The smoke test applies a one-standard-deviation UK rate shock in 2022Q1.
 Open `csv/MacroPaths.csv` in the experiment output for the trend, cycle and
 realised feedback paths. The training data support testing the integration.
+
+`mvn verify` also runs this scenario after the macro-off comparisons, using
+the same training database. It checks the quarterly rate shock, the hourly
+wage response and the labour outcomes after population alignment.

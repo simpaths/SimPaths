@@ -231,12 +231,9 @@ public class MacroPathRecorder {
     }
 
     /**
-     * Record 4 quarters of Ramsey-only data (zero DSGE cycle, zero shocks).
-     *
-     * <p>Used in the first simulation year when the DSGE cycle hasn't been stepped
-     * yet but the Ramsey trend is available. Creates 4 quarterly records with
-     * zero-filled state/jump/shock vectors so that the Ramsey trend columns
-     * still appear in the CSV output.</p>
+     * Record four quarterly rows for a Ramsey-only or recorder-only year.
+     * Each row carries the annual trend and labour diagnostics. The DSGE
+     * state, jump and shock vectors are zero in these modes.
      *
      * @param year       Simulation year
      * @param nState     Number of state variables (for zero vector sizing)

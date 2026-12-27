@@ -372,7 +372,7 @@ public class MacroModelManager {
         if (plannerSolved && year - 1 > simulationStartYear && lastFeedbackYear != year - 1) {
             throw new IllegalStateException(String.format(
                     "Macro year %d: the planner's end-of-year feedback for %d did not run "
-                    + "(MacroEndYearCapture must follow DSGEMacroUpdate every year). "
+                    + "(CaptureMacroFeedback must follow AdvanceMacroModel every year). "
                     + "Refusing to advance the trend on a path that ignores %d.",
                     year, year - 1, year - 1));
         }
@@ -395,7 +395,7 @@ public class MacroModelManager {
     }
 
     /**
-     * Called after UpdatePotentialHourlyEarnings to log wage adjustment summary.
+     * Report the wage adjustments after LabourMarketUpdate when state logging is enabled.
      */
     public void logWageAdjustmentSummary() {
         int count = wageAdjustmentCount;
@@ -451,15 +451,11 @@ public class MacroModelManager {
      * population and overwrite the corresponding columns on the current year's
      * row in the active path recorder.
      *
-     * <p>The default capture point for level columns is the DSGEMacroUpdate
-     * event, which fires before {@code ConsiderMortality} and
-     * {@code PopulationAlignment}. As a result the recorded {@code Pop},
-     * {@code WAP}, {@code atRisk} and {@code L} levels for year t reflect the
-     * pre-alignment snapshot, and any work the alignment does in year t shows
-     * up in the year t+1 row. This call closes that gap so the recorded
-     * demographic levels are the year's end-of-year, post-alignment values —
-     * the same population the alignment contract aligns to the external
-     * projection.</p>
+     * <p>{@code AdvanceMacroModel} runs before {@code LabourMarketUpdate}, so its
+     * initial diagnostics use the hours available at the start of the year.
+     * {@code CaptureMacroFeedback} runs after mortality and population alignment.
+     * It replaces those preliminary levels with the current year's realised values
+     * for the population still in the simulation.</p>
      *
      * <p>Read-only: uses {@link LaborSupplyAggregator#computeRawAggregates}, so
      * the DSGE state and the Ramsey trend columns are unaffected. Only the
@@ -1474,9 +1470,9 @@ public class MacroModelManager {
     }
 
     /**
-     * MacroEndYearCapture hook: the realized post-alignment workers, hours and population, from
-     * one {@code computeRawAggregates} call -> extended-path re-solve. Runs whenever the manager is enabled and the planner is solved, and records the
-     * year for the sequencing check in {@link #updateEquilibrium}.
+     * During {@code CaptureMacroFeedback}, use post-alignment workers, hours and
+     * population to revise the Ramsey projection for subsequent years. Record the
+     * feedback year for the sequencing check in {@link #updateEquilibrium}.
      */
     public void applyRamseyRecursiveFeedback(int year, Set<Person> persons) {
         if (!enabled || laborSupplyAggregator == null) return;

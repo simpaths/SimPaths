@@ -3,6 +3,7 @@ package simpaths.model.taxes;
 
 import microsim.engine.SimulationEngine;
 import org.apache.commons.lang3.tuple.Triple;
+import simpaths.model.SimPathsModel;
 import simpaths.model.enums.TimeSeriesVariable;
 import simpaths.model.enums.UpratingCase;
 
@@ -159,12 +160,12 @@ public class DonorTaxImputation {
         int lowerInd, upperInd, testInd;
         double lowerOrigInc, upperOrigInc, testOrigInc;
         final double MEAN_BIAS = 0.5;
-        int targetWagesYear = (Parameters.taxDonorUpratingByWage) ? keys.getSimYear() : systemYear;
+        double wageFactor = donorWageFactor(systemYear);
 
         lowerInd = 0;
-        lowerOrigInc = Parameters.getDonorPool().get(candidatePool.get(lowerInd)).getPolicyBySystemYear(systemYear).getNormalisedOriginalIncomePerMonth(targetWagesYear);
+        lowerOrigInc = normalisedDonorIncome(Parameters.getDonorPool().get(candidatePool.get(lowerInd)), systemYear, wageFactor);
         upperInd = candidatePool.size()-1;
-        upperOrigInc = Parameters.getDonorPool().get(candidatePool.get(upperInd)).getPolicyBySystemYear(systemYear).getNormalisedOriginalIncomePerMonth(targetWagesYear);
+        upperOrigInc = normalisedDonorIncome(Parameters.getDonorPool().get(candidatePool.get(upperInd)), systemYear, wageFactor);
 
         int iiTarget, iiNearest;
         if (targetNormalisedOriginalIncome < lowerOrigInc) {
@@ -180,7 +181,7 @@ public class DonorTaxImputation {
                 double adjFactor = 0.5 * MEAN_BIAS + (targetNormalisedOriginalIncome-lowerOrigInc) / (upperOrigInc - lowerOrigInc) * (1-MEAN_BIAS);
                 int adjInd = (int) ((upperInd - lowerInd) * adjFactor);
                 testInd = lowerInd + Math.max(1, adjInd);
-                testOrigInc = Parameters.getDonorPool().get(candidatePool.get(testInd)).getPolicyBySystemYear(systemYear).getNormalisedOriginalIncomePerMonth(targetWagesYear);
+                testOrigInc = normalisedDonorIncome(Parameters.getDonorPool().get(candidatePool.get(testInd)), systemYear, wageFactor);
                 if (testOrigInc > targetNormalisedOriginalIncome) {
                     upperInd = testInd;
                     upperOrigInc = testOrigInc;
@@ -203,7 +204,8 @@ public class DonorTaxImputation {
         // note that actual donor is identified by focussed search below
         DonorTaxUnit targetCandidate = Parameters.getDonorPool().get(candidatePool.get(iiNearest));
         donorID = targetCandidate.getId();
-        double targetIncomeDifference = Math.abs(targetNormalisedOriginalIncome - targetCandidate.getPolicyBySystemYear(systemYear).getNormalisedOriginalIncomePerMonth(targetWagesYear));
+        double targetIncomeDifference = Math.abs(targetNormalisedOriginalIncome
+                - normalisedDonorIncome(targetCandidate, systemYear, wageFactor));
         if (!keys.isLowIncome(matchRegime)) {
             targetIncomeDifference /= Math.abs(targetNormalisedOriginalIncome);
             targetIncomeDifference *= 100;
@@ -216,7 +218,7 @@ public class DonorTaxImputation {
         //------------------------------------------------------------
         List<CandidateList> candidatesList = new ArrayList<>();
         int bracketPts = (!flagChildcareCost && !flagSecondIncome) ? 2 : 50;
-        double[] targetVector = getMeasurementVector(keys.getPriceYear(), Parameters.BASE_PRICE_YEAR, keys.getSimYear(), keys.getSimYear(),
+        double[] targetVector = getMeasurementVector(keys.getPriceYear(), 1.0,
                 keys.getOriginalIncomePerWeek(), flagSecondIncome, keys.getSecondIncomePerWeek(), flagChildcareCost, keys.getChildcareCostPerWeek());
         for (int increment=-1; increment<2; increment=increment+2) {
             // search backward and then forward through candidate list
@@ -234,7 +236,7 @@ public class DonorTaxImputation {
             while (ii>=0 && ii<candidatePool.size()) {
 
                 DonorTaxUnit candidate = Parameters.getDonorPool().get(candidatePool.get(ii));
-                double[] candidateVector = getCandidateMeasVector(systemYear, Parameters.BASE_PRICE_YEAR, systemYear, targetWagesYear,
+                double[] candidateVector = getCandidateMeasVector(systemYear, wageFactor,
                         candidate, flagSecondIncome, flagChildcareCost);
                 double distance = evaluateDistance(targetVector, candidateVector, flagSecondIncome, flagChildcareCost);
                 if (Math.abs(distance - bracketDist) > 1.0E-4) {
@@ -306,9 +308,7 @@ public class DonorTaxImputation {
         if (systemYear != keys.getPriceYear())
             infAdj = Parameters.getTimeSeriesValue(keys.getPriceYear(), TimeSeriesVariable.Inflation) /
                     Parameters.getTimeSeriesValue(systemYear, TimeSeriesVariable.Inflation);
-        if (systemYear != keys.getSimYear() && Parameters.taxDonorUpratingByWage)
-            infAdj = infAdj * Parameters.getTimeSeriesValue(keys.getSimYear(), TimeSeriesVariable.WageGrowth) /
-                    Parameters.getTimeSeriesValue(systemYear, TimeSeriesVariable.WageGrowth);
+        infAdj *= wageFactor;
         for (CandidateList candidateList : candidatesList) {
             // loop over each preferred candidate
 
@@ -385,6 +385,27 @@ public class DonorTaxImputation {
         }
     }
 
+    /**
+     * Donors are observed at the historical wage level of their policy year.
+     * A simulated wage can differ even when the two calendar years coincide.
+     */
+    private double donorWageFactor(int systemYear) {
+        if (!Parameters.taxDonorUpratingByWage) {
+            return 1.0;
+        }
+        int simYear = keys.getSimYear();
+        SimPathsModel model = (SimPathsModel) SimulationEngine.getInstance().getManager(SimPathsModel.class.getCanonicalName());
+        double targetIndex = model == null
+                ? Parameters.getTimeSeriesIndex(simYear, UpratingCase.Earnings)
+                : model.getTaxDonorWageIndex(simYear);
+        return targetIndex / Parameters.getTimeSeriesIndex(systemYear, UpratingCase.Earnings);
+    }
+
+    private static double normalisedDonorIncome(DonorTaxUnit donor, int systemYear, double wageFactor) {
+        double income = donor.getPolicyBySystemYear(systemYear).getOriginalIncomePerMonth();
+        return Parameters.normaliseMonthlyIncome(systemYear, income * wageFactor);
+    }
+
     private int getSystemYear(int simYear) {
 
         Integer fromYear = null;
@@ -435,28 +456,14 @@ public class DonorTaxImputation {
         throw new RuntimeException("attempt to evaluate index of unrecognised target feature");
     }
 
-    /**
-     * Method to package array of metrics used to compare target against potential donors
-     *
-     * @param targetPriceYear           inflation year that monetary variables should be measured in
-     * @param currentPriceYear          inflation year that monetary variables currently measured in
-     * @param targetWagesYear           wage growth year that monetary variables should be measured in
-     * @param currentWagesYear          wage growth year that monetary variables currently measured in
-     * @param originalIncomePerWeek     current original income (per week)
-     * @param flagSecondIncome          if true, second income is also measured
-     * @param secondIncomePerWeek       second income (per week, if measured)
-     * @param flagChildcareCost         if true, childcare cost is also measured
-     * @param childcareCostPerWeek      childcare cost (per week, if measured)
-     * @return
-     */
-    private double[] getMeasurementVector(int currentPriceYear, int targetPriceYear,
-                                          int currentWagesYear, int targetWagesYear,
+    /** Convert incomes and childcare costs to base-year prices after scaling donor amounts. */
+    private double[] getMeasurementVector(int currentPriceYear, double wageFactor,
                                           double originalIncomePerWeek, boolean flagSecondIncome,
                                           double secondIncomePerWeek, boolean flagChildcareCost, double childcareCostPerWeek) {
 
-        double oiAdj = Parameters.normaliseWeeklyIncome(currentPriceYear, targetPriceYear, currentWagesYear, targetWagesYear, originalIncomePerWeek);
-        double siAdj = Parameters.normaliseWeeklyIncome(currentPriceYear, targetPriceYear, currentWagesYear, targetWagesYear, secondIncomePerWeek);
-        double ccAdj = Parameters.normaliseWeeklyIncome(currentPriceYear, targetPriceYear, currentWagesYear, targetWagesYear, childcareCostPerWeek);
+        double oiAdj = Parameters.normaliseWeeklyIncome(currentPriceYear, originalIncomePerWeek * wageFactor);
+        double siAdj = Parameters.normaliseWeeklyIncome(currentPriceYear, secondIncomePerWeek * wageFactor);
+        double ccAdj = Parameters.normaliseWeeklyIncome(currentPriceYear, childcareCostPerWeek * wageFactor);
         if (!flagSecondIncome && !flagChildcareCost) {
             return new double[] {oiAdj};
         } else if (flagSecondIncome && !flagChildcareCost) {
@@ -467,8 +474,7 @@ public class DonorTaxImputation {
             return new double[]{oiAdj, siAdj, ccAdj};
         }
     }
-    private double[] getCandidateMeasVector(int currentPriceYear, int targetPriceYear,
-                                            int currentWagesYear, int targetWagesYear,
+    private double[] getCandidateMeasVector(int currentPriceYear, double wageFactor,
                                             DonorTaxUnit candidate, boolean flagSecondIncome, boolean flagChildcareCost) {
 
         double oiWeekly = candidate.getPolicyBySystemYear(currentPriceYear).getOriginalIncomePerMonth() / Parameters.WEEKS_PER_MONTH;
@@ -478,7 +484,7 @@ public class DonorTaxImputation {
         double ccWeekly = 0.0;
         if (flagChildcareCost)
             ccWeekly = candidate.getPolicyBySystemYear(currentPriceYear).getChildcareCostPerMonth() / Parameters.WEEKS_PER_MONTH;
-        return getMeasurementVector(currentPriceYear, targetPriceYear, currentWagesYear, targetWagesYear,
+        return getMeasurementVector(currentPriceYear, wageFactor,
                 oiWeekly, flagSecondIncome, siWeekly, flagChildcareCost, ccWeekly);
     }
     private double evaluateDistance(double[] targetVector, double[] candidateVector, boolean flagSecondIncome, boolean flagChildcareCost) {

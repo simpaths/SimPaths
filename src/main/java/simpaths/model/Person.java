@@ -18,8 +18,8 @@ import simpaths.data.MultiValEvent;
 import simpaths.data.Parameters;
 import simpaths.data.RegressionName;
 import simpaths.data.UkhlsHoursDistribution;
-import simpaths.experiment.SimPathsCollector;
 import simpaths.data.filters.Filters;
+import simpaths.data.statistics.WealthIncomeStatistics;
 import simpaths.model.annotations.Lag;
 import simpaths.model.annotations.NullInitialised;
 import simpaths.model.annotations.UpdateManager;
@@ -7076,32 +7076,23 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
     }
 
     private Quintiles getEmploymentEarningsQuintile() {
-        return getEmploymentEarningsQuintile(false);
-    }
-
-    private Quintiles getEmploymentEarningsQuintile(boolean refresh) {
-
-        if (refresh || i_yEarningsQuintileC5 == null) {
-
-            SimPathsCollector collector = getBenefitUnit().getCollector();
-            if (collector.getWealthIncomeStats() != null) { //Collector only gets initialised when simulation starts running
-
-                // quintile cut-offs are evaluated for preceding year - uprate for wage growth
-                double wageGrowth = Parameters.getTimeSeriesIndex(model.getYear(), UpratingCase.Earnings) /
-                        Parameters.getTimeSeriesIndex(model.getYear() - 1, UpratingCase.Earnings);
-                if (getGrossEarningsYearly() < collector.getWealthIncomeStats().getEmployedEarningsP20() * wageGrowth) {
-                    i_yEarningsQuintileC5 = Quintiles.Q1;
-                } else if (getGrossEarningsYearly() < collector.getWealthIncomeStats().getEmployedEarningsP40() * wageGrowth) {
-                    i_yEarningsQuintileC5 = Quintiles.Q2;
-                } else if (getGrossEarningsYearly() < collector.getWealthIncomeStats().getEmployedEarningsP60() * wageGrowth) {
-                    i_yEarningsQuintileC5 = Quintiles.Q3;
-                } else if (getGrossEarningsYearly() < collector.getWealthIncomeStats().getEmployedEarningsP80() * wageGrowth) {
-                    i_yEarningsQuintileC5 = Quintiles.Q4;
-                } else {
-                    i_yEarningsQuintileC5 = Quintiles.Q5;
-                }
-            } else {
+        if (i_yEarningsQuintileC5 == null) {
+            // The labour market measured these cut-offs after all workers chose their hours.
+            WealthIncomeStatistics statistics = getBenefitUnit().getCollector().getWealthIncomeStats();
+            if (statistics == null) {
+                return Quintiles.Q3;
+            }
+            double earnings = getGrossEarningsYearly();
+            if (earnings < statistics.getEmployedEarningsP20()) {
+                i_yEarningsQuintileC5 = Quintiles.Q1;
+            } else if (earnings < statistics.getEmployedEarningsP40()) {
+                i_yEarningsQuintileC5 = Quintiles.Q2;
+            } else if (earnings < statistics.getEmployedEarningsP60()) {
                 i_yEarningsQuintileC5 = Quintiles.Q3;
+            } else if (earnings < statistics.getEmployedEarningsP80()) {
+                i_yEarningsQuintileC5 = Quintiles.Q4;
+            } else {
+                i_yEarningsQuintileC5 = Quintiles.Q5;
             }
         }
         return i_yEarningsQuintileC5;

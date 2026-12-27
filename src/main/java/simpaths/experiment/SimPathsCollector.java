@@ -133,7 +133,6 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
 
     private GrossLabourForceEarnings grossLabourForceEarnings;
 
-    private GrossEmploymentEarnings grossEmploymentEarnings;
 
     private DataExport exportPersons;
 
@@ -383,7 +382,6 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
 
         yBuQuintilesMonthC5 = new Ydses_c5();
         grossLabourForceEarnings = new GrossLabourForceEarnings();
-        grossEmploymentEarnings = new GrossEmploymentEarnings();
     }
 
     /**
@@ -559,23 +557,18 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
         }
     }
 
-    private class GrossEmploymentEarnings {
+    /** Measure annual gross earnings across employed and self-employed people at the time of the call. */
+    public void updateEmployedEarningsPercentiles() {
+        SimPathsModel model = (SimPathsModel) getManager();
+        var filtered = new FilteredCollection<>(model::getPersons, Filters.employment(Les_c4.EmployedOrSelfEmployed));
+        var earnings = new CrossSection<>(filtered, Person::getGrossEarningsYearly);
+        var statistics = new Stats(earnings.get()).descrStats();
 
-        final SimPathsModel model = (SimPathsModel) getManager();
-
-        public void update() {
-            var filtered = new FilteredCollection<>(model::getPersons, Filters.employment(Les_c4.EmployedOrSelfEmployed));
-            //var income_cs = new CrossSection<>(filtered, Person::getCovidYLabGross);
-            var income_cs = new CrossSection<>(filtered, Person::getGrossEarningsYearly);
-            var income_stats = new Stats(income_cs.get()).descrStats();
-
-            wealthIncomeStats.setEmployedEarningsP20(income_stats.getPercentile(20.0));
-            wealthIncomeStats.setEmployedEarningsP40(income_stats.getPercentile(40.0));
-            wealthIncomeStats.setEmployedEarningsP60(income_stats.getPercentile(60.0));
-            wealthIncomeStats.setEmployedEarningsP80(income_stats.getPercentile(80.0));
-        }
+        wealthIncomeStats.setEmployedEarningsP20(statistics.getPercentile(20.0));
+        wealthIncomeStats.setEmployedEarningsP40(statistics.getPercentile(40.0));
+        wealthIncomeStats.setEmployedEarningsP60(statistics.getPercentile(60.0));
+        wealthIncomeStats.setEmployedEarningsP80(statistics.getPercentile(80.0));
     }
-
 
     /*
      *This method calculates quintiles of household gross income
@@ -892,7 +885,8 @@ public class SimPathsCollector extends AbstractSimulationCollectorManager implem
     private void calculateGrossIncome() {
         yBuQuintilesMonthC5.update();
         grossLabourForceEarnings.update();
-        grossEmploymentEarnings.update();
+        // Refresh the reported distribution after mortality and population alignment.
+        updateEmployedEarningsPercentiles();
     }
 
     // ---------------------------------------------------------------------

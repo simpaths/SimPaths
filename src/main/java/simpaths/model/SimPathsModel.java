@@ -3166,6 +3166,10 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         mm_dsgeShockScenario = scenario;
     }
 
+    public boolean isMacroPathRecordingEnabled() {
+        return mm_useMacroPathRecorder;
+    }
+
     boolean usesMacroWages() {
         return mm_macroModel.isOn();
     }
@@ -3173,6 +3177,19 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     int wageGrowthRegressorYear() {
         // Ramsey supplies the trend from handoff onward, including in retrospective runs.
         return mm_macroModel.usesRamseyTrend() ? startYear : year;
+    }
+
+    /**
+     * Real earnings index for donor matching. A Ramsey run replaces the external trend
+     * from the handoff. The DSGE-only mode adds its cycle to the external trend.
+     * Only the current year's macro adjustment is available during a labour choice.
+     */
+    public double getTaxDonorWageIndex(int simYear) {
+        if (!usesMacroWages() || simYear != year || simYear <= startYear) {
+            return Parameters.getTimeSeriesIndex(simYear, UpratingCase.Earnings);
+        }
+        double baseIndex = Parameters.getTimeSeriesIndex(wageGrowthRegressorYear(), UpratingCase.Earnings);
+        return baseIndex * (1.0 + macroManager.getWageDeviation() / 100.0);
     }
 
     public Integer getStartYear() {

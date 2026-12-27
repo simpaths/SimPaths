@@ -432,13 +432,15 @@ public class LaborSupplyAggregator {
     }
 
     /**
-     * Get hours worked by a person, handling nulls safely.
+     * Treat unavailable hours as zero for this aggregate. The person stays in the
+     * population count and contributes no working hours. This fallback is local
+     * to the macro calculation and leaves the person's labour record unchanged.
      */
     private int getPersonHours(Person person) {
         try {
             return person.getLabourSupplyHoursWeekly();
         } catch (RuntimeException e) {
-            // Labour supply not yet initialized
+            // Hours can be unavailable before labour supply is initialised.
             return 0;
         }
     }
