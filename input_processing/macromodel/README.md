@@ -107,6 +107,19 @@ equations are in `Macromodel_template.mod`.
 
 ## Verify a rebuild
 
+From the repository root, `mvn test` checks the verification marker and the
+SHA-256 hashes of the exported files in each UK bundle. To also check whether
+the inputs used to build the bundles still match the checkout, run
+
+```text
+mvn -Dtest=UKMacroBundleTest "-Dsimpaths.macro.checkSources=true" test
+```
+
+The source check lists changed or missing inputs with the affected start
+years. For example, updating `align_popProjections.xlsx` can make the
+population projections in a bundle stale even when its exported files still
+match the recorded hashes.
+
 Check the export reports a verified bundle and the expected `handoff_time` in
 `growth_terminal_state.json`. The reuse workflow should carry the original
 `policy_A.csv`, `policy_Bs.csv`, `policy_C.csv`, `policy_D.csv`,

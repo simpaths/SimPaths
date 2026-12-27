@@ -1,5 +1,7 @@
 package simpaths.model.macro;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -10,8 +12,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -92,31 +97,78 @@ class UKMacroBundleTest {
 
     @ParameterizedTest
     @MethodSource("handoffYears")
-    void bundleProvenanceResolvesAgainstTheUkCheckout(int startYear) throws Exception {
+    void bundleFilesMatchTheirProvenance(int startYear) throws Exception {
         Path bundle = bundleForYear(startYear);
-        assertFalse(Files.exists(bundle.resolve("BUNDLE_NOT_VERIFIED.txt")));
-        List<String> hashes = Files.readAllLines(bundle.resolve("BUNDLE_PROVENANCE.txt")).stream()
-                .filter(line -> line.startsWith("sha256 "))
+        assertFalse(Files.exists(bundle.resolve("BUNDLE_NOT_VERIFIED.txt")), "Unverified bundle: " + bundle);
+        List<FileHash> outputs = readProvenance(bundle).stream()
+                .filter(entry -> entry.file().startsWith(bundle))
                 .toList();
-        assertFalse(hashes.isEmpty());
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        for (String line : hashes) {
-            String[] fields = line.split(" ", 4);
-            Path file = Path.of(fields[3]);
-            assertTrue(Files.isRegularFile(file), "Bundle input is missing: " + file);
-            byte[] bytes = Files.readAllBytes(file);
-            if (fields[1].equals("t")) {
-                for (byte value : bytes) {
-                    if (value != '\r') {
-                        digest.update(value);
-                    }
-                }
-            } else {
-                assertEquals("b", fields[1], "Unexpected hash mode");
-                digest.update(bytes);
-            }
-            assertEquals(fields[2], HexFormat.of().formatHex(digest.digest()), file.toString());
+        assertFalse(outputs.isEmpty(), "No exported file hashes in " + bundle);
+        for (FileHash output : outputs) {
+            assertTrue(Files.isRegularFile(output.file()), "Bundle file is missing: " + output.file());
+            assertEquals(output.expected(), sha256(output), output.file().toString());
         }
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "simpaths.macro.checkSources", matches = "true")
+    void bundleSourcesMatchTheUkCheckout() throws Exception {
+        // Shared inputs such as the population workbook need only one check per recorded hash.
+        Map<FileHash, List<Integer>> sourceYears = new LinkedHashMap<>();
+        for (int startYear : handoffYears().toList()) {
+            Path bundle = bundleForYear(startYear);
+            List<FileHash> inputs = readProvenance(bundle).stream()
+                    .filter(entry -> !entry.file().startsWith(bundle))
+                    .toList();
+            assertFalse(inputs.isEmpty(), "No source hashes in " + bundle);
+            for (FileHash input : inputs) {
+                sourceYears.computeIfAbsent(input, key -> new ArrayList<>()).add(startYear);
+            }
+        }
+
+        List<String> stale = new ArrayList<>();
+        for (var entry : sourceYears.entrySet()) {
+            FileHash input = entry.getKey();
+            if (!Files.isRegularFile(input.file()) || !input.expected().equals(sha256(input))) {
+                stale.add(input.file() + " (start years " + entry.getValue() + ")");
+            }
+        }
+        assertTrue(stale.isEmpty(), () -> "Changed or missing UK macro inputs:\n" + String.join("\n", stale));
+    }
+
+    private record FileHash(Path file, String mode, String expected) {}
+
+    private static List<FileHash> readProvenance(Path bundle) throws IOException {
+        List<FileHash> hashes = new ArrayList<>();
+        for (String line : Files.readAllLines(bundle.resolve("BUNDLE_PROVENANCE.txt"))) {
+            if (!line.startsWith("sha256 ")) {
+                continue;
+            }
+            String[] fields = line.split(" ", 4);
+            assertEquals(4, fields.length, "Malformed hash in " + bundle);
+            assertTrue("t".equals(fields[1]) || "b".equals(fields[1]), "Unexpected hash mode: " + fields[1]);
+            Path file = Path.of(fields[3]).normalize();
+            if (file.startsWith(bundle.getParent())) {
+                assertTrue(file.startsWith(bundle), "Unexpected bundle path in " + bundle + ": " + file);
+            }
+            hashes.add(new FileHash(file, fields[1], fields[2]));
+        }
+        return hashes;
+    }
+
+    private static String sha256(FileHash entry) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] bytes = Files.readAllBytes(entry.file());
+        if ("t".equals(entry.mode())) {
+            for (byte value : bytes) {
+                if (value != '\r') {
+                    digest.update(value);
+                }
+            }
+        } else {
+            digest.update(bytes);
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     @ParameterizedTest

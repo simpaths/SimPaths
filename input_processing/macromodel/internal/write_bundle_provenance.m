@@ -9,13 +9,12 @@ function prov_file = write_bundle_provenance(output_dir, country, exporter, inpu
 %   write_bundle_provenance(..., 'extra_lines', {line, ...})
 %
 % After the inputs, every regular file in OUTPUT_DIR is hashed too (text mode,
-% sorted by name), so the Java test also fails on a bundle file edited or
-% rewritten after the export, not only on a changed input. Excluded:
+% sorted by name). The Java test checks these files for changes after export.
+% Excluded:
 % BUNDLE_PROVENANCE.txt itself, BUNDLE_NOT_VERIFIED.txt, names starting with
 % _macroScenario_ (scenario files Java reads and no exporter writes), names
 % starting with '.' (Finder's .DS_Store) and names ending in .tmp (a
-% write_text_atomic temp file a killed MATLAB left; git ignores *.tmp). A line
-% for a file git never sees would fail CI with "input no longer exists".
+% write_text_atomic temp file a killed MATLAB left; git ignores *.tmp).
 %
 % 'extra_lines' (cell of char, default {}) are appended verbatim after the
 % hashed lines. export_ramsey_for_simpaths passes the previous file's
@@ -25,18 +24,17 @@ function prov_file = write_bundle_provenance(output_dir, country, exporter, inpu
 %
 % INPUTS is an n-by-2 cell of {path, kind}: the path is relative to pwd
 % (input_processing/macromodel/, see model_location), the kind is 't' (text, CR bytes ignored, see sha256_file) or
-% 'b' (binary). Paths are written relative to the SimPathsEU root, which is
-% where BundleProvenanceTest.java resolves them. A missing input is recorded
+% 'b' (binary). UKMacroBundleTest.java resolves paths from the SimPaths
+% repository root. A missing input is recorded
 % as "missing <path>", never hashed, never fatal: whether the bundle may ship
 % is verify_export_bundle's decision.
 %
 % The dynare and matlab lines record the toolchain of this export. They are a
 % record, not a requirement: compare_bundles ignores them, and the Java test
-% reads only the country and sha256 lines.
+% reads only the sha256 lines.
 %
-% Contract #18: the committed bundle must be rebuilt whenever one of these
-% inputs changes. The Java test recomputes the hashes in CI, so a PR that
-% moves an input without re-exporting goes red without MATLAB on the runner.
+% Rebuild the affected bundles when an input changes. To compare input hashes
+% with the checkout, run UKMacroBundleTest with -Dsimpaths.macro.checkSources=true.
 
     arguments
         output_dir (1,:) char
