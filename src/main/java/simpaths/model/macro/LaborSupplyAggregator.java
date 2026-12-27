@@ -76,7 +76,7 @@ public class LaborSupplyAggregator {
      * isolation. It deliberately encodes the Ramsey/DSGE working-age concept:
      *
      *  - It MUST equal the working-age band used by build_population_projection.m
-     *    in input_processing/macromodel/ (currently 15-64), because that script builds
+     *    in input/input_processing/macromodel/ (currently 15-64), because that script builds
      *    the N path the Ramsey trend layer consumes. L and the exported
      *    demographic decomposition must be measured on the SAME population the
      *    planner's labour input N represents; if these diverge, the planner's

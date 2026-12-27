@@ -32,9 +32,9 @@ model_args:
 
   # --- WELLSIM macro model ---
   # UK bundles cover 2011Q1–2023Q1. Match the bundle directory to startYear.
-  # For a 2011 start, set mm_macroBundleDir to "input/UK/MacroModel-2011q1".
+  # For a 2011 start, set mm_macroBundleDir to "input/MacroModel/2011q1".
 #    mm_macroModel: "off"             # off | ramsey | dsge | ramsey_dsge
-#    mm_macroBundleDir: ""            # empty uses the 2023Q1 bundle at input/UK/MacroModel
+#    mm_macroBundleDir: ""            # empty uses the 2023Q1 bundle at input/MacroModel/2023q1
 #    mm_dsgeShockScenario: ""         # DSGE shock CSV in the selected bundle
 #    mm_ramseyScenario: ""            # Ramsey scenario CSV in the selected bundle
 #    mm_useMacroPathRecorder: false   # write MacroPaths.csv, also available with macro mode off

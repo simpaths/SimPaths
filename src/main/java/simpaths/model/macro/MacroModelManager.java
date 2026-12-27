@@ -135,7 +135,7 @@ public class MacroModelManager {
     @GUIparameter(description = "CSV file name for the Ramsey scenario in the macro bundle (empty = baseline)")
     private String ramseyScenario = "";
 
-    @GUIparameter(description = "Macro bundle folder; empty = input/<country>/MacroModel")
+    @GUIparameter(description = "Macro bundle folder; UK default = input/MacroModel/2023q1")
     private String macroBundleDir = "";
 
     /**
@@ -578,7 +578,7 @@ public class MacroModelManager {
 
     /**
      * Initialize the macro layers from the bundle folder ({@link #resolveBundleDir}:
-     * {@code mm_macroBundleDir}, else {@code input/<CC>/MacroModel}): the labour-supply aggregator, the Ramsey trend when configured and, with the DSGE layer on,
+     * {@code mm_macroBundleDir}, else {@code input/MacroModel/2023q1} for the UK): the labour-supply aggregator, the Ramsey trend when configured and, with the DSGE layer on,
      * the state-space DSGE model and its shock scenario.
      */
     private void initialize(String countryCode, Set<Person> persons) {
@@ -704,7 +704,7 @@ public class MacroModelManager {
         }
     }
 
-    /** Written into the bundle by the MATLAB exporter (input_processing/macromodel/internal/mark_bundle_unverified.m). */
+    /** Written into the bundle by the MATLAB exporter (input/input_processing/macromodel/internal/mark_bundle_unverified.m). */
     static final String BUNDLE_NOT_VERIFIED_MARKER = "BUNDLE_NOT_VERIFIED.txt";
 
     /**
@@ -720,7 +720,7 @@ public class MacroModelManager {
             throw new IllegalStateException(String.format(
                     "%s found in %s: the macro bundle was refused by the MATLAB exporter (or a "
                     + "calibration step changed it after the last export) and must be regenerated "
-                    + "from input_processing/macromodel/ before SimPaths can run on it. The marker file lists the reason.",
+                    + "from input/input_processing/macromodel/ before SimPaths can run on it. The marker file lists the reason.",
                     BUNDLE_NOT_VERIFIED_MARKER, bundleDir));
         }
     }
@@ -1243,7 +1243,7 @@ public class MacroModelManager {
      * Trailing-growth window for extending the demographic path past the estimation sample.
      * MUST match the window of {@code extend_level_path(N_trend(...), ..., 20)} and
      * {@code extend_level_path(handoff_labor_proj, ..., 20)} in
-     * {@code input_processing/macromodel/ramsey_trend.m}, which builds the same projection on
+     * {@code input/input_processing/macromodel/ramsey_trend.m}, which builds the same projection on
      * the MATLAB side.
      *
      * <p>Nothing enforces this across the MATLAB/Java boundary; the population projection file
@@ -2516,10 +2516,9 @@ public class MacroModelManager {
     }
 
     /**
-     * The bundle folder this run reads: {@code mm_macroBundleDir} when set, otherwise
-     * {@code input/{countryCode}/MacroModel}. A second bundle, such as one handed off at an
-     * earlier quarter for a backtest, needs its own folder because {@code BundleProvenanceTest}
-     * (contract 18) hashes the country default.
+     * An explicit {@code mm_macroBundleDir} selects a complete bundle. The UK default
+     * is the 2023Q1 handoff under the configured input directory. Earlier starts
+     * select their handoff explicitly, for example {@code input/MacroModel/2021q1}.
      *
      * @return the folder, or {@code null} when neither a folder nor a country is given
      */
@@ -2529,6 +2528,9 @@ public class MacroModelManager {
         }
         if (countryCode == null || countryCode.isBlank()) {
             return null;
+        }
+        if ("UK".equalsIgnoreCase(countryCode)) {
+            return Path.of(Parameters.getInputDirectory(), "MacroModel", "2023q1").toString();
         }
         return Path.of(Parameters.getInputDirectory(), countryCode, "MacroModel").toString();
     }

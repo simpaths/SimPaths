@@ -182,6 +182,13 @@ class UKMacroBundleTest {
         }
     }
 
+    @Test
+    void defaultUkBundleIsThe2023Handoff() {
+        MacroModelManager manager = new MacroModelManager();
+        Path resolved = Path.of(manager.resolveBundleDir("UK")).toAbsolutePath().normalize();
+        assertEquals(bundleForYear(2023).toAbsolutePath().normalize(), resolved);
+    }
+
     private static Stream<Integer> handoffYears() {
         return IntStream.rangeClosed(2011, 2023).boxed();
     }
@@ -192,8 +199,7 @@ class UKMacroBundleTest {
     }
 
     private static Path bundleForYear(int startYear) {
-        String directory = startYear == 2023 ? "MacroModel" : "MacroModel-" + startYear + "q1";
-        return Path.of("input", "UK", directory);
+        return Path.of("input", "MacroModel", startYear + "q1");
     }
 
     private static MacroModelManager ramseyManager(Path bundle) {

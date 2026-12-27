@@ -18,7 +18,7 @@ import java.util.Map;
  * would silently return its default for {@code "key": value}, so a change of
  * writer would shift a parameter to 0.0 with nothing failing — the
  * silent-agreement failure mode catalogued in
- * {@code input_processing/macromodel/docs/Integration_Contracts.md}.</p>
+ * {@code input/input_processing/macromodel/README.md}.</p>
  *
  * <p>Everything here tolerates arbitrary whitespace around keys, colons and
  * values. This is deliberately not a general JSON parser: it does not handle

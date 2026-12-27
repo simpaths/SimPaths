@@ -11,7 +11,7 @@ parameter_args:
 
 model_args:
     mm_macroModel: ramsey_dsge
-    mm_macroBundleDir: input/UK/MacroModel-2021q1
+    mm_macroBundleDir: input/MacroModel/2021q1
     mm_dsgeShockScenario: one_sigma_rate_shock.csv
     mm_useMacroPathRecorder: true
     mm_macroLogging: state

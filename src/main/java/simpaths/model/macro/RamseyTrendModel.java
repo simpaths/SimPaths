@@ -67,7 +67,7 @@ import org.apache.logging.log4j.Logger;
  *
  * @author WELLSIM / DSGE-SimPaths Integration
  * @version 1.0
- * @see "input_processing/macromodel/docs/Technical_Documentation_Macromodel.md"
+ * @see "input/input_processing/macromodel/README.md"
  */
 public class RamseyTrendModel {
 
@@ -1063,7 +1063,7 @@ public class RamseyTrendModel {
 
     /**
      * Trailing-growth windows for the terminal tail appended past the SimPaths horizon.
-     * These MUST match {@code input_processing/macromodel/ramsey_trend.m}, which builds its
+     * These MUST match {@code input/input_processing/macromodel/ramsey_trend.m}, which builds its
      * own tail with {@code extend_level_path(handoff_labor_proj, ..., 20)} for labour and
      * {@code apply_smooth_terminal_demographic_closure(handoff_h_ext, ..., 1)} for hours.
      *
