@@ -1,17 +1,21 @@
 package simpaths.model;
 
 import microsim.statistics.regression.LinearRegression;
+import org.apache.commons.math3.distribution.NormalDistribution;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import simpaths.data.ManagerRegressions;
 import simpaths.data.Parameters;
 import simpaths.data.RegressionName;
+import simpaths.model.annotations.UpdateManager;
 import simpaths.model.enums.Gender;
+import simpaths.model.enums.Labour;
 import simpaths.model.enums.Les_c4;
 
 import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -84,6 +88,58 @@ class WagePartTimeTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    void wageRegressionAndPensionsUseDifferentLagsAfterMacroAdjustment() throws Exception {
+        Person person = new Person(1L);
+        BenefitUnit unit = new BenefitUnit(1L, 1L);
+        unit.setHousehold(new Household(1L));
+        person.setBenefitUnit(unit);
+        person.setDemAge(40);
+        person.setDemMaleFlag(Gender.Male);
+        person.setLabC4(Les_c4.EmployedOrSelfEmployed);
+        person.setLabWageFullTimeHrly(20.0);
+        set(person, "labHrsWorkEnumWeek", Labour.ZERO);
+        set(person, "statInnovations", new Innovations(44, 1, 1, 123L));
+        SimPathsModel model = mock(SimPathsModel.class);
+        when(model.usesMacroWages()).thenReturn(true);
+        set(person, "model", model);
+
+        UpdateManager.applyAnnotations(person);
+        assertEquals(Math.log(20.0), person.getDoubleValue(Person.Variables.labWageHrlyLogL1));
+        assertEquals(20.0, person.getDoubleValue(Person.Variables.labWageHrlyL1));
+
+        try (MockedStatic<Parameters> parameters = mockStatic(Parameters.class, CALLS_REAL_METHODS)) {
+            LinearRegression regression = mock(LinearRegression.class);
+            parameters.when(Parameters::getRegWagesMalesE).thenReturn(regression);
+            parameters.when(Parameters::getStandardNormalDistribution).thenReturn(new NormalDistribution());
+            parameters.when(() -> Parameters.getRMSEForRegression("W1mb")).thenReturn(0.0);
+            when(regression.getScore(person, Person.Variables.class)).thenReturn(Math.log(20.0), Math.log(200.0));
+
+            person.updateFullTimeHourlyEarnings();
+            person.applyMacroHourlyWage(10.0);
+            person.setLabC4(Les_c4.EmployedOrSelfEmployed);
+            UpdateManager.applyAnnotations(person);
+            assertEquals(Math.log(20.0), person.getDoubleValue(Person.Variables.labWageHrlyLogL1), 1e-10);
+            assertEquals(22.0, person.getDoubleValue(Person.Variables.labWageHrlyL1), 1e-10);
+            assertNull(person.applyMacroHourlyWage(10.0));
+
+            // The adjustment uses the raw prediction, while both lags respect the wage bounds.
+            person.setDemAge(Parameters.MAX_AGE_FLEXIBLE_LABOUR_SUPPLY);
+            person.updateFullTimeHourlyEarnings();
+            person.applyMacroHourlyWage(-40.0);
+            UpdateManager.applyAnnotations(person);
+            assertEquals(Math.log(Parameters.MAX_HOURLY_WAGE_RATE),
+                    person.getDoubleValue(Person.Variables.labWageHrlyLogL1), 1e-10);
+            assertEquals(120.0, person.getDoubleValue(Person.Variables.labWageHrlyL1), 1e-10);
+
+            person.setDemAge(Parameters.MAX_AGE_FLEXIBLE_LABOUR_SUPPLY + 1);
+            person.updateFullTimeHourlyEarnings();
+            UpdateManager.applyAnnotations(person);
+            assertEquals(Math.log(120.0), person.getDoubleValue(Person.Variables.labWageHrlyLogL1), 1e-10);
+            assertEquals(120.0, person.getDoubleValue(Person.Variables.labWageHrlyL1), 1e-10);
         }
     }
 }

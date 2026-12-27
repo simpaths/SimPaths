@@ -182,8 +182,9 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 //	is a separate process in the simulation, and it is computed for every adult
 //	individual in the simulated population, in each simulated period.
     @Column(name="labWageHrly") private Double labWageFullTimeHrly;		//Is hourly rate.  Initialised with value: ils_earns / (4.34 * lhw), where lhw is the weekly hours a person worked in UKMOD input data
-    @Lag(getter="getLabWageFullTimeHrlyForLag") @Transient private Double labWageFullTimeHrlyL1;
-    @Transient private Double hourlyWageBeforeMacro;
+    @Lag(field="labWageFullTimeHrly") @Transient private Double labWageFullTimeHrlyL1;
+    @NullInitialised @Transient private Double hourlyWageBeforeMacro;
+    @Lag(field="hourlyWageBeforeMacro") @Transient private Double hourlyWageBeforeMacroL1;
     @Transient private Double yDispEquivYear;
     @NullInitialised private Double xEquivYear;
     @Lag(field="xEquivYear") @Transient private Double xEquivYearL1;
@@ -649,6 +650,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
             }
         }
         hourlyWageBeforeMacro = originalPerson.hourlyWageBeforeMacro;
+        hourlyWageBeforeMacroL1 = originalPerson.hourlyWageBeforeMacroL1;
         if (originalPerson.labWageFullTimeHrlyL1 !=null && originalPerson.labWageFullTimeHrlyL1 >= Parameters.MIN_HOURLY_WAGE_RATE) {
             labWageFullTimeHrlyL1 = Math.min(Parameters.MAX_HOURLY_WAGE_RATE, Math.max(Parameters.MIN_HOURLY_WAGE_RATE, originalPerson.labWageFullTimeHrlyL1));
         } else  {
@@ -2255,14 +2257,6 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
         double previousWage = labWageFullTimeHrly;
         setLabWageFullTimeHrly(boundHourlyWage(hourlyWageBeforeMacro * (1.0 + deviationPct / 100.0)));
         return previousWage;
-    }
-
-    private Double getLabWageFullTimeHrlyForLag() {
-        // W1 already receives the macro wage each year. Keep that overlay out of its own lag.
-        if (hourlyWageBeforeMacro == null) {
-            return labWageFullTimeHrly;
-        }
-        return boundHourlyWage(hourlyWageBeforeMacro);
     }
 
     private boolean canProjectHourlyEarnings() {
@@ -4231,11 +4225,14 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
                 return Boolean.TRUE.equals(demPrptyFlagL1) ? 1. : 0.;
             } // Evaluated at the level of a benefit unit. If required, can be changed to individual-level homeownership status.
             case labWageHrlyLogL1 -> {
+                // Use the bounded pre-adjustment wage in W1 to avoid counting the macro adjustment twice.
+                if (hourlyWageBeforeMacroL1 != null) {
+                    return Math.log(boundHourlyWage(hourlyWageBeforeMacroL1));
+                }
                 if (labWageFullTimeHrlyL1 == null) {
                     throw new RuntimeException("call to evaluate lag potential hourly earnings before initialisation");
-                } else {
-                    return Math.log(labWageFullTimeHrlyL1);
                 }
+                return Math.log(labWageFullTimeHrlyL1);
             }
             //UK
             case UKC -> {
@@ -6168,6 +6165,7 @@ public class Person implements EventListener, IDoubleSource, IIntSource, Weight,
 
     public void setLabWageFullTimeHrlyL1(double potentialHourlyEarnings) {
         labWageFullTimeHrlyL1 = potentialHourlyEarnings;
+        hourlyWageBeforeMacroL1 = null;
     }
 
 
