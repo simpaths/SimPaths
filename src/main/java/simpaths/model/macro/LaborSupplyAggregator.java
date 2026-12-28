@@ -297,6 +297,8 @@ public class LaborSupplyAggregator {
         double atRiskWeight = 0.0;
         double laborForceWeight = 0.0;   // extensive margin L = weighted workers with hours > 0
         double totalHours = 0.0;         // weighted hours = sum of weight * hours
+        int hoursLookups = 0;
+        int failedHoursLookups = 0;
         Labour[] countryCategories = Labour.values();
         Map<Labour, double[]> categoryAccumulators = new LinkedHashMap<>();
         for (Labour category : countryCategories) {
@@ -331,7 +333,16 @@ public class LaborSupplyAggregator {
             if (category == null || !categoryAccumulators.containsKey(category)) {
                 category = Labour.ZERO;
             }
-            int hoursWeekly = getPersonHours(person);
+            // Count failed lookups in this pass, independently of survey weights.
+            hoursLookups++;
+            int hoursWeekly;
+            try {
+                hoursWeekly = person.getLabourSupplyHoursWeekly();
+            } catch (RuntimeException e) {
+                // The fallback applies only to this aggregate. Leave the person's record intact.
+                failedHoursLookups++;
+                hoursWeekly = 0;
+            }
             double[] categoryTotals = categoryAccumulators.get(category);
             categoryTotals[0] += weight;
             categoryTotals[1] += weight * hoursWeekly;
@@ -340,6 +351,13 @@ public class LaborSupplyAggregator {
                 laborForceWeight += weight;
                 totalHours += weight * hoursWeekly;
             }
+        }
+
+        if (failedHoursLookups > 0) {
+            log.warn("Labour supply aggregation used zero hours for {} of {} weekly hours lookups after exceptions.",
+                    failedHoursLookups, hoursLookups);
+        } else if (logEnabled) {
+            log.debug("Labour supply aggregation completed {} weekly hours lookups with 0 failures.", hoursLookups);
         }
 
         // Intensive margin is the weighted mean hours among workers:
@@ -429,20 +447,6 @@ public class LaborSupplyAggregator {
                 + "weight in weighted runs).");
         }
         return w;
-    }
-
-    /**
-     * Treat unavailable hours as zero for this aggregate. The person stays in the
-     * population count and contributes no working hours. This fallback is local
-     * to the macro calculation and leaves the person's labour record unchanged.
-     */
-    private int getPersonHours(Person person) {
-        try {
-            return person.getLabourSupplyHoursWeekly();
-        } catch (RuntimeException e) {
-            // Hours can be unavailable before labour supply is initialised.
-            return 0;
-        }
     }
 
     // ========== Working-Age Filter ==========
