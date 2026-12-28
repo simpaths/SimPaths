@@ -12,6 +12,7 @@ import simpaths.data.RegressionName;
 import simpaths.model.enums.*;
 
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -390,12 +391,23 @@ public class PersonTest {
     class Eq5dTests {
 
         private Person testPerson;
+        private Path previousInputDirectory;
+        private String previousConversionParameters;
 
         @BeforeEach
         void setup() {
+            previousInputDirectory = Path.of(Parameters.getInputDirectory());
+            previousConversionParameters = Parameters.eq5dConversionParameters;
 
             testPerson = new Person(true);
             testPerson.setDemAge(30);
+            Parameters.setInputDirectory("src/test/java/simpaths/testinput");
+        }
+
+        @AfterEach
+        void restoreParameters() {
+            Parameters.setInputDirectory(previousInputDirectory.toString());
+            Parameters.eq5dConversionParameters = previousConversionParameters;
         }
 
         @Nested
@@ -404,8 +416,6 @@ public class PersonTest {
 
             @BeforeEach
             public void setupLawrenceCoefficients() {
-                Parameters.setInputDirectory("src/test/java/simpaths/testinput");
-
                 Parameters.eq5dConversionParameters = "lawrence";
                 Parameters.loadEQ5DParameters("UK");
             }
@@ -441,8 +451,6 @@ public class PersonTest {
 
             @BeforeEach
             public void setupFranksCoefficients() {
-                Parameters.setInputDirectory("src/test/java/simpaths/testinput");
-
                 Parameters.eq5dConversionParameters = "franks";
                 Parameters.loadEQ5DParameters("UK");
             }
