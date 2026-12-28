@@ -12,8 +12,10 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JComboBox;
 import javax.swing.JDesktopPane;
 import javax.swing.JInternalFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
@@ -24,6 +26,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import simpaths.model.SimPathsModel;
+import simpaths.model.enums.MacroModelMode;
 
 /**
  * Project-local parameter frame with optional section panels.
@@ -39,6 +42,7 @@ public class ParameterFrame extends JInternalFrame {
     private final Object target;
     private final List<MetawidgetBinder> binders = new ArrayList<>();
     private final List<DescriptiveSwingMetawidget> metawidgets = new ArrayList<>();
+    private JComboBox<MacroModelMode> macroMode;
     private MetawidgetBinder macroParametersBinder;
     private DescriptiveSwingMetawidget macroParametersMetawidget;
 
@@ -104,8 +108,56 @@ public class ParameterFrame extends JInternalFrame {
             sectionPanel.setBorder(BorderFactory.createTitledBorder(section));
         }
         sectionPanel.setAlignmentY(Component.TOP_ALIGNMENT);
+        if ("Macro Parameters".equals(section) && target instanceof SimPathsModel model) {
+            sectionPanel.add(createMacroModePanel(model), BorderLayout.NORTH);
+        }
         sectionPanel.add(scrollPane, BorderLayout.CENTER);
         return sectionPanel;
+    }
+
+    private JPanel createMacroModePanel(SimPathsModel model) {
+        // Keep the typed selection outside the form that reloads when Start Year changes.
+        macroMode = new JComboBox<>(MacroModelMode.values());
+        macroMode.setName("mm_macroModel");
+        macroMode.setSelectedItem(model.getMacroModelMode());
+        macroMode.setToolTipText("Choose the WELLSIM mode before building the simulation");
+        JLabel label = new JLabel("WELLSIM mode");
+        label.setLabelFor(macroMode);
+
+        JLabel warning = new JLabel();
+        warning.setText(macroModeWarning(model, model.getMacroModelMode()));
+        macroMode.addActionListener(event -> {
+            if (macroMode.getSelectedItem() instanceof MacroModelMode selected) {
+                warning.setText(macroModeWarning(model, selected));
+            }
+        });
+
+        JPanel panel = new JPanel(new BorderLayout(8, 4));
+        panel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        panel.add(label, BorderLayout.WEST);
+        panel.add(macroMode, BorderLayout.CENTER);
+        panel.add(warning, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private static String macroModeWarning(SimPathsModel model, MacroModelMode mode) {
+        List<String> ignored = new ArrayList<>();
+        if (!mode.usesDsge() && model.hasDsgeShockScenario()) {
+            ignored.add("DSGE shock");
+        }
+        if (!mode.usesRamseyTrend() && model.hasRamseyScenario()) {
+            ignored.add("Ramsey scenario");
+        }
+        if (!mode.usesRamseyTrend() && model.hasCustomRamseyFeedback()) {
+            ignored.add("Ramsey feedback settings");
+        }
+        if (ignored.isEmpty()) {
+            return "";
+        }
+        String prefix = mode == MacroModelMode.OFF ? "WELLSIM is off. " : "";
+        return "<html><body style='width: 165px'>" + prefix
+                + "Ignored for this run: " + String.join(", ", ignored)
+                + ". Re-enable the relevant layers to use these settings.</body></html>";
     }
 
     private DescriptiveSwingMetawidget createMetawidget(String section) {
@@ -208,5 +260,25 @@ public class ParameterFrame extends JInternalFrame {
         for (int i = 0; i < metawidgets.size(); i++) {
             binders.get(i).save(metawidgets.get(i));
         }
+        if (macroMode != null && target instanceof SimPathsModel model) {
+            saveMacroMode(model);
+        }
+    }
+
+    private void saveMacroMode(SimPathsModel model) {
+        // The shell calls save both before Build and for live parameter updates.
+        if (model.getEngine() != null && model.getEngine().getModelBuildStatus()) {
+            macroMode.setSelectedItem(model.getMacroModelMode());
+            macroMode.setEnabled(false);
+            return;
+        }
+        if (macroMode.getSelectedItem() instanceof MacroModelMode selected) {
+            model.setMacroModelModeFromGui(selected);
+        } else {
+            macroMode.setSelectedItem(model.getMacroModelMode());
+        }
+        // The engine marks the model as built only after this callback returns.
+        SwingUtilities.invokeLater(() -> macroMode.setEnabled(
+                model.getEngine() == null || !model.getEngine().getModelBuildStatus()));
     }
 }

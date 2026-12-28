@@ -292,8 +292,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     private LabourMarket labourMarket;
     private final MacroModelManager macroManager = new MacroModelManager();
 
-    @GUIparameter(description = "WELLSIM macro model mode")
     private MacroModelMode mm_macroModel = MacroModelMode.OFF;
+    private boolean macroModeFromGui;
     private String mm_macroBundleDir = "";
     private String mm_dsgeShockScenario = "";
     private String mm_ramseyScenario = "";
@@ -3130,32 +3130,66 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     // ---------------------------------------------------------------------
 
     private void configureMacroModel() {
-        if (!mm_macroModel.usesDsge() && mm_dsgeShockScenario != null && !mm_dsgeShockScenario.isBlank()) {
+        boolean useDsge = mm_macroModel.usesDsge();
+        boolean useRamsey = mm_macroModel.usesRamseyTrend();
+
+        // The GUI warns about inactive settings and retains them for switching modes.
+        // Configuration files and command-line runs must specify compatible settings.
+        if (!macroModeFromGui && !useDsge && hasDsgeShockScenario()) {
             throw new IllegalArgumentException("mm_dsgeShockScenario requires a DSGE macro model mode");
         }
-        if (!mm_macroModel.usesRamseyTrend() &&
-                ((mm_ramseyScenario != null && !mm_ramseyScenario.isBlank()) ||
-                        mm_ramseyFeedbackPersistence != 1.0 || mm_ramseyFeedbackReferenceYear != 0)) {
+        if (!macroModeFromGui && !useRamsey && (hasRamseyScenario() || hasCustomRamseyFeedback())) {
             throw new IllegalArgumentException("Ramsey scenario and feedback settings require a Ramsey macro model mode");
         }
 
         macroManager.setEnabled(usesMacroWages());
-        macroManager.setUseDsge(mm_macroModel.usesDsge());
-        macroManager.setUseRamseyTrend(mm_macroModel.usesRamseyTrend());
-        macroManager.setMacroBundleDir(mm_macroBundleDir);
-        macroManager.setDsgeShockScenario(mm_dsgeShockScenario);
-        macroManager.setRamseyScenario(mm_ramseyScenario);
+        macroManager.setUseDsge(useDsge);
+        macroManager.setUseRamseyTrend(useRamsey);
+        macroManager.setMacroBundleDir(macroBundleDirForRun());
+        macroManager.setDsgeShockScenario(useDsge ? mm_dsgeShockScenario : "");
+        macroManager.setRamseyScenario(useRamsey ? mm_ramseyScenario : "");
         macroManager.setPathRecordingEnabled(mm_useMacroPathRecorder);
         macroManager.setRecorderOnlyMode(mm_useMacroPathRecorder && !usesMacroWages());
         macroManager.setLogMacroState(mm_macroLogging.logsState());
         macroManager.setVerboseMacroLogging(mm_macroLogging.isVerbose());
-        MacroModelManager.requireFeedbackReferenceYearInsideRun(mm_ramseyFeedbackReferenceYear, startYear, endYear);
-        macroManager.setRamseyFeedbackPersistence(mm_ramseyFeedbackPersistence);
-        macroManager.setRamseyFeedbackReferenceYear(mm_ramseyFeedbackReferenceYear);
+        int referenceYear = useRamsey ? mm_ramseyFeedbackReferenceYear : 0;
+        MacroModelManager.requireFeedbackReferenceYearInsideRun(referenceYear, startYear, endYear);
+        macroManager.setRamseyFeedbackPersistence(useRamsey ? mm_ramseyFeedbackPersistence : 1.0);
+        macroManager.setRamseyFeedbackReferenceYear(referenceYear);
+    }
+
+    private String macroBundleDirForRun() {
+        if (macroModeFromGui && usesMacroWages() && country == Country.UK
+                && (mm_macroBundleDir == null || mm_macroBundleDir.isBlank())) {
+            return Path.of(Parameters.getInputDirectory(), "MacroModel", startYear + "q1").toString();
+        }
+        return mm_macroBundleDir;
+    }
+
+    public boolean hasDsgeShockScenario() {
+        return mm_dsgeShockScenario != null && !mm_dsgeShockScenario.isBlank();
+    }
+
+    public boolean hasRamseyScenario() {
+        return mm_ramseyScenario != null && !mm_ramseyScenario.isBlank();
+    }
+
+    public boolean hasCustomRamseyFeedback() {
+        return mm_ramseyFeedbackPersistence != 1.0 || mm_ramseyFeedbackReferenceYear != 0;
+    }
+
+    public MacroModelMode getMacroModelMode() {
+        return mm_macroModel;
     }
 
     public void setMacroModelMode(MacroModelMode mode) {
         mm_macroModel = mode;
+        macroModeFromGui = false;
+    }
+
+    public void setMacroModelModeFromGui(MacroModelMode mode) {
+        mm_macroModel = mode;
+        macroModeFromGui = true;
     }
 
     public void setMacroBundleDir(String directory) {
