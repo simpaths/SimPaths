@@ -11,7 +11,7 @@ function export_ramsey_for_simpaths(country, options)
 % where `growth_params`, `growth_model_reference`, `ramsey_trend_*.mat`, and
 % optionally `population_projection_*` have already been generated.
 %
-% When the bundle already holds a DSGE half (policy_A.csv) and its
+% When the bundle already has access to the fitted policy_A.csv and its
 % BUNDLE_PROVENANCE.txt names input/input_processing/macromodel/Macromodel_{C}_frozen.mod,
 % input/input_processing/macromodel/Macromodel_template.mod and
 % input/input_processing/macromodel/country_params/{C}_calibration.mod, those three lines are

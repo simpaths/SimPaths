@@ -32,6 +32,9 @@ Where:
 
 ## 2. Files Exported
 
+The UK handoffs share the following DSGE files in the sibling directory
+[dsge](../dsge/). The Ramsey files and scenarios stay in the dated directory.
+
 | File | Dimension | Description |
 |------|-----------|-------------|
 | `policy_A.csv` | 13×13 | State transition matrix (A) |
@@ -47,10 +50,9 @@ Where:
 
 ### Ramsey trend handoff
 
-The files above are the DSGE half of the bundle. The Ramsey trend layer
-consumes these, and **SimPaths must read them rather than re-derive them**.
-Every path here is produced on the MATLAB side; a second implementation
-downstream is how the two sides drift apart without any error surfacing.
+The Ramsey solution supplies the trend for the selected handoff. SimPaths
+reads the following paths from MATLAB and combines the trend with the
+quarterly DSGE cycle.
 
 | File | Description |
 |------|-------------|

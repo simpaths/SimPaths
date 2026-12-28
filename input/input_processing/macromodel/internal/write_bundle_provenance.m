@@ -8,8 +8,8 @@ function prov_file = write_bundle_provenance(output_dir, country, exporter, inpu
 %        '../../alignment_files/align_popProjections.xlsx', 'b'})
 %   write_bundle_provenance(..., 'extra_lines', {line, ...})
 %
-% After the inputs, every regular file in OUTPUT_DIR is hashed too (text mode,
-% sorted by name). The Java test checks these files for changes after export.
+% After the inputs, hash the handoff and its shared DSGE files in text mode.
+% Each handoff records the precise fit it uses. The Java test checks the hashes.
 % Excluded:
 % BUNDLE_PROVENANCE.txt itself, BUNDLE_NOT_VERIFIED.txt, names starting with
 % _macroScenario_ (scenario files Java reads and no exporter writes), names
@@ -70,7 +70,12 @@ function prov_file = write_bundle_provenance(output_dir, country, exporter, inpu
         hex = sha256_file(rel, 'text', strcmp(kind, 't'));
         lines{end+1} = sprintf('sha256 %s %s %s', kind, hex, root_rel); %#ok<AGROW>
     end
-    lines = [lines, bundle_file_lines(output_dir), reshape(options.extra_lines, 1, [])];
+    outputs = bundle_file_lines(output_dir);
+    dsge_dir = dsge_directory(output_dir);
+    if ~strcmp(dsge_dir, output_dir) && isfolder(dsge_dir)
+        outputs = [outputs, bundle_file_lines(dsge_dir)];
+    end
+    lines = [lines, outputs, reshape(options.extra_lines, 1, [])];
 
     prov_file = fullfile(output_dir, 'BUNDLE_PROVENANCE.txt');
     write_text_atomic(prov_file, strjoin(lines, newline));   % appends the final newline

@@ -19,7 +19,7 @@
 %
 % INTEGRATION:
 %   The DSGE runs quarterly inside SimPaths from the exported policy matrices
-%   (../../MacroModel/YYYYq1/policy_A.csv, policy_Bs.csv, etc.); once a
+%   (../../MacroModel/dsge/policy_A.csv, policy_Bs.csv, etc.); once a
 %   year its cycle wage reaches SimPaths' wages, and its inflation is reported.
 %
 % Prerequisites:
@@ -317,6 +317,7 @@ function run_full_workflow(country, options)
 
     % For printing only: one separator, whatever the platform built the path with.
     bundle_dir = artifact_path('bundle', '', 'country', country, 'projection_start', options.projection_start);
+    dsge_dir = strrep(dsge_directory(bundle_dir), '\', '/');
     bundle_dir = strrep(bundle_dir, '\', '/');
     fprintf('╔%s╗\n', repmat('═', 1, box_width));
     print_box_line('WORKFLOW COMPLETE', box_width, 'center');
@@ -331,10 +332,10 @@ function run_full_workflow(country, options)
     print_box_line(sprintf('    • params_%s_estimated.txt', country), box_width);
     print_box_line(sprintf('    • Macromodel_%s/Output/postestimation_summary.txt', country), box_width);
     print_box_line('  DSGE policy matrices (quarterly):', box_width);
-    print_box_line(sprintf('    • %s/policy_A.csv (state transition)', bundle_dir), box_width);
-    print_box_line(sprintf('    • %s/policy_Bs.csv (shock→states)', bundle_dir), box_width);
-    print_box_line(sprintf('    • %s/policy_C.csv (states→jumps)', bundle_dir), box_width);
-    print_box_line(sprintf('    • %s/policy_D.csv (shocks→jumps)', bundle_dir), box_width);
+    print_box_line(sprintf('    • %s/policy_A.csv (state transition)', dsge_dir), box_width);
+    print_box_line(sprintf('    • %s/policy_Bs.csv (shock→states)', dsge_dir), box_width);
+    print_box_line(sprintf('    • %s/policy_C.csv (states→jumps)', dsge_dir), box_width);
+    print_box_line(sprintf('    • %s/policy_D.csv (shocks→jumps)', dsge_dir), box_width);
     print_box_line('  RAMSEY growth model:', box_width);
     print_box_line(sprintf('    • country_params/%s_growth_params.json (source template)', country), box_width);
     print_box_line(sprintf('    • %s/growth_params_%s.json (calibrated)', bundle_dir, country), box_width);

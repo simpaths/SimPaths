@@ -1,9 +1,0 @@
-shock_name,stderr,rho,rho_param_name
-eps_a,0.5582,0.95,rho_a
-eps_r,0.5155,0.85,rho_r
-eps_d,0.1691,0.8,rho_d
-eps_p,1.4754,0,none
-eps_L,0.1967,0.95,rho_L
-eps_sep,0.1,0.8,rho_sep
-eps_h,0.389,0.8,rho_h
-eps_inv,2.3555,0.85,rho_inv

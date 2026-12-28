@@ -58,9 +58,18 @@ end
 
 function names = listing(d, exclude)
     L = dir(d); L = L(~[L.isdir]);
-    names = sort({L.name});
+    names = {L.name};
+    dsge_dir = dsge_directory(d);
+    if ~strcmp(dsge_dir, d) && isfolder(dsge_dir)
+        shared = dir(dsge_dir);
+        shared = shared(~[shared.isdir]);
+        names = [names, fullfile('..', 'dsge', {shared.name})];
+    end
+    names = sort(names);
     if ~isempty(exclude)
-        names = names(cellfun(@isempty, regexp(names, ['^' regexptranslate('wildcard', exclude) '$'], 'once')));
+        [~, stems, extensions] = fileparts(string(names));
+        names = names(cellfun(@isempty, regexp(cellstr(stems + extensions), ...
+            ['^' regexptranslate('wildcard', exclude) '$'], 'once')));
     end
 end
 

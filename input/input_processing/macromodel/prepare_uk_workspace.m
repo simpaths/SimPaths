@@ -50,4 +50,8 @@ function model_root = prepare_uk_workspace(work_root, projection_start)
     bundle_folder = fullfile(work_root, 'input', loc.bundle_rel);
     mkdir(fileparts(bundle_folder));
     copyfile(fullfile(source_input, template.bundle_rel), bundle_folder);
+    shared = dsge_directory(fullfile(source_input, template.bundle_rel));
+    if isfolder(shared)
+        copyfile(shared, fullfile(fileparts(bundle_folder), 'dsge'));
+    end
 end

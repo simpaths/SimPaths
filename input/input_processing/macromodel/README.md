@@ -26,6 +26,7 @@ Use the returned absolute directory as `model_args.mm_macroBundleDir` and set
 location, pass a second argument such as `'../../../output/uk-2019-rebuild'`.
 Each call creates a fresh workspace, by default under `output/macro-rebuilds/`.
 The example returns the workspace's `input/MacroModel/2019q1` directory.
+Keep its sibling `input/MacroModel/dsge` alongside it for the fitted cycle.
 The checkout's tracked inputs and ready-to-run bundles are preserved.
 
 This command uses MATLAB with the Statistics and Machine Learning Toolbox
@@ -99,7 +100,9 @@ run_full_workflow('UK', 'projection_start', '2023q1');
 
 The full workflow calibrates the Ramsey base-year levels, solves the trend
 and demographic paths, estimates the DSGE, freezes the posterior modes and
-exports both models to the workspace's `input/MacroModel/2023q1`. The original
+exports the Ramsey handoff to the workspace's `input/MacroModel/2023q1` and
+the DSGE to `input/MacroModel/dsge`. A new fit requires updating every handoff
+that will use it, including its provenance. The original
 fit used MATLAB R2025b and Dynare 6.5. Dynare's `use_dll` estimation step
 also needs a C compiler. The country files under `country_params/` define
 the UK assumptions, priors and measurement errors. The shared model
@@ -108,7 +111,8 @@ equations are in `Macromodel_template.mod`.
 ## Verify a rebuild
 
 From the repository root, `mvn test` checks the verification marker and the
-SHA-256 hashes of the exported files in each UK bundle. To also check whether
+SHA-256 hashes of each handoff and the shared fit. All 13 manifests must
+agree on the DSGE files. To also check whether
 the inputs used to build the bundles still match the checkout, run
 
 ```text
@@ -129,4 +133,4 @@ smoke test, rebuild with `rebuild_uk_bundle(2021)`. Copy the scenario from
 `mm_macroBundleDir` in a copy of `config/test_macro_uk.yml` to the returned
 path. See the [UK run guide](../../MacroModel/README.md)
 for the database setup and launch commands. Java should reproduce the fitted
-Dynare hourly wage response (`w - h`) from the bundle's impulse responses.
+Dynare hourly wage response (`w - h`) from the impulse responses in `dsge`.

@@ -119,7 +119,7 @@ public class RunSimPathsIntegrationTest {
         Path persons = newOutputFile(newFolders, "Person.csv");
         List<CSVRecord> quarters = readCsv(macroPaths);
         assertEquals(8, quarters.size(), "Expected four quarters each for 2021 and 2022");
-        List<CSVRecord> response = readCsv(Path.of("input", "MacroModel", "2021q1", "irfs_eps_r.csv"));
+        List<CSVRecord> response = readCsv(Path.of("input", "MacroModel", "dsge", "irfs_eps_r.csv"));
 
         for (int i = 0; i < quarters.size(); i++) {
             CSVRecord row = quarters.get(i);

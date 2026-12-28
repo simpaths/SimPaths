@@ -1,6 +1,7 @@
 package simpaths.model.macro;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -26,6 +27,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class UKMacroBundleTest {
+    private static final Path ROOT = Path.of("input", "MacroModel");
+    private static final Path DSGE = ROOT.resolve("dsge");
 
     @ParameterizedTest
     @MethodSource("handoffYears")
@@ -74,7 +77,7 @@ class UKMacroBundleTest {
 
         int shockIndex = List.of(model.getShockNames()).indexOf(shock);
         assertTrue(shockIndex >= 0);
-        List<String> rows = Files.readAllLines(bundle.resolve("irfs_" + shock + ".csv"));
+        List<String> rows = Files.readAllLines(DSGE.resolve("irfs_" + shock + ".csv"));
         assertTrue(rows.size() > 1);
         List<String> columns = List.of(rows.getFirst().split(","));
         int wage = columns.indexOf("w");
@@ -99,10 +102,17 @@ class UKMacroBundleTest {
     @MethodSource("handoffYears")
     void bundleFilesMatchTheirProvenance(int startYear) throws Exception {
         Path bundle = bundleForYear(startYear);
-        assertFalse(Files.exists(bundle.resolve("BUNDLE_NOT_VERIFIED.txt")), "Unverified bundle: " + bundle);
-        List<FileHash> outputs = readProvenance(bundle).stream()
-                .filter(entry -> entry.file().startsWith(bundle))
+        verifyOutputs(bundle, outputHashes(bundle, bundle));
+    }
+
+    private static List<FileHash> outputHashes(Path bundle, Path directory) throws IOException {
+        return readProvenance(bundle).stream()
+                .filter(entry -> entry.file().startsWith(directory))
                 .toList();
+    }
+
+    private static void verifyOutputs(Path bundle, List<FileHash> outputs) throws Exception {
+        assertFalse(Files.exists(bundle.resolve("BUNDLE_NOT_VERIFIED.txt")), "Unverified bundle: " + bundle);
         assertFalse(outputs.isEmpty(), "No exported file hashes in " + bundle);
         for (FileHash output : outputs) {
             assertTrue(Files.isRegularFile(output.file()), "Bundle file is missing: " + output.file());
@@ -118,7 +128,7 @@ class UKMacroBundleTest {
         for (int startYear : handoffYears().toList()) {
             Path bundle = bundleForYear(startYear);
             List<FileHash> inputs = readProvenance(bundle).stream()
-                    .filter(entry -> !entry.file().startsWith(bundle))
+                    .filter(entry -> !entry.file().startsWith(ROOT))
                     .toList();
             assertFalse(inputs.isEmpty(), "No source hashes in " + bundle);
             for (FileHash input : inputs) {
@@ -148,8 +158,9 @@ class UKMacroBundleTest {
             assertEquals(4, fields.length, "Malformed hash in " + bundle);
             assertTrue("t".equals(fields[1]) || "b".equals(fields[1]), "Unexpected hash mode: " + fields[1]);
             Path file = Path.of(fields[3]).normalize();
-            if (file.startsWith(bundle.getParent())) {
-                assertTrue(file.startsWith(bundle), "Unexpected bundle path in " + bundle + ": " + file);
+            if (file.startsWith(ROOT)) {
+                assertTrue(file.startsWith(bundle) || file.startsWith(DSGE),
+                        "Unexpected bundle path in " + bundle + ": " + file);
             }
             hashes.add(new FileHash(file, fields[1], fields[2]));
         }
@@ -171,15 +182,34 @@ class UKMacroBundleTest {
         return HexFormat.of().formatHex(digest.digest());
     }
 
+    @Test
+    void sharedDsgeFilesMatchTheirProvenance() throws Exception {
+        List<FileHash> shared = outputHashes(bundleForYear(2023), DSGE);
+        verifyOutputs(DSGE, shared);
+        try (Stream<Path> files = Files.list(DSGE)) {
+            assertEquals(files.filter(Files::isRegularFile).sorted().toList(),
+                    shared.stream().map(FileHash::file).sorted().toList());
+        }
+    }
+
     @ParameterizedTest
     @MethodSource("handoffYears")
-    void retainsTheOriginalUkDsgeFit(int startYear) throws IOException {
-        Path reference = bundleForYear(2023);
+    void usesTheSameDsgeFitForEachHandoff(int startYear) throws IOException {
         Path bundle = bundleForYear(startYear);
-        for (String file : List.of("model_info.json", "shock_params.csv",
-                "policy_A.csv", "policy_Bs.csv", "policy_C.csv", "policy_D.csv")) {
-            assertEquals(-1L, Files.mismatch(reference.resolve(file), bundle.resolve(file)), file);
+        assertEquals(DSGE, DSGEModel.dsgeDirectory(bundle));
+        List<FileHash> shared = outputHashes(bundle, DSGE);
+        assertEquals(outputHashes(bundleForYear(2023), DSGE), shared);
+        for (FileHash entry : shared) {
+            assertFalse(Files.exists(bundle.resolve(entry.file().getFileName())), entry.file().toString());
         }
+    }
+
+    @Test
+    void prefersSelfContainedDsgeExport(@TempDir Path root) throws IOException {
+        Path bundle = Files.createDirectory(root.resolve("custom"));
+        Files.createDirectory(root.resolve("dsge"));
+        Files.copy(DSGE.resolve("model_info.json"), bundle.resolve("model_info.json"));
+        assertEquals(bundle, DSGEModel.dsgeDirectory(bundle));
     }
 
     @Test
@@ -199,7 +229,7 @@ class UKMacroBundleTest {
     }
 
     private static Path bundleForYear(int startYear) {
-        return Path.of("input", "MacroModel", startYear + "q1");
+        return ROOT.resolve(startYear + "q1");
     }
 
     private static MacroModelManager ramseyManager(Path bundle) {

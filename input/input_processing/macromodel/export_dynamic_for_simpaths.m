@@ -130,10 +130,18 @@ if ~isfolder(output_dir)
     mkdir(output_dir);
 end
 
+dsge_dir = dsge_directory(output_dir);
+if ~isfolder(dsge_dir)
+    mkdir(dsge_dir);
+end
+
 % Unverified until verify_export_bundle passes at the very end, so an export
 % that dies partway cannot leave a clean-looking mixed bundle behind.
-mark_bundle_unverified(output_dir, export_country, ...
-    {'export started but did not reach verification'});
+pending = {'export started but did not reach verification'};
+mark_bundle_unverified(output_dir, export_country, pending);
+if ~strcmp(dsge_dir, output_dir)
+    mark_bundle_unverified(dsge_dir, export_country, pending);
+end
 
 fprintf('>>> Country: %s\n', export_country);
 fprintf('>>> Output directory: %s/\n\n', strrep(output_dir, '\', '/'));
@@ -316,14 +324,14 @@ fprintf('\n>>> Exporting matrices...\n');
 A_table = array2table(A_matrix, ...
     'VariableNames', state_var_names_lagged_decl, ...
     'RowNames', state_var_names_decl);
-writetable(A_table, fullfile(output_dir, 'policy_A.csv'), 'WriteRowNames', true);
+writetable(A_table, fullfile(dsge_dir, 'policy_A.csv'), 'WriteRowNames', true);
 fprintf('    ✓ policy_A.csv (state transition matrix, %d × %d)\n', n_state, n_state);
 
 % 4b. State shock impact matrix B_s (n_state × n_shocks)
 Bs_table = array2table(Bs_matrix, ...
     'VariableNames', exo_names, ...
     'RowNames', state_var_names_decl);
-writetable(Bs_table, fullfile(output_dir, 'policy_Bs.csv'), 'WriteRowNames', true);
+writetable(Bs_table, fullfile(dsge_dir, 'policy_Bs.csv'), 'WriteRowNames', true);
 fprintf('    ✓ policy_Bs.csv (shock → states, %d × %d)\n', n_state, M_.exo_nbr);
 
 % 4c. Jump response to lagged states C (n_jump × n_state)
@@ -331,14 +339,14 @@ fprintf('    ✓ policy_Bs.csv (shock → states, %d × %d)\n', n_state, M_.exo_
 C_table = array2table(C_matrix, ...
     'VariableNames', state_var_names_lagged_decl, ...
     'RowNames', jump_var_names_decl);
-writetable(C_table, fullfile(output_dir, 'policy_C.csv'), 'WriteRowNames', true);
+writetable(C_table, fullfile(dsge_dir, 'policy_C.csv'), 'WriteRowNames', true);
 fprintf('    ✓ policy_C.csv (lagged states → jumps, %d × %d)\n', n_jump, n_state);
 
 % 4d. Jump response to shocks D (n_jump × n_shocks)
 D_table = array2table(D_matrix, ...
     'VariableNames', exo_names, ...
     'RowNames', jump_var_names_decl);
-writetable(D_table, fullfile(output_dir, 'policy_D.csv'), 'WriteRowNames', true);
+writetable(D_table, fullfile(dsge_dir, 'policy_D.csv'), 'WriteRowNames', true);
 fprintf('    ✓ policy_D.csv (shocks → jumps, %d × %d)\n', n_jump, M_.exo_nbr);
 
 % 4e. Full matrices for reference (backward compatibility)
@@ -346,19 +354,19 @@ fprintf('    ✓ policy_D.csv (shocks → jumps, %d × %d)\n', n_jump, M_.exo_nb
 A_full_table = array2table(ghx_decl, ...
     'VariableNames', state_var_names_lagged, ...
     'RowNames', endo_names);
-writetable(A_full_table, fullfile(output_dir, 'policy_full_ghx.csv'), 'WriteRowNames', true);
+writetable(A_full_table, fullfile(dsge_dir, 'policy_full_ghx.csv'), 'WriteRowNames', true);
 fprintf('    ✓ policy_full_ghx.csv (full, %d × %d)\n', M_.endo_nbr, nspred);
 
 % Full shock impact matrix (ghu in declaration order)
 B_full_table = array2table(ghu_decl, ...
     'VariableNames', exo_names, ...
     'RowNames', endo_names);
-writetable(B_full_table, fullfile(output_dir, 'policy_full_ghu.csv'), 'WriteRowNames', true);
+writetable(B_full_table, fullfile(dsge_dir, 'policy_full_ghu.csv'), 'WriteRowNames', true);
 fprintf('    ✓ policy_full_ghu.csv (full, %d × %d)\n', M_.endo_nbr, M_.exo_nbr);
 
 % 4f. Steady state values
 ss_table = array2table(ys, 'VariableNames', {'steady_state'}, 'RowNames', endo_names);
-writetable(ss_table, fullfile(output_dir, 'steady_state.csv'), 'WriteRowNames', true);
+writetable(ss_table, fullfile(dsge_dir, 'steady_state.csv'), 'WriteRowNames', true);
 fprintf('    ✓ steady_state.csv\n');
 
 %% =========================================================================
@@ -424,7 +432,7 @@ end
 
 shock_table = cell2table(shock_data, ...
     'VariableNames', {'shock_name', 'stderr', 'rho', 'rho_param_name'});
-writetable(shock_table, fullfile(output_dir, 'shock_params.csv'));
+writetable(shock_table, fullfile(dsge_dir, 'shock_params.csv'));
 fprintf('    ✓ shock_params.csv\n');
 
 %% =========================================================================
@@ -469,7 +477,7 @@ if isfield(oo_, 'irfs') && ~isempty(fieldnames(oo_.irfs))
                 'VariableNames', ['period', irf_vars]);
 
             filename = sprintf('irfs_%s.csv', shock);
-            writetable(irf_table, fullfile(output_dir, filename));
+            writetable(irf_table, fullfile(dsge_dir, filename));
             fprintf('    ✓ %s\n', filename);
         end
     end
@@ -553,7 +561,7 @@ json_str = strrep(json_str, ',"', sprintf(',\n  "'));
 json_str = strrep(json_str, '{', sprintf('{\n  '));
 json_str = strrep(json_str, '}', sprintf('\n}'));
 
-write_text_atomic(fullfile(output_dir, 'model_info.json'), json_str, 'verify_json', true);
+write_text_atomic(fullfile(dsge_dir, 'model_info.json'), json_str, 'verify_json', true);
 fprintf('    ✓ model_info.json\n');
 
 %% =========================================================================
@@ -594,6 +602,10 @@ fprintf(fid, '- The model is in 100 × log-deviation units (`deviation_scale`), 
 fprintf(fid, '  deviation is a percent\n\n');
 
 fprintf(fid, '## 2. Files Exported\n\n');
+if ~strcmp(dsge_dir, output_dir)
+    fprintf(fid, 'The UK handoffs share the following DSGE files in the sibling directory\n');
+    fprintf(fid, '[dsge](../dsge/). The Ramsey files and scenarios stay in the dated directory.\n\n');
+end
 fprintf(fid, '| File | Dimension | Description |\n');
 fprintf(fid, '|------|-----------|-------------|\n');
 fprintf(fid, '| `policy_A.csv` | %d×%d | State transition matrix (A) |\n', n_state, nspred);
@@ -608,10 +620,9 @@ fprintf(fid, '| `model_info.json` | - | Variable names and indices |\n');
 fprintf(fid, '| `irfs_eps_*.csv` | - | Dynare responses to one-σ shocks, one file per exported shock |\n\n');
 
 fprintf(fid, '### Ramsey trend handoff\n\n');
-fprintf(fid, 'The files above are the DSGE half of the bundle. The Ramsey trend layer\n');
-fprintf(fid, 'consumes these, and **SimPaths must read them rather than re-derive them**.\n');
-fprintf(fid, 'Every path here is produced on the MATLAB side; a second implementation\n');
-fprintf(fid, 'downstream is how the two sides drift apart without any error surfacing.\n\n');
+fprintf(fid, 'The Ramsey solution supplies the trend for the selected handoff. SimPaths\n');
+fprintf(fid, 'reads the following paths from MATLAB and combines the trend with the\n');
+fprintf(fid, 'quarterly DSGE cycle.\n\n');
 fprintf(fid, '| File | Description |\n');
 fprintf(fid, '|------|-------------|\n');
 fprintf(fid, '| `growth_model_reference_%s.csv` | In-sample Ramsey solution; its last row is the handoff quarter that every other file aligns to |\n', lower(export_country));
@@ -859,7 +870,7 @@ write_bundle_provenance(output_dir, export_country, 'export_dynamic_for_simpaths
 
 % A partial or mixed bundle must not reach SimPaths. Last thing the export
 % does, so a failure here means nothing downstream ran on it.
-verify_export_bundle(output_dir, export_country, 'dsge', true);
+verify_export_bundle(output_dir, export_country, 'dsge', true, 'writing_dsge', true);
 
 %% =========================================================================
 %% 10. SUMMARY
@@ -870,7 +881,8 @@ fprintf('╔%s╗\n', repmat('═', 1, box_width));
 print_box_line('EXPORT COMPLETE', box_width, 'center');
 fprintf('╚%s╝\n', repmat('═', 1, box_width));
 fprintf('\n');
-fprintf('Output directory: %s/\n', strrep(output_dir, '\', '/'));
+fprintf('DSGE directory: %s/\n', strrep(dsge_dir, '\', '/'));
+fprintf('Handoff directory: %s/\n', strrep(output_dir, '\', '/'));
 fprintf('\n');
 fprintf('State-space representation:\n');
 fprintf('  s_t = A * s_{t-1} + B_s * ε_t    (state transition)\n');

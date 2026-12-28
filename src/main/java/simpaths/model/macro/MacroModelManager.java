@@ -639,16 +639,21 @@ public class MacroModelManager {
                 return;
             }
 
+            // The fit is shared across UK handoffs. Scenarios and Ramsey files stay local.
+            Path dsgeDir = DSGEModel.dsgeDirectory(macroDir.toPath());
+            if (!dsgeDir.equals(macroDir.toPath())) {
+                requireVerifiedBundle(dsgeDir);
+            }
             // Load dynamic DSGE model (state-space)
             dynamicDsgeModel = new DSGEModel();
             dynamicDsgeModel.setLogEnabled(logMacroState);
             dynamicDsgeModel.setMaxStateDeviation(maxBounds);
-            dynamicDsgeModel.loadFromDirectory(macroModelPath);
+            dynamicDsgeModel.loadFromDirectory(dsgeDir.toString());
             dynamicDsgeModel.resetToSteadyState();
             dynamicDsgeModel.setPathRecordingEnabled(pathRecordingEnabled);
 
             if (logMacroState) {
-                log.info("Dynamic DSGE model loaded from: " + macroModelPath);
+                log.info("Dynamic DSGE model loaded from: " + dsgeDir);
             }
 
             // Load exogenous shock scenario if configured
@@ -2024,7 +2029,7 @@ public class MacroModelManager {
             return;
         }
 
-        Path modelInfoPath = Path.of(macroModelPath, "model_info.json");
+        Path modelInfoPath = DSGEModel.dsgeDirectory(Path.of(macroModelPath)).resolve("model_info.json");
         if (!Files.exists(modelInfoPath)) {
             if (logMacroState) {
                 log.info("Macro recorder schema fallback: model_info.json not found at " + modelInfoPath);

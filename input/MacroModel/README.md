@@ -2,13 +2,17 @@
 
 | Directory | Simulation start | Use |
 |---|---|---|
+| `dsge` | All years | Shared policy matrices, shock parameters, model metadata, steady state and impulse responses. |
 | `2023q1` | 2023 | Default bundle lookup and UK reference export |
 | `YYYYq1` | 2011–2022 | One bundle per year for retrospective runs. The UK training smoke test uses `2021q1`. |
 
 For a macro-enabled run, set `startYear` to the year in the bundle's
 `growth_terminal_state.json`. Set `mm_macroBundleDir` under `model_args` to
 select a bundle explicitly. The default location is `MacroModel/2023q1` under the
-configured input directory. Java reads the exported files at runtime.
+configured input directory. Java reads the Ramsey files and shock scenario
+from the selected directory and the fitted DSGE from its sibling `dsge`.
+Keep both directories together when copying a handoff. A self-contained
+export with local DSGE files takes precedence over the sibling directory.
 
 A 2011 trend run uses this configuration.
 
@@ -34,7 +38,7 @@ macro wage reaches labour supply from the second simulated year.
 
 Each earlier bundle re-solves the Ramsey handoff using the existing UK
 calibration and the same population alignment workbook as UK SimPaths.
-All bundles use the original fitted UK DSGE policy and shock files. The
+Each handoff records the hashes of the same 15 fitted DSGE files. The
 exports trace back to the SimPathsEU WELLSIM checkout at
 `304a8aca4040e17483d5d324553d0f7c8b6401e2`.
 The earlier bundles' provenance records identify both the date-specific

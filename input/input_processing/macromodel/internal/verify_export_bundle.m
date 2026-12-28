@@ -29,6 +29,7 @@ function verify_export_bundle(output_dir, country, options)
         output_dir (1,:) char
         country (1,:) char
         options.dsge (1,1) logical = false
+        options.writing_dsge (1,1) logical = false
     end
 
     problems = {};
@@ -45,7 +46,7 @@ function verify_export_bundle(output_dir, country, options)
 
     dsge_files = {'policy_A.csv'; 'policy_Bs.csv'; 'policy_C.csv'; 'policy_D.csv'; ...
                   'policy_full_ghx.csv'; 'policy_full_ghu.csv'; 'steady_state.csv'; ...
-                  'shock_params.csv'; 'model_info.json'; 'SIMPATHS_INTERFACE.md'};
+                  'shock_params.csv'; 'model_info.json'};
 
     % --- completeness -----------------------------------------------------
     for i = 1:size(ramsey_files, 1)
@@ -55,8 +56,15 @@ function verify_export_bundle(output_dir, country, options)
         end
     end
     if options.dsge
+        dsge_dir = dsge_directory(output_dir);
+        if ~isfile(fullfile(output_dir, 'SIMPATHS_INTERFACE.md'))
+            problems{end+1} = 'missing: SIMPATHS_INTERFACE.md';
+        end
+        if ~options.writing_dsge && isfile(fullfile(dsge_dir, 'BUNDLE_NOT_VERIFIED.txt'))
+            problems{end+1} = sprintf('Unverified DSGE export in %s', dsge_dir);
+        end
         for i = 1:numel(dsge_files)
-            target = fullfile(output_dir, dsge_files{i});
+            target = fullfile(dsge_dir, dsge_files{i});
             if ~exist(target, 'file')
                 problems{end+1} = sprintf('missing: %s', dsge_files{i}); %#ok<AGROW>
             end
@@ -103,6 +111,9 @@ function verify_export_bundle(output_dir, country, options)
 
     % The verdict goes into the bundle itself, not only into this run's output:
     % a refused bundle stays where SimPaths reads it and must not look shippable.
+    if options.writing_dsge && ~strcmp(dsge_dir, output_dir)
+        mark_bundle_unverified(dsge_dir, country, problems);
+    end
     mark_bundle_unverified(output_dir, country, problems);
 
     if ~isempty(problems)

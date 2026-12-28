@@ -150,6 +150,16 @@ public class DSGEModel {
 
     // ========== Loading Methods ==========
 
+    /** Prefer a self-contained export. UK handoffs share the fit in a sibling directory. */
+    static Path dsgeDirectory(Path bundle) {
+        Path shared = bundle.resolveSibling("dsge");
+        if (Files.exists(bundle.resolve("model_info.json")) || Files.exists(bundle.resolve("policy_A.csv"))
+                || !Files.isDirectory(shared)) {
+            return bundle;
+        }
+        return shared;
+    }
+
     /**
      * Load policy function matrices from a directory.
      *
@@ -162,7 +172,7 @@ public class DSGEModel {
      * - shock_params.csv: Shock parameters (stderr, rho)
      * - model_info.json: Variable names, dimensions, and index mappings
      *
-     * @param directoryPath Path to directory containing DSGE export files
+     * @param directoryPath Path to the handoff or the directory containing DSGE export files
      * @throws IOException If files cannot be read
      * @throws IllegalArgumentException If file format is invalid
      */
@@ -173,8 +183,9 @@ public class DSGEModel {
             throw new IllegalArgumentException("Not a directory: " + directoryPath);
         }
 
+        dir = dsgeDirectory(dir);
         if (logEnabled) {
-            log.info("Loading DSGE model from: " + directoryPath);
+            log.info("Loading DSGE model from: " + dir);
         }
 
         // Load model metadata (must come first to get dimensions and indices)
