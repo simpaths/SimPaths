@@ -1254,8 +1254,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
 
         // This cache is only used for the non-intertemporal discrete-choice branch.
-        if (Parameters.enableIntertemporalOptimisations
-                && (DecisionParams.FLAG_IO_EMPLOYMENT1 || DecisionParams.FLAG_IO_EMPLOYMENT2)) {
+        if (usesOptimisedLabourSupply()) {
             return;
         }
 
@@ -1480,8 +1479,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
 
         // Not used in IO branch
-        if (Parameters.enableIntertemporalOptimisations
-                && (DecisionParams.FLAG_IO_EMPLOYMENT1 || DecisionParams.FLAG_IO_EMPLOYMENT2)) {
+        if (usesOptimisedLabourSupply()) {
             return;
         }
 
@@ -1546,9 +1544,8 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
         Person female = getFemale();
 
         // If IO is on, fast mode isn't applicable; keep original behavior.
-        if (Parameters.enableIntertemporalOptimisations
-                && (DecisionParams.FLAG_IO_EMPLOYMENT1 || DecisionParams.FLAG_IO_EMPLOYMENT2)) {
-            updateLabourSupplyAndIncome();
+        if (usesOptimisedLabourSupply()) {
+            updateLabourSupply();
             return;
         }
 
@@ -1760,27 +1757,23 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
 
 
 
+    static boolean usesOptimisedLabourSupply() {
+        return Parameters.enableIntertemporalOptimisations
+                && (DecisionParams.FLAG_IO_EMPLOYMENT1 || DecisionParams.FLAG_IO_EMPLOYMENT2);
+    }
+
     /**
-     * Main labour-supply + income update for a benefit unit.
-     *
-     * If intertemporal optimisations (IO) are enabled, derives (continuous) hours from the IO grids,
-     * converts to discrete labour states, computes labour + non-labour income, and evaluates taxes/
-     * benefits once via taxWrapper.
-     *
-     * If IO is disabled, enumerates all feasible discrete labour options (single or couple), evaluates
-     * taxes/benefits for each, computes regression utilities, samples a labour choice, applies optional
-     * childcare/social care costs, and stores the chosen disposable/gross income, benefits and tax DB match.
-     *
-     * Always finishes by recalculating BU/occupant income aggregates via calculateBUIncome().
+     * Set realised hours for both adults. The optimised branch also evaluates income here.
+     * The discrete-choice branch waits for the population earnings cut-offs before deciding pensions.
      */
-    protected void updateLabourSupplyAndIncome() {
+    protected void updateLabourSupply() {
 
         resetLabourStates();
         Occupancy occupancy = getOccupancy();
         Person male = getMale();
         Person female = getFemale();
 
-        if (Parameters.enableIntertemporalOptimisations && (DecisionParams.FLAG_IO_EMPLOYMENT1 || DecisionParams.FLAG_IO_EMPLOYMENT2) ) {
+        if (usesOptimisedLabourSupply()) {
             // intertemporal optimisations enabled
 
             // labour and labour income
@@ -1851,6 +1844,7 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             idtaxDbDonor = demDbMatchTax.getCandidateID();
             setReceivedUC(evaluatedTransfers.getReceivedUC());
             setReceivedLegacyBenefits(evaluatedTransfers.getReceivedLegacyBenefit());
+            calculateBUIncome();
         } else {
             // intertemporal optimisations disabled
 
@@ -1998,63 +1992,66 @@ public class BenefitUnit implements EventListener, IDoubleSource, Weight, Compar
             if(model.debugCommentsOn && labourSupplyChoice!=null)
                 log.trace("labour supply choice " + labourSupplyChoice);
 
-            int maleWorkHoursWeekly = 0, femaleWorkHoursWeekly = 0, maleDisability = -1, femaleDisability = -1;
-            double maleIncome = 0.0, femaleIncome = 0.0, originalIncomePerMonth, secondIncomePerMonth = 0.0;
             if (male != null) {
-
                 male.setLabourSupplyWeekly(labourSupplyChoice.getKey(0));
-                maleWorkHoursWeekly = male.getLabourSupplyHoursWeekly();
-                maleDisability = male.getDisability();
-                maleAtRiskOfWork = male.atRiskOfWork();
-                if (maleAtRiskOfWork) {
-                    male.updatePensionContributionStatus();
-                    maleIncome = Parameters.WEEKS_PER_MONTH * male.getEarningsWeekly() * (1.0 - male.getPrivatePensionContributionRate()) + Math.sinh(male.getYMiscPersGrossMonth());
-                } else {
-                    maleIncome = Math.sinh(male.getYMiscPersGrossMonth());
-                }
-                maleIncome += male.getPrivatePension().getPensionIncomeAnnual() / 12.0;
             }
             if (female != null) {
-
                 female.setLabourSupplyWeekly(labourSupplyChoice.getKey(1));
-                femaleWorkHoursWeekly = female.getLabourSupplyHoursWeekly();
-                femaleDisability = female.getDisability();
-                femaleAtRiskOfWork = female.atRiskOfWork();
-                if (femaleAtRiskOfWork) {
-                    female.updatePensionContributionStatus();
-                    femaleIncome = Parameters.WEEKS_PER_MONTH * female.getEarningsWeekly() * (1.0 - female.getPrivatePensionContributionRate()) + Math.sinh(female.getYMiscPersGrossMonth());
-                } else {
-                    femaleIncome = Math.sinh(female.getYMiscPersGrossMonth());
-                }
-                femaleIncome += female.getPrivatePension().getPensionIncomeAnnual() / 12.0;
             }
+        }
+    }
 
-            // Earnings are composed of the labour income and non-benefit non-employment income Yptciihs_dv() (this is monthly, so no need to multiply by WEEKS_PER_MONTH_RATIO)
-            originalIncomePerMonth = maleIncome + femaleIncome;
-            if (Occupancy.Couple.equals(occupancy))
-                secondIncomePerMonth = Math.min(maleIncome, femaleIncome);
+    /** Finalise income for the selected hours, deducting pension contributions before tax matching. */
+    protected void updateIncomeAfterLabourChoice() {
+        Occupancy occupancy = getOccupancy();
+        Person male = getMale();
+        Person female = getFemale();
+        int maleWorkHoursWeekly = 0, femaleWorkHoursWeekly = 0, maleDisability = -1, femaleDisability = -1;
+        double maleIncome = 0.0, femaleIncome = 0.0, originalIncomePerMonth, secondIncomePerMonth = 0.0;
+        if (male != null) {
+            maleWorkHoursWeekly = male.getLabourSupplyHoursWeekly();
+            maleDisability = male.getDisability();
+            maleIncome = incomeAfterPensionContributions(male);
+        }
+        if (female != null) {
+            femaleWorkHoursWeekly = female.getLabourSupplyHoursWeekly();
+            femaleDisability = female.getDisability();
+            femaleIncome = incomeAfterPensionContributions(female);
+        }
 
-            TaxEvaluation evaluatedTransfers = taxWrapper(maleWorkHoursWeekly, femaleWorkHoursWeekly, maleDisability, femaleDisability, originalIncomePerMonth, secondIncomePerMonth);
+        originalIncomePerMonth = maleIncome + femaleIncome;
+        if (Occupancy.Couple.equals(occupancy))
+            secondIncomePerMonth = Math.min(maleIncome, femaleIncome);
 
-            demDbMatchTax = evaluatedTransfers.getMatch();
-            idtaxDbDonor = demDbMatchTax.getCandidateID();
-            yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
-            yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
-            yGrossMonth = evaluatedTransfers.getGrossIncomePerMonth();
-            yBenUCReceivedFlag = evaluatedTransfers.getReceivedUC();
-            yBenLegacyReceivedFlag = evaluatedTransfers.getReceivedLegacyBenefit();
+        TaxEvaluation evaluatedTransfers = taxWrapper(maleWorkHoursWeekly, femaleWorkHoursWeekly, maleDisability, femaleDisability, originalIncomePerMonth, secondIncomePerMonth);
 
-            // allow for formal childcare costs
-            if (Parameters.flagFormalChildcare && !Parameters.flagSuppressChildcareCosts) {
-                updateChildcareCostPerWeek(model.getYear(), getRefPersonForDecisions().getDemAge());
-            }
-            if (Parameters.flagSocialCare && !Parameters.flagSuppressSocialCareCosts) {
-                updateSocialCareCostPerWeek();
-            }
-       }
+        demDbMatchTax = evaluatedTransfers.getMatch();
+        idtaxDbDonor = demDbMatchTax.getCandidateID();
+        yDispMonth = evaluatedTransfers.getDisposableIncomePerMonth();
+        yBenAmountMonth = evaluatedTransfers.getBenefitsReceivedPerMonth();
+        yGrossMonth = evaluatedTransfers.getGrossIncomePerMonth();
+        yBenUCReceivedFlag = evaluatedTransfers.getReceivedUC();
+        yBenLegacyReceivedFlag = evaluatedTransfers.getReceivedLegacyBenefit();
 
-        //Update gross income variables for the household and all occupants:
+        // allow for formal childcare costs
+        if (Parameters.flagFormalChildcare && !Parameters.flagSuppressChildcareCosts) {
+            updateChildcareCostPerWeek(model.getYear(), getRefPersonForDecisions().getDemAge());
+        }
+        if (Parameters.flagSocialCare && !Parameters.flagSuppressSocialCareCosts) {
+            updateSocialCareCostPerWeek();
+        }
+
         calculateBUIncome();
+    }
+
+    private double incomeAfterPensionContributions(Person person) {
+        double income = Math.sinh(person.getYMiscPersGrossMonth());
+        if (person.atRiskOfWork()) {
+            person.updatePensionContributionStatus();
+            income += Parameters.WEEKS_PER_MONTH * person.getEarningsWeekly()
+                    * (1.0 - person.getPrivatePensionContributionRate());
+        }
+        return income + person.getPrivatePension().getPensionIncomeAnnual() / 12.0;
     }
 
     private MultiKeyMap<Labour, Double> convertRegressionScoresToProbabilities(MultiKeyMap<Labour, Double> regressionScoresMap) {

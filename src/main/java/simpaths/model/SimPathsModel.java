@@ -37,6 +37,7 @@ import simpaths.model.benefitunit.WealthModule;
 import simpaths.model.decisions.DecisionParams;
 import simpaths.model.decisions.ManagerPopulateGrids;
 import simpaths.model.enums.*;
+import simpaths.model.macro.MacroModelManager;
 import simpaths.model.lifetime_incomes.ManagerLifetimeIncomes;
 import simpaths.model.lifetime_incomes.TemplateIndividual;
 import simpaths.model.taxes.*;
@@ -289,6 +290,17 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     private Map<Long, Double> initialHoursWorkedWeekly;
 
     private LabourMarket labourMarket;
+    private final MacroModelManager macroManager = new MacroModelManager();
+
+    private MacroModelMode mm_macroModel = MacroModelMode.OFF;
+    private boolean macroModeFromGui;
+    private String mm_macroBundleDir = "";
+    private String mm_dsgeShockScenario = "";
+    private String mm_ramseyScenario = "";
+    private boolean mm_useMacroPathRecorder = false;
+    private MacroLogLevel mm_macroLogging = MacroLogLevel.OFF;
+    private double mm_ramseyFeedbackPersistence = 1.0;
+    private int mm_ramseyFeedbackReferenceYear = 0;
 
     public int tmpPeopleAssigned = 0;
 
@@ -409,6 +421,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
      */
     @Override
     public void buildObjects() {
+        configureMacroModel();
         // time check
         String outputPath = "./output/" + getEngine().getCurrentExperiment().runId;
         elapsedTime0 = System.currentTimeMillis();
@@ -650,6 +663,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
 
         // Unemployment
         yearlySchedule.addCollectionEvent(persons, Person.Processes.Unemployment);
+        addEventToAllYears(Processes.AdvanceMacroModel);
 
         // update references for optimising behaviour
         // needs to be positioned after all decision states for the current period have been simulated
@@ -715,6 +729,7 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         // mortality (migration) and population alignment at year's end
         addCollectionEventToAllYears(persons, Person.Processes.ConsiderMortality);
         addEventToAllYears(Processes.PopulationAlignment); // start population alignment in year 0 (startYear)
+        addEventToAllYears(Processes.CaptureMacroFeedback);
         addEventToAllYears(Processes.SettleInheritance);
         addCollectionEventToAllYears(benefitUnits, BenefitUnit.Processes.UpdateDemographics);
         // yearlySchedule.addEvent(this, Processes.PopulationAlignment);
@@ -916,6 +931,8 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
         EndYear,
         UnionMatching,
         LabourMarketUpdate,
+        AdvanceMacroModel,
+        CaptureMacroFeedback,
         AssignMortgageIncomeQuintiles,
         AssignFinancialWealthRanks,
 
@@ -1031,10 +1048,31 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
                     System.out.println("Proportion of students will be aligned.");
                 }
             }
+            case AdvanceMacroModel -> {
+                if (macroManager.isRecorderActive()) {
+                    macroManager.updateEquilibrium(year, startYear, country.name(), persons);
+                }
+            }
             case LabourMarketUpdate -> {
 
                 labourMarket.update(year);
+                if (macroManager.isRecorderActive()) {
+                    macroManager.latchStartYearAnchorsPostLabourMarket(year, persons);
+                    macroManager.logWageAdjustmentSummary();
+                }
                 if (commentsOn) log.info("Labour market update complete.");
+            }
+            case CaptureMacroFeedback -> {
+                if (macroManager.isRecorderActive()) {
+                    Set<Person> activePersons = new LinkedHashSet<>();
+                    for (Person person : persons) {
+                        if (SampleExit.NotYet.equals(person.getSampleExit())) {
+                            activePersons.add(person);
+                        }
+                    }
+                    macroManager.updateLevelAggregatesPostAlignment(year, activePersons);
+                    macroManager.applyRamseyRecursiveFeedback(year, activePersons);
+                }
             }
             case Timer -> {
                 printElapsedTime();
@@ -1077,6 +1115,10 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
             }
             case CleanUp -> {
 
+                macroManager.exportPaths(getEngine().getCurrentExperiment().getOutputFolder());
+                if (macroManager.isLogMacroState()) {
+                    macroManager.logDiagnosticsSummary();
+                }
                 try {
                     inheritanceModule.updateImmigrantLinkAudit(
                             validImmigrantParentReferences, unresolvedImmigrantParentReferences);
@@ -3086,6 +3128,103 @@ public class SimPathsModel extends AbstractSimulationManager implements EventLis
     // ---------------------------------------------------------------------
     // Access methods
     // ---------------------------------------------------------------------
+
+    private void configureMacroModel() {
+        boolean useDsge = mm_macroModel.usesDsge();
+        boolean useRamsey = mm_macroModel.usesRamseyTrend();
+
+        // The GUI warns about inactive settings and retains them for switching modes.
+        // Configuration files and command-line runs must specify compatible settings.
+        if (!macroModeFromGui && !useDsge && hasDsgeShockScenario()) {
+            throw new IllegalArgumentException("mm_dsgeShockScenario requires a DSGE macro model mode");
+        }
+        if (!macroModeFromGui && !useRamsey && (hasRamseyScenario() || hasCustomRamseyFeedback())) {
+            throw new IllegalArgumentException("Ramsey scenario and feedback settings require a Ramsey macro model mode");
+        }
+
+        macroManager.setEnabled(usesMacroWages());
+        macroManager.setUseDsge(useDsge);
+        macroManager.setUseRamseyTrend(useRamsey);
+        macroManager.setMacroBundleDir(macroBundleDirForRun());
+        macroManager.setDsgeShockScenario(useDsge ? mm_dsgeShockScenario : "");
+        macroManager.setRamseyScenario(useRamsey ? mm_ramseyScenario : "");
+        macroManager.setPathRecordingEnabled(mm_useMacroPathRecorder);
+        macroManager.setRecorderOnlyMode(mm_useMacroPathRecorder && !usesMacroWages());
+        macroManager.setLogMacroState(mm_macroLogging.logsState());
+        macroManager.setVerboseMacroLogging(mm_macroLogging.isVerbose());
+        int referenceYear = useRamsey ? mm_ramseyFeedbackReferenceYear : 0;
+        MacroModelManager.requireFeedbackReferenceYearInsideRun(referenceYear, startYear, endYear);
+        macroManager.setRamseyFeedbackPersistence(useRamsey ? mm_ramseyFeedbackPersistence : 1.0);
+        macroManager.setRamseyFeedbackReferenceYear(referenceYear);
+    }
+
+    private String macroBundleDirForRun() {
+        if (macroModeFromGui && usesMacroWages() && country == Country.UK
+                && (mm_macroBundleDir == null || mm_macroBundleDir.isBlank())) {
+            return Path.of(Parameters.getInputDirectory(), "MacroModel", startYear + "q1").toString();
+        }
+        return mm_macroBundleDir;
+    }
+
+    public boolean hasDsgeShockScenario() {
+        return mm_dsgeShockScenario != null && !mm_dsgeShockScenario.isBlank();
+    }
+
+    public boolean hasRamseyScenario() {
+        return mm_ramseyScenario != null && !mm_ramseyScenario.isBlank();
+    }
+
+    public boolean hasCustomRamseyFeedback() {
+        return mm_ramseyFeedbackPersistence != 1.0 || mm_ramseyFeedbackReferenceYear != 0;
+    }
+
+    public MacroModelMode getMacroModelMode() {
+        return mm_macroModel;
+    }
+
+    public void setMacroModelMode(MacroModelMode mode) {
+        mm_macroModel = mode;
+        macroModeFromGui = false;
+    }
+
+    public void setMacroModelModeFromGui(MacroModelMode mode) {
+        mm_macroModel = mode;
+        macroModeFromGui = true;
+    }
+
+    public void setMacroBundleDir(String directory) {
+        mm_macroBundleDir = directory;
+    }
+
+    public void setDsgeShockScenario(String scenario) {
+        mm_dsgeShockScenario = scenario;
+    }
+
+    public boolean isMacroPathRecordingEnabled() {
+        return mm_useMacroPathRecorder;
+    }
+
+    boolean usesMacroWages() {
+        return mm_macroModel.isOn();
+    }
+
+    int wageGrowthRegressorYear() {
+        // Ramsey supplies the trend from handoff onward, including in retrospective runs.
+        return mm_macroModel.usesRamseyTrend() ? startYear : year;
+    }
+
+    /**
+     * Real earnings index for donor matching. A Ramsey run replaces the external trend
+     * from the handoff. The DSGE-only mode adds its cycle to the external trend.
+     * Only the current year's macro adjustment is available during a labour choice.
+     */
+    public double getTaxDonorWageIndex(int simYear) {
+        if (!usesMacroWages() || simYear != year || simYear <= startYear) {
+            return Parameters.getTimeSeriesIndex(simYear, UpratingCase.Earnings);
+        }
+        double baseIndex = Parameters.getTimeSeriesIndex(wageGrowthRegressorYear(), UpratingCase.Earnings);
+        return baseIndex * (1.0 + macroManager.getWageDeviation() / 100.0);
+    }
 
     public Integer getStartYear() {
         return startYear;

@@ -77,6 +77,9 @@ public class OutputReadme {
                 writeRunConfiguration(out, model);
                 writeModelOptions(out, model);
                 writeFileDescriptions(out, collector, model);
+                if (model.isMacroPathRecordingEnabled()) {
+                    writeMacroPaths(out);
+                }
                 writeConventions(out);
             }
         } catch (IOException | RuntimeException e) {
@@ -240,11 +243,27 @@ public class OutputReadme {
         out.println();
     }
 
+    private static void writeMacroPaths(PrintWriter out) {
+        out.println("## Macro paths");
+        out.println();
+        out.println("The model writes `MacroPaths.csv` to the experiment's `csv` directory at the end of the run.");
+        out.println("This can be a separate folder from the collector files listed above.");
+        out.println();
+        out.println("Each row identifies a `year` and `quarter`. The file reports the wage trend,");
+        out.println("the combined wage path and labour market measures. With DSGE enabled it also");
+        out.println("records shocks and model responses. With the macro model off, the recorder");
+        out.println("uses the SimPaths earnings trend and records labour outcomes without changing wages.");
+        out.println();
+        out.println("The wage path is calculated before labour choices. The employment and hours");
+        out.println("measures reflect the population after year-end alignment.");
+        out.println();
+    }
+
     private static void writeConventions(PrintWriter out) {
 
         out.println("## Reading the files");
         out.println();
-        out.println("- Every file opens with `run`, `time` and an `id_<name>` column. `run` identifies the");
+        out.println("- The collector files open with `run`, `time` and an `id_<name>` column. `run` identifies the");
         out.println("  simulation run - where several runs share an output folder they all appear in the same");
         out.println("  file - `time` is the simulated year, and the id column is a constant for the annual");
         out.println("  statistics.");

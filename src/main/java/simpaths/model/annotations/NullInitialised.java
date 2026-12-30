@@ -21,7 +21,7 @@ import java.lang.annotation.Target;
  *
  * <p>Example:</p>
  * <pre>{@code
- *   // Computed each period during LabourMarketAndIncomeUpdate; must be null at period start.
+ *   // Computed each period during LabourMarketUpdate; must be null at period start.
  *   @NullInitialised
  *   private Labour labourSupplyWeekly;
  * }</pre>

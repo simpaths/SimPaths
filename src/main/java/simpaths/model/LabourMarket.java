@@ -254,12 +254,15 @@ public class LabourMarket {
                 model.activityAlignmentSingleDepMale();
             }
 
-            //Update Labour Supply
-            benefitUnitsAllRegions.parallelStream()
-                    .forEach(BenefitUnit::updateLabourSupplyAndIncome);
-//            for (BenefitUnit benefitUnit : benefitUnitsAllRegions) {
-//                benefitUnit.updateLabourSupplyAndIncome();
-//            }
+            benefitUnitsAllRegions.parallelStream().forEach(BenefitUnit::updateLabourSupply);
+
+            // Both parallel passes must see the same realised hours and wages for the whole population.
+            if (!BenefitUnit.usesOptimisedLabourSupply()) {
+                if (Parameters.projectPensionWealth) {
+                    model.getCollector().updateEmployedEarningsPercentiles();
+                }
+                benefitUnitsAllRegions.parallelStream().forEach(BenefitUnit::updateIncomeAfterLabourChoice);
+            }
 
             Map<Education, Double> potentialHourlyEarningsByEdu = new LinkedHashMap<Education, Double>();
             Map<Education, Integer> countByEdu = new LinkedHashMap<Education, Integer>();

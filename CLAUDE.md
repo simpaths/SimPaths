@@ -80,15 +80,19 @@ All three are JPA `@Entity` classes persisted via Hibernate/H2. Each carries a `
 1. `BenefitUnit.Update`, `Person.SnapshotPartnerEmployment`, then `Person.Update`: last year's values are stored as lags before anyone changes benefit unit.
 2. Ageing (at 18 a person gets their own benefit unit), release of matured inheritance trusts, retirement, education, leaving the parental home, home ownership, physical health.
 3. Potential earnings, partnership formation and dissolution, union matching, fertility, then home ownership again (it depends on the new demographics).
-4. Social care (if enabled), unemployment, investment and private pension income, then labour supply and tax-benefit imputation (`LabourMarketUpdate`), followed by benefit receipt.
+4. Social care (if enabled), unemployment, `AdvanceMacroModel`, investment and private pension income, then `LabourMarketUpdate` and benefit receipt. Once all households have chosen hours, the model calculates earnings quintiles for pension membership and contributions before final tax-benefit imputation.
 5. Pension wealth, consumption, then non-pension wealth, housing and mortgages, unsecured debt and total wealth.
 6. `CalculateChangeInEDI`, then `CalculateAtRiskOfPoverty`: current-year income and poverty status.
 7. Financial distress, mental health (GHQ-12), SF-12 and life satisfaction.
-8. Mortality, population alignment, inheritance (`SettleInheritance`), EQ-5D, output variables.
+8. Mortality, population alignment, `CaptureMacroFeedback`, inheritance (`SettleInheritance`), EQ-5D, output variables.
 
 The retirement, in-school, cohabitation and fertility alignment events each run immediately before the process they adjust; employment alignment runs inside `LabourMarketUpdate`.
 
-`SimPathsCollector` then collects statistics, ordered after the model's events. The first simulated year (`startYear`) runs a reduced schedule (`firstYearSched`) with only mortality, population alignment, inheritance, EQ-5D and bookkeeping. The behavioural equations therefore first run in the second simulated year.
+`SimPathsCollector` collects statistics after the model events. The first simulated year (`startYear`) uses a reduced schedule (`firstYearSched`) that includes both macro events, mortality, population alignment, inheritance, EQ-5D and bookkeeping. The first labour choices take place in the second year.
+
+Both macro events run when a macro model or the path recorder is active. `AdvanceMacroModel` sets the wage adjustment before households choose their hours. The initial labour diagnostics use the hours carried into the year. The DSGE uses the scenario shocks to calculate the cycle independently of those hours. In the start year the input wages and hours apply.
+
+`CaptureMacroFeedback` uses the active population after alignment to update the recorded employment, hours and population measures. From the feedback reference year, Ramsey uses those realised outcomes to revise the path for subsequent years. If `LaborSupplyAggregator.getPersonHours` cannot read a person's hours, it counts zero hours for that person in the aggregate. This fallback leaves the labour record unchanged and produces no separate log entry. `mm_macroLogging` controls the yearly summaries and detailed diagnostics.
 
 `documentation/SimPathsUK_Schedule.xlsx` describes the schedule in detail, but `buildSchedule()` is authoritative.
 
@@ -166,16 +170,17 @@ Runs are configured via YAML files in `config/`. `default.yml` documents all ava
 | `collector_args` | `SimPathsCollector` |
 | `parameter_args` | `Parameters` |
 
-An unknown key only prints a stack trace and is ignored, so a mistyped or renamed key silently leaves the default in place. When renaming a configurable field, update every file in `config/`. Enum fields such as `unionMatchingMethod` cannot be set from YAML.
+An unknown key only prints a stack trace and is ignored, so a mistyped or renamed key silently leaves the default in place. When renaming a configurable field, update every file in `config/`. `SimPathsMultiRun` supports two enum fields under `model_args`. Set `mm_macroModel` to `off`, `ramsey`, `dsge` or `ramsey_dsge`, and `mm_macroLogging` to `off`, `state` or `verbose`. Other enum fields such as `unionMatchingMethod` cannot be set from YAML.
 
 ### Output
 
-Output is written to `output/<run-timestamp>/csv/` by `SimPathsCollector`. Key files:
+`SimPathsCollector` writes its files to `output/<run-timestamp>/csv/`. The macro recorder writes to the experiment's `csv` folder, which can have a different timestamp. Key files include
 - `WealthIncomeStatistics.csv` — income and wealth (Gini, percentiles, plus income and wealth by age band)
 - `DemographicStatistics.csv` — demographics by age band (partnership, dependent children, population counts)
 - `HealthStatistics.csv` — population health by age band (self-rated health, disability shares)
 - `LabourStatistics.csv` — labour market transitions, participation, full-time/part-time shares by age band
 - `AlignmentStatistics.csv` — alignment diagnostics
+- `MacroPaths.csv` — quarterly macro paths and labour diagnostics, written by `MacroModelManager` at the end of the experiment when `mm_useMacroPathRecorder: true`. The recorder also works with `mm_macroModel: off`. Its `year` and `quarter` columns identify each observation.
 - `WellbeingByGender.csv` — wellbeing and quality of life (GHQ-12, SF-12, life satisfaction, QALYs, WELLBYs), ages 25–64, three rows per year (Total/Male/Female)
 - `Person.csv`, `BenefitUnit.csv`, `Household.csv` — microdata, one row per entity per year (large)
 - `inheritance_*.csv`, `alignment_wealth_flows.csv` — bequest and alignment wealth ledgers, written by `InheritanceModule` at the end of the run
@@ -186,7 +191,7 @@ The four age-band outputs share one population traversal per year via `AgeBandAg
 
 ### Integration tests
 
-`RunSimPathsIntegrationTest` runs the full simulation end-to-end using the built JARs and compares CSV output against reference files in `src/test/java/simpaths/integrationtest/expected/`. If a substantive change shifts the output, update the expected files and commit them. `AlignmentStatistics.csv` is only checked for existence. See `documentation/wiki/developer-guide/how-to/integration-tests.md` for how to update the expected files.
+`RunSimPathsIntegrationTest` runs the full simulation end-to-end using the built JARs and compares CSV output against reference files in `src/test/java/simpaths/integrationtest/expected/`. If a substantive change shifts the output, update the expected files and commit them. `AlignmentStatistics.csv` is only checked for existence. The same test then runs `test_macro_uk.yml` against the training database. It checks the 2022Q1 rate shock, the hourly wage response, full-time earnings and the post-alignment participation rate in the new output folders. See `documentation/wiki/developer-guide/how-to/integration-tests.md` for how to update the expected files.
 
 Run it with `mvn verify`; `mvn test` does not include it, and `mvn failsafe:integration-test` alone does not fail the build when the test fails. The test rebuilds `input/input.mv.db` from the **training** data, so re-run setup afterwards before any research run. `HealthSpendingIntegrationTest` is skipped unless `-Dsimpaths.healthSpending.integration=true` is set.
 
@@ -209,7 +214,7 @@ Tax donor matching therefore requires a two-step price bridge:
 1. Inflate SimPaths income to policy-year prices before matching.
 2. Deflate the imputed financial values from the matched donor record back to 2015 prices.
 
-The default uprating series is `TimeSeriesVariable.Inflation`, sourced from the `inflation` worksheet in `input/model_parameters/economic_time_series.xlsx`: ONS CPI (D7BT, annual average) outturns up to 2025, 2026 grown with the OBR March 2022 forecast, then the 1988–2026 average growth rate. The initial populations are deflated with CPIH instead (L522, matrix `inflation` in `initial_populations/00_master.do`); the two differ by up to about 1.5%. With `taxDonorUpratingByWage: true` (under `model_args`, default `false`), the matching step uses nominal wage growth (the `WageGrowth` and `Inflation` indices combined) instead of price growth. Imputed values are always deflated with `Inflation` only.
+The default uprating series is `TimeSeriesVariable.Inflation`, sourced from the `inflation` worksheet in `input/model_parameters/economic_time_series.xlsx`: ONS CPI (D7BT, annual average) outturns up to 2025, 2026 grown with the OBR March 2022 forecast, then the 1988–2026 average growth rate. The initial populations are deflated with CPIH instead (L522, matrix `inflation` in `initial_populations/00_master.do`); the two differ by up to about 1.5%. With `taxDonorUpratingByWage: true` (under `model_args`, default `false`), the model also scales donor amounts by the ratio of the simulated real earnings index to the historical index for the donor's policy year. This factor enters matching and the direct imputation of low-income amounts. Ramsey uses the start-year index and the current macro wage adjustment. DSGE alone applies the cycle to the external earnings index. With the macro model off, both indices come from the external series.
 
 ### Lagged regressors are kept on the person
 

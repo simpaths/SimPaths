@@ -7,8 +7,12 @@ import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Comparator;
 import java.util.List;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVRecord;
+import simpaths.data.Parameters;
+import simpaths.model.macro.LaborSupplyAggregator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,60 +58,149 @@ public class RunSimPathsIntegrationTest {
     @Order(4)
     class testVerifySimulationOutput {
 
-        public static Path latestOutputDir;
-
-        @BeforeAll
-        public static void loadResults() throws IOException {
-
-        Path outputDir = Paths.get("output");
-
-        latestOutputDir = Files.list(outputDir)
-                .filter(Files::isDirectory)
-                .max(Comparator.comparingLong(p -> p.toFile().lastModified()))
-                .get();
-        }
+        private static final Path baselineOutput = Path.of("output", "INTEGRATION_TESTS");
 
         @Test
         public void compareWealthIncomeStatistics() throws IOException {
             compareFiles(
-                    latestOutputDir.resolve("csv/WealthIncomeStatistics.csv"),
+                    baselineOutput.resolve("csv/WealthIncomeStatistics.csv"),
                     Paths.get("src/test/java/simpaths/integrationtest/expected/WealthIncomeStatistics.csv")
             );
         }
         @Test
         public void compareDemographicStatistics() throws IOException {
         compareFiles(
-            latestOutputDir.resolve("csv/DemographicStatistics.csv"),
+            baselineOutput.resolve("csv/DemographicStatistics.csv"),
             Paths.get("src/test/java/simpaths/integrationtest/expected/DemographicStatistics.csv")
         );
         }
         @Test
         public void verifyAlignmentStatisticsExported() {
             assertTrue(
-                    Files.exists(latestOutputDir.resolve("csv/AlignmentStatistics.csv")),
-                    "Expected output file is missing: " + latestOutputDir.resolve("csv/AlignmentStatistics.csv")
+                    Files.exists(baselineOutput.resolve("csv/AlignmentStatistics.csv")),
+                    "Expected output file is missing: " + baselineOutput.resolve("csv/AlignmentStatistics.csv")
             );
         }
         @Test
         public void compareWellbeingByGender() throws IOException {
             compareFiles(
-                    latestOutputDir.resolve("csv/WellbeingByGender.csv"),
+                    baselineOutput.resolve("csv/WellbeingByGender.csv"),
                     Paths.get("src/test/java/simpaths/integrationtest/expected/WellbeingByGender.csv")
             );
         }
         @Test
         public void compareHealthStatistics() throws IOException {
             compareFiles(
-                    latestOutputDir.resolve("csv/HealthStatistics.csv"),
+                    baselineOutput.resolve("csv/HealthStatistics.csv"),
                     Paths.get("src/test/java/simpaths/integrationtest/expected/HealthStatistics.csv")
             );
         }
         @Test
         public void compareLabourStatistics() throws IOException {
             compareFiles(
-                    latestOutputDir.resolve("csv/LabourStatistics.csv"),
+                    baselineOutput.resolve("csv/LabourStatistics.csv"),
                     Paths.get("src/test/java/simpaths/integrationtest/expected/LabourStatistics.csv")
             );
+        }
+    }
+
+    @Test
+    @Order(5)
+    @DisplayName("UK macro run applies the 2022Q1 rate shock and captures post-alignment labour outcomes")
+    void testUkMacroSimulation() throws IOException {
+        // The collector and the macro recorder can write to different experiment folders.
+        List<Path> previousOutputs = outputFolders();
+        runCommand("java", "-jar", "multirun.jar", "-config", "test_macro_uk.yml", "-P", "none");
+        List<Path> newFolders = outputFolders().stream()
+                .filter(folder -> !previousOutputs.contains(folder))
+                .toList();
+
+        Path macroPaths = newOutputFile(newFolders, "MacroPaths.csv");
+        Path persons = newOutputFile(newFolders, "Person.csv");
+        List<CSVRecord> quarters = readCsv(macroPaths);
+        assertEquals(8, quarters.size(), "Expected four quarters each for 2021 and 2022");
+        List<CSVRecord> response = readCsv(Path.of("input", "MacroModel", "dsge", "irfs_eps_r.csv"));
+
+        for (int i = 0; i < quarters.size(); i++) {
+            CSVRecord row = quarters.get(i);
+            int year = 2021 + i / 4;
+            int quarter = 1 + i % 4;
+            String period = year + "Q" + quarter;
+            assertEquals(year, Integer.parseInt(row.get("year")), period);
+            assertEquals(quarter, Integer.parseInt(row.get("quarter")), period);
+            assertEquals(i == 4 ? 1.0 : 0.0, number(row, "eps_r"), period + " rate shock");
+            if (year == 2021) {
+                assertEquals(0.0, number(row, "participation_rate"), period + " precedes the first labour market");
+                continue;
+            }
+            CSVRecord impulse = response.get(quarter - 1);
+            double hourlyCycle = number(impulse, "w") - number(impulse, "h");
+            assertEquals(hourlyCycle, number(row, "w") - number(row, "h"), 1e-8, period + " hourly wage cycle");
+            double trend = number(row, "w_trend");
+            assertTrue(trend > 0.0, period + " Ramsey wage trend");
+            double combined = 100.0 * ((1.0 + trend / 100.0) * Math.exp(hourlyCycle / 100.0) - 1.0);
+            assertEquals(combined, number(row, "w_total"), 1e-8, period + " combined wage path");
+        }
+        checkLabourOutcomes(readCsv(persons), quarters.subList(4, 8));
+    }
+
+    private static List<Path> outputFolders() throws IOException {
+        try (var folders = Files.list(Path.of("output"))) {
+            return folders.filter(Files::isDirectory).toList();
+        }
+    }
+
+    private static Path newOutputFile(List<Path> folders, String name) {
+        List<Path> matches = folders.stream()
+                .map(folder -> folder.resolve("csv").resolve(name))
+                .filter(Files::isRegularFile)
+                .toList();
+        assertEquals(1, matches.size(), "Expected one new " + name + " under " + folders);
+        return matches.getFirst();
+    }
+
+    private static List<CSVRecord> readCsv(Path file) throws IOException {
+        CSVFormat format = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get();
+        try (var reader = Files.newBufferedReader(file); var parser = format.parse(reader)) {
+            return parser.getRecords();
+        }
+    }
+
+    private static double number(CSVRecord row, String column) {
+        return Double.parseDouble(row.get(column));
+    }
+
+    private static void checkLabourOutcomes(List<CSVRecord> people, List<CSVRecord> quarters) {
+        int workingAge = 0;
+        int working = 0;
+        int fullTime = 0;
+        for (CSVRecord person : people) {
+            if (number(person, "time") != 2022 || !"NotYet".equals(person.get("demExitSample"))) {
+                continue;
+            }
+            int age = Integer.parseInt(person.get("demAge"));
+            if (age < LaborSupplyAggregator.DEFAULT_MIN_WORKING_AGE || age > LaborSupplyAggregator.DEFAULT_MAX_WORKING_AGE) {
+                continue;
+            }
+            workingAge++;
+            int hours = Integer.parseInt(person.get("labHrsWorkWeek"));
+            if (hours > 0) {
+                working++;
+            }
+            // Full-time workers in the original sample have no part-time wage adjustment.
+            // Their gross earnings must already include the hourly wage used in the labour market.
+            if (hours > Parameters.MIN_HOURS_FULL_TIME_EMPLOYED && !"ImmigrationAlignment".equals(person.get("demEnterSample"))) {
+                fullTime++;
+                double earnings = hours * number(person, "labWageFullTimeHrly") * Parameters.WEEKS_PER_MONTH;
+                assertEquals(earnings, Math.sinh(number(person, "yEmpPersGrossMonth")), 1e-7,
+                        "Wage adjustment must precede earnings for person " + person.get("id_Person"));
+            }
+        }
+        assertTrue(fullTime > 0, "No full-time workers available to check the wage adjustment");
+        double participation = 100.0 * working / workingAge;
+        for (CSVRecord quarter : quarters) {
+            assertEquals(participation, number(quarter, "participation_rate"), 1e-7,
+                    "The recorded rate must use the population after labour choices and alignment");
         }
     }
 
