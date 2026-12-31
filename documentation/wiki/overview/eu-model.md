@@ -4,7 +4,7 @@ title: European Models
 
 # European Models
 
-SimPaths EU applies the SimPaths framework to Poland, Spain and Italy. It is developed in the [SimPathsEU repository](https://github.com/simpaths/SimPathsEU/tree/develop), where the Italian model is on the [`IT-initial-version`](https://github.com/simpaths/SimPathsEU/tree/IT-initial-version) branch until it is merged into `develop`. Models for Sweden and Germany will be added.
+SimPaths-EU applies the SimPaths framework to Poland, Spain and Italy. It is developed in the [SimPathsEU repository](https://github.com/simpaths/SimPathsEU/tree/develop), where the Italian model is on the [`IT-initial-version`](https://github.com/simpaths/SimPathsEU/tree/IT-initial-version) branch until it is merged into `develop`. Models for Sweden and Germany will be added.
 
 ## Survey and tax–benefit data {#input-data}
 
@@ -22,7 +22,7 @@ The surveys measure some states differently, which explains several of the diffe
 ## Model structure {#model-structure}
 
 <figure markdown="span">
-  ![SimPaths EU model structure, in the layout of the UK diagram. From the start, the cycle runs through the demographic, education, health, household composition and retirement modules, then the macro module, labour supply and income and consumption, and back to the demographic module in the next year.](../assets/images/model-structure-eu.svg){ width="1400" height="1078" loading="lazy" }
+  ![SimPaths-EU model structure, in the layout of the UK diagram. From the start, the cycle runs through the demographic, education, health, household composition and retirement modules, then the macro module, labour supply and income and consumption, and back to the demographic module in the next year.](../assets/images/model-structure-eu.svg){ width="1400" height="1078" loading="lazy" }
   <figcaption>Conceptual annual cycle; the arrows do not give the order of calculations. <a href="../../assets/images/model-structure-eu.svg" target="_blank" rel="noopener">Full diagram ↗</a></figcaption>
 </figure>
 
